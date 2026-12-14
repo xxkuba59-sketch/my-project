@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BUBBLE.SHOT · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#33d6ff18,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(460px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#070d19}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--cyan);text-shadow:0 0 20px #33d6ff88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:320px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>BUBBLE.SHOT</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+<div class="stat"><span class="k">SHOTS</span><span class="v cy" id="shots">0</span></div>
+<div class="stat"><span class="k">BUBBLES</span><span class="v pk" id="left">0</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+</div>
+<section class="stage"><canvas id="game" width="432" height="560"></canvas>
+<div id="readyOv" class="overlay"><h2>BUBBLE.SHOT</h2><p>Celuj i wystrzeliwuj bąble. Połącz trzy lub więcej w tym samym kolorze, by pękły. Odcięte grupy spadają za bonus. Nie pozwól, by bąble sięgnęły czerwonej linii!</p><button id="startBtn" class="btn primary">▶ START</button><p class="hint">← → AIM · SPACE TO SHOOTJ · MYSZ/DOTYK AIME I STRZELA · R RESTART</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">KONIEC!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+</section>
+<p class="hint">CO 6 STRZAŁÓW DOCHODZI NOWY RZĄD OD GÓRY · CZYŚĆ PLANSZĘ OD DOŁU</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,b));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),shoot:()=>note(500,900,.07,'triangle',.12),pop:()=>note(880,1320,.08,'square',.13),drop:()=>note(400,200,.2,'triangle',.11),over:()=>note(260,40,.7,'sawtooth',.2),win:()=>{note(523,784,.1,'square',.14);note(784,1046,.16,'square',.13,.1)}};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const W=432,H=560,R=24,COLS=9,rowH=R*1.7,NCOL=5,DANGER=H-150,SX=W/2,SY=H-60,cvs=$('game'),ctx=cvs.getContext('2d');
+function fit(){const d=Math.min(2,devicePixelRatio||1);cvs.width=W*d;cvs.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+const BCOL=['#ff2e7e','#8dff3a','#33d6ff','#ffc233','#b44dff'];
+let best=+store.get('kuba.bubble.best','0')||0;
+let grid,shift,shots,score,angle,cur,nxt,proj,parts,pops,state='ready',overTimer=null,last=0;
+const colsAt=r=>r%2?COLS-1:COLS;
+const bx=(r,c)=>R+c*2*R+(r%2?R:0);
+const by=r=>10+shift+r*rowH+R;
+function randRow(){const a=[];for(let c=0;c<colsAt(0);c++)a.push(Math.random()<.85?(Math.random()*NCOL)|0:-1);return a}
+function reset(){grid=[];for(let i=0;i<5;i++)grid.push(randRow());shift=0;shots=0;score=0;angle=-Math.PI/2;proj=null;parts=[];pops=[];cur=(Math.random()*NCOL)|0;nxt=(Math.random()*NCOL)|0}
+function countB(){let n=0;grid.forEach(r=>r.forEach(c=>{if(c>=0)n++}));return n}
+function sync(){$('score').textContent=fmt(score);$('shots').textContent=shots;$('left').textContent=countB();$('best').textContent=fmt(Math.max(best,score))}
+function start(){reset();state='play';hide(readyOv);hide(overOv);sfx.click();sync()}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*3;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,c})}if(parts.length>300)parts.splice(0,parts.length-300)}
+function popAt(x,y,t,c){pops.push({x,y,t,c,life:1})}
+function neighbors(r,c){const out=[],x=bx(r,c),y=by(r);
+ [[r,c-1],[r,c+1]].forEach(([rr,cc])=>{if(cc>=0&&cc<colsAt(rr))out.push([rr,cc])});
+ [r-1,r+1].forEach(rr=>{if(rr<0||rr>=grid.length)return;for(let cc=0;cc<colsAt(rr);cc++){if(Math.abs(bx(rr,cc)-x)<R*1.4)out.push([rr,cc])}});
+ return out}
+function match(r,c){const col=grid[r][c],seen=new Set([r+','+c]),st=[[r,c]];
+ while(st.length){const[cr,cc]=st.pop();for(const[nr,nc]of neighbors(cr,cc)){const k=nr+','+nc;if(!seen.has(k)&&grid[nr]&&grid[nr][nc]===col){seen.add(k);st.push([nr,nc])}}}
+ if(seen.size>=3){seen.forEach(k=>{const[ar,ac]=k.split(',').map(Number);burst(bx(ar,ac),by(ar),BCOL[grid[ar][ac]],10);grid[ar][ac]=-1});score+=seen.size*10;sfx.pop();dropFloat();return true}
+ return false}
+function dropFloat(){const conn=new Set(),st=[];
+ for(let c=0;c<colsAt(0);c++)if(grid[0][c]>=0){conn.add('0,'+c);st.push([0,c])}
+ while(st.length){const[r,c]=st.pop();for(const[nr,nc]of neighbors(r,c)){const k=nr+','+nc;if(!conn.has(k)&&grid[nr]&&grid[nr][nc]>=0){conn.add(k);st.push([nr,nc])}}}
+ let fell=0;for(let r=0;r<grid.length;r++)for(let c=0;c<colsAt(r);c++)if(grid[r][c]>=0&&!conn.has(r+','+c)){burst(bx(r,c),by(r),BCOL[grid[r][c]],8);grid[r][c]=-1;fell++}
+ if(fell){score+=fell*20;sfx.drop();popAt(W/2,H/2,'+'+fell*20,'#ffc233')}}
+function place(r,c,col){while(grid.length<=r)grid.push(new Array(colsAt(grid.length)).fill(-1));
+ if(grid[r][c]>=0){for(const[nr,nc]of neighbors(r,c))if(grid[nr]&&grid[nr][nc]<0){r=nr;c=nc;break}}
+ c=clamp(c,0,colsAt(r)-1);grid[r][c]=col;match(r,c);trim();
+ shots++;if(shots%6===0){grid.unshift(randRow());shift+=0;}
+ for(let rr=0;rr<grid.length;rr++)for(let cc=0;cc<colsAt(rr);cc++)if(grid[rr][cc]>=0&&by(rr)>DANGER){end(false);return}
+ if(countB()===0)end(true);sync()}
+function trim(){while(grid.length&&grid[grid.length-1].every(v=>v<0))grid.pop()}
+function end(win){state='over';win?sfx.win():sfx.over();if(win)score+=500;
+ if(score>best){best=score;store.set('kuba.bubble.best',String(score))}
+ $('overTitle').textContent=win?'CZYSTO!':'BUBBLES DOSIĘGŁY LINII';$('overTitle').classList.toggle('dead',!win);
+ $('finalLine').innerHTML='SCORE <b style="color:var(--cyan)">'+fmt(score)+'</b>'+(score>=best&&score>0?' · <b style="color:var(--amber)">NOWY BEST!</b>':'')+'<br>SHOTS '+shots+' · BEST '+fmt(best);sync();setTimeout(()=>show(overOv),500)}
+function shoot(){if(state!=='play'||proj)return;proj={x:SX,y:SY,dx:Math.cos(angle)*9,dy:Math.sin(angle)*9,c:cur};cur=nxt;nxt=(Math.random()*NCOL)|0;sfx.shoot()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(50,t-(last||t));last=t;const k=clamp(dt/16.667,.2,2.2);
+ if(state==='play'&&proj){for(let s=0;s<2;s++){proj.x+=proj.dx*k;proj.y+=proj.dy*k;
+   if(proj.x<R||proj.x>W-R)proj.dx*=-1;
+   let landed=proj.y<R+12;
+   for(let r=0;r<grid.length&&!landed;r++)for(let c=0;c<colsAt(r);c++)if(grid[r][c]>=0&&Math.hypot(bx(r,c)-proj.x,by(r)-proj.y)<R*1.8){landed=true;break}
+   if(landed){const r=clamp(Math.round((proj.y-10-R-shift)/rowH),0,40);const c=clamp(Math.round((proj.x-R-(r%2?R:0))/(2*R)),0,colsAt(r)-1);
+    const p=proj;proj=null;place(r,c,p.c);break}}
+  if(proj&&proj.y>H+30)proj=null}
+ draw(t)}
+function draw(t){ctx.clearRect(0,0,W,H);ctx.fillStyle='#070d19';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(51,214,255,.12)';for(let y=rowH;y<H;y+=rowH*2){ctx.beginPath();ctx.moveTo(0,y+10);ctx.lineTo(W,y+10);ctx.stroke()}
+ ctx.strokeStyle='#ff2e7e';ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(0,DANGER);ctx.lineTo(W,DANGER);ctx.stroke();ctx.setLineDash([]);
+ for(let r=0;r<grid.length;r++)for(let c=0;c<colsAt(r);c++){const v=grid[r][c];if(v<0)continue;const x=bx(r,c),y=by(r);
+  ctx.fillStyle=BCOL[v];ctx.shadowColor=BCOL[v];ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,R-3,0,6.283);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.arc(x-R*.3,y-R*.3,R*.25,0,6.283);ctx.fill()}
+ if(proj){ctx.fillStyle=BCOL[proj.c];ctx.shadowColor=BCOL[proj.c];ctx.shadowBlur=16;ctx.beginPath();ctx.arc(proj.x,proj.y,R-3,0,6.283);ctx.fill();ctx.shadowBlur=0}
+ ctx.strokeStyle='rgba(234,246,255,.4)';ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(SX,SY);
+ let gx=SX,gy=SY,dx=Math.cos(angle),dy=Math.sin(angle);for(let i=0;i<28;i++){gx+=dx*12;gy+=dy*12;if(gx<R||gx>W-R)dx*=-1;if(gy<R)break;ctx.lineTo(gx,gy)}ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle=BCOL[cur];ctx.shadowColor=BCOL[cur];ctx.shadowBlur=16;ctx.beginPath();ctx.arc(SX,SY,R-2,0,6.283);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle=BCOL[nxt];ctx.beginPath();ctx.arc(SX+56,SY,R*.6,0,6.283);ctx.fill();
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.life-=.03;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillRect(p.x-2,p.y-2,4,4)}ctx.globalAlpha=1;
+ for(const p of pops){p.y-=.7;p.life-=.02;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.font='bold 16px monospace';ctx.textAlign='center';ctx.fillText(p.t,p.x,p.y)}ctx.globalAlpha=1;ctx.textAlign='left'}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;
+ if(k==='arrowleft')angle=clamp(angle-.06,-Math.PI+.15,-.15);
+ else if(k==='arrowright')angle=clamp(angle+.06,-Math.PI+.15,-.15);
+ else if(k===' '){e.preventDefault();shoot()}else if(k==='r')start();else if(k==='m')$('muteBtn').click()});
+function ptr(e){const r=cvs.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cvs.addEventListener('pointermove',e=>{if(state!=='play')return;const p=ptr(e);const a=Math.atan2(p.y-SY,p.x-SX);if(a<-0.1||a>Math.PI+0.1)angle=clamp(Math.atan2(Math.abs(Math.sin(a)),Math.cos(a)),-Math.PI+.15,-.15),angle=Math.atan2(-(SY-p.y),p.x-SX),angle=clamp(angle,-Math.PI+.15,-.15)});
+cvs.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();const p=ptr(e);angle=clamp(Math.atan2(-(SY-p.y),p.x-SX),-Math.PI+.15,-.15);shoot()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+reset();sync();paintMute();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

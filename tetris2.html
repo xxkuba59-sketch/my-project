@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TETRIS.HOLD · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#b44dff1c,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(440px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#070d19}
+.pad{display:grid;grid-template-columns:repeat(5,56px);gap:8px;justify-content:center}
+.pad button{padding:12px 0;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--green);cursor:pointer;touch-action:none}
+.pad button:active{background:#152441}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:300px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>TETRIS.HOLD</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="pauseBtn" class="btn">⏸</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+<div class="stat"><span class="k">LINES</span><span class="v cy" id="lines">000</span></div>
+<div class="stat"><span class="k">LEVEL</span><span class="v cy" id="level">01</span></div>
+</div>
+<section class="stage"><canvas id="game" width="400" height="560"></canvas>
+<div id="readyOv" class="overlay"><h2>TETRIS.HOLD</h2><p>Press C (or HOLD) to stash a piece for later — one swap per drop. Clear lines, chase the T-shaped bonuses, reach 2048.</p><button id="startBtn" class="btn primary">▶ PRESS START</button><p class="hint">← → MOVE · ↓ SOFT · ↑ / X ROTATE · Z CCW · C HOLD · SPACE DROP</p></div>
+<div id="pauseOv" class="overlay hidden"><h2>PAUSED</h2><button id="resumeBtn" class="btn primary">▶ RESUME</button></div>
+<div id="winOv" class="overlay hidden"><h2>2048!</h2><p>Legendary tile. Keep going for glory.</p><button id="keepBtn" class="btn primary">▶ KEEP GOING</button></div>
+<div id="overOv" class="overlay hidden"><h2 class="dead">TOP OUT</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+</section>
+<div class="pad"><button id="pL">◀</button><button id="pR">▶</button><button id="pRot">⟳</button><button id="pD">▼</button><button id="pH">⬒</button></div>
+<p class="hint">HOLD SWAPS ONCE PER DROP · EVERY 10 LINES = LEVEL UP</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),pauseOv=$('pauseOv'),winOv=$('winOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),slide:()=>note(300,380,.04,'triangle',.07),merge:v=>note(400+Math.min(600,v),900,.08,'square',.12),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)},over:()=>note(300,45,.6,'sawtooth',.18),start:()=>{note(440,660,.1,'triangle',.13);note(660,990,.14,'triangle',.12,.09)},hold:()=>note(660,440,.08,'triangle',.12)};
+function paintMute(){$('muteBtn').textContent=muted?'🔇':'🔊'}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const COLS=10,ROWS=20,CS=28,W=400,H=560,cvs=$('game'),ctx=cvs.getContext('2d');
+function fit(){const d=Math.min(2,devicePixelRatio||1);cvs.width=W*d;cvs.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+const SHAPES=[[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],[[1,0,0],[1,1,1],[0,0,0]],[[0,0,1],[1,1,1],[0,0,0]],[[1,1],[1,1]],[[0,1,1],[1,1,0],[0,0,0]],[[0,1,0],[1,1,1],[0,0,0]],[[1,1,0],[0,1,1],[0,0,0]]];
+const COLORS=['#33d6ff','#3a7bff','#ff7a3a','#ffc233','#8dff3a','#b44dff','#ff2e7e'];
+let best=+store.get('kuba.tetris2.best','0')||0;
+let board,cur,nextP,hold,canHold,bag=[],state='ready',score=0,lines=0,level=1,won=false,acc=0,last=0,gen=0,overTimer=null;
+const ivl=()=>Math.max(70,Math.round(850*Math.pow(.85,level-1)));
+function bagPop(){if(!bag.length){bag=[0,1,2,3,4,5,6];for(let i=6;i>0;i--){const j=(Math.random()*(i+1))|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}
+const np=t=>({t,m:SHAPES[t].map(r=>r.slice()),x:((COLS-SHAPES[t][0].length)/2)|0,y:0});
+function collide(m,x,y){for(let r=0;r<m.length;r++)for(let c=0;c<m[r].length;c++){if(!m[r][c])continue;const bx=x+c,by=y+r;if(bx<0||bx>=COLS||by>=ROWS)return true;if(by>=0&&board[by][bx])return true}return false}
+function sync(){$('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));$('lines').textContent=String(lines).padStart(3,'0');$('level').textContent=String(level).padStart(2,'0')}
+function spawn(){cur=nextP||np(bagPop());nextP=np(bagPop());canHold=true;acc=0;if(collide(cur.m,cur.x,cur.y))gameOver()}
+function reset(){gen++;clearTimeout(overTimer);board=Array.from({length:ROWS},()=>Array(COLS).fill(0));bag=[];score=0;lines=0;level=1;won=false;hold=null;nextP=np(bagPop());spawn();sync()}
+function start(){reset();state='play';hide(readyOv);hide(pauseOv);hide(winOv);hide(overOv);$('pauseBtn').textContent='⏸';sfx.start()}
+function pause(){if(state!=='play')return;state='pause';show(pauseOv);$('pauseBtn').textContent='▶';sfx.click()}
+function resume(){if(state!=='pause')return;state='play';hide(pauseOv);$('pauseBtn').textContent='⏸';last=performance.now()}
+function gameOver(){state='over';sfx.over();const pb=best;if(score>best){best=score;store.set('kuba.tetris2.best',String(best))}
+ $('finalLine').innerHTML='SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>LINES '+lines+' · LEVEL '+level+' · BEST '+fmt(best);sync();
+ const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},500)}
+function doHold(){if(state!=='play'||!canHold)return;sfx.hold();const t=cur.t;cur=hold?np(hold.t):np(bagPop());hold={t};canHold=false;acc=0;if(collide(cur.m,cur.x,cur.y))gameOver()}
+function move(dx){if(state!=='play')return;if(!collide(cur.m,cur.x+dx,cur.y)){cur.x+=dx;sfx.slide()}}
+function rotM(m,d){const n=m.length;return m.map((row,r)=>row.map((_,c)=>d>0?m[n-1-c][r]:m[c][n-1-r]))}
+function rotate(d){if(state!=='play')return;const nm=rotM(cur.m,d);
+ for(const[kx,ky]of[[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1],[-1,-1],[1,-1]]){if(!collide(nm,cur.x+kx,cur.y+ky)){cur.m=nm;cur.x+=kx;cur.y+=ky;sfx.slide();return}}}
+function ghostY(){let gy=cur.y;while(!collide(cur.m,cur.x,gy+1))gy++;return gy}
+function hard(){if(state!=='play')return;const gy=ghostY();score+=2*(gy-cur.y);cur.y=gy;lock()}
+function lock(){for(let r=0;r<cur.m.length;r++)for(let c=0;c<cur.m[r].length;c++){if(!cur.m[r][c])continue;const by=cur.y+r;if(by<0){gameOver();return}board[by][cur.x+c]=cur.t+1}
+ const rows=[];for(let r=0;r<ROWS;r++)if(board[r].every(v=>v))rows.push(r);
+ if(rows.length){const n=rows.length;rows.sort((a,b)=>a-b);for(const r of rows){board.splice(r,1);board.unshift(Array(COLS).fill(0))}
+  lines+=n;score+=[0,100,300,500,800][n]*level;sfx.merge(n*200);const nl=1+(lines/10)|0;if(nl>level){level=nl;sfx.win()}}
+ if(!won&&board.some(r=>r.includes(2048))){won=true;state='pause';sfx.win();show(winOv)}
+ spawn();sync()}
+function step(k,dt){const iv=keys.s?45:ivl();acc+=dt;while(acc>=iv){acc-=iv;
+ if(!collide(cur.m,cur.x,cur.y+1))cur.y++;else break}
+ if(collide(cur.m,cur.x,cur.y+1)){lockT+=dt;if(lockT>480){lockT=0;lock()}}else lockT=0}
+let lockT=0,keys={};
+function cell(x,y,s,col,glow){if(glow){ctx.shadowColor=col;ctx.shadowBlur=12}ctx.fillStyle=col;
+ ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x+1,y+1,s-2,s-2,5);else ctx.rect(x+1,y+1,s-2,s-2);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x+3,y+3,s-6,3)}
+function drawPiece(t,m,x,y,s,glow){m.forEach((row,r)=>row.forEach((v,c)=>{if(v)cell(x+c*s,y+r*s,s,COLORS[t],glow)}))}
+function draw(t){ctx.save();ctx.clearRect(0,0,W,H);
+ ctx.fillStyle='#070d19';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(141,255,58,.05)';ctx.lineWidth=1;ctx.beginPath();for(let i=1;i<COLS;i++){ctx.moveTo(i*CS,0);ctx.lineTo(i*CS,ROWS*CS)}for(let i=1;i<ROWS;i++){ctx.moveTo(0,i*CS);ctx.lineTo(COLS*CS,i*CS)}ctx.stroke();
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c])cell(c*CS,r*CS,CS,COLORS[board[r][c]-1],false);
+ if(cur){const gy=ghostY(),col=COLORS[cur.t];
+  cur.m.forEach((row,r)=>row.forEach((v,c)=>{if(!v)return;const y=gy+r;if(y>=0){ctx.strokeStyle=col+'55';ctx.lineWidth=1.5;ctx.strokeRect((cur.x+c)*CS+3,y*CS+3,CS-6,CS-6)}}));
+  drawPiece(cur.t,cur.m,cur.x*CS,cur.y*CS,CS,true)}
+ ctx.fillStyle='#0c1322';ctx.fillRect(COLS*CS+14,10,96,H-20);
+ ctx.fillStyle='#8dff3a';ctx.font='bold 11px monospace';ctx.fillText('NEXT',COLS*CS+24,34);
+ if(nextP)drawPiece(nextP.t,nextP.m,COLS*CS+30,48,18,true);
+ ctx.fillText('HOLD',COLS*CS+24,160);
+ if(hold)drawPiece(hold.t,[[0,0],[0,0]],COLS*CS+30,172,0,false);
+ if(hold)drawPiece(hold.t,SHAPES[hold.t],COLS*CS+30,172,18,false);
+ ctx.fillStyle=canHold?'rgba(234,246,255,.5)':'rgba(255,46,126,.5)';ctx.font='bold 9px monospace';ctx.fillText(canHold?'READY':'USED',COLS*CS+58,168);
+ ctx.strokeStyle=state==='over'?'#ff2e7e':'rgba(141,255,58,.35)';ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);ctx.restore()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(50,t-(last||t));last=t;const k=Math.min(2.5,dt/16.667);
+ if(state==='play'&&cur)step(k,dt);draw(t)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a'){e.preventDefault();move(-1)}
+ else if(k==='arrowright'||k==='d'){e.preventDefault();move(1)}
+ else if(k==='arrowdown'||k==='s'){e.preventDefault();keys.s=true;if(state==='play'&&!collide(cur.m,cur.x,cur.y+1)){cur.y++;score++}}
+ else if(k==='arrowup'||k==='x'||k==='w'){e.preventDefault();if(!e.repeat)rotate(1)}
+ else if(k==='z'){if(!e.repeat)rotate(-1)}
+ else if(k==='c'){if(!e.repeat)doHold()}
+ else if(k===' '){e.preventDefault();if(e.repeat)return;state==='play'?hard():state==='pause'?resume():start()}
+ else if(k==='p'){state==='play'?pause():state==='pause'&&resume()}
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowdown'||k==='s')keys.s=false});
+let ts=null;
+cvs.addEventListener('pointerdown',e=>{e.preventDefault();ts={x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
+cvs.addEventListener('pointerup',e=>{if(!ts)return;const dx=e.clientX-ts.x,dy=e.clientY-ts.y;ts=null;
+ if(Math.abs(dx)>26){move(dx>0?1:-1)}
+ else if(dy>40){hard()}
+ else if(dy<-40){doHold()}
+ else rotate(1)});
+$('pL').addEventListener('pointerdown',e=>{e.preventDefault();move(-1)});
+$('pR').addEventListener('pointerdown',e=>{e.preventDefault();move(1)});
+$('pRot').addEventListener('pointerdown',e=>{e.preventDefault();rotate(1)});
+$('pD').addEventListener('pointerdown',e=>{e.preventDefault();hard()});
+$('pH').addEventListener('pointerdown',e=>{e.preventDefault();doHold()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('resumeBtn').onclick=resume;$('restartBtn').onclick=start;
+$('keepBtn').onclick=()=>{hide(winOv);state='play';sfx.click()};
+$('pauseBtn').onclick=()=>{state==='play'?pause():state==='pause'?resume():start()};
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+pauseOv.addEventListener('click',e=>{if(e.target.id!=='resumeBtn')resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+reset();paintMute();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

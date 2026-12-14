@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUIZ.PL · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#ffc23312,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.brand:hover{text-shadow:0 0 12px var(--green)}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}
+.title b{color:var(--ink)}.cursor{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 14px #8dff3a33;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 24px #8dff3a66}
+.btn.pink:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px #ff2e7e33}
+.wrap{width:min(600px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:62px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:18px;font-weight:700;color:var(--green);text-shadow:0 0 12px #8dff3a55}
+.v.best{color:var(--amber);text-shadow:0 0 12px #ffc23355}.v.cy{color:var(--cyan);text-shadow:0 0 12px #33d6ff55}
+.bar{height:8px;border:1px solid var(--line);border-radius:99px;background:#070d19;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .1s linear}
+.bar.low i{background:linear-gradient(90deg,var(--amber),var(--pink))}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:22px 18px;box-shadow:0 0 44px #ffc23310,inset 0 0 60px #00000088;min-height:380px;display:flex;flex-direction:column;gap:16px}
+.q{font-size:clamp(16px,3.6vw,21px);font-weight:700;line-height:1.5;min-height:64px}
+.q .no{color:var(--amber);font-size:11px;letter-spacing:3px;display:block;margin-bottom:8px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{font-family:var(--mono);text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:14px 16px;font-size:14px;cursor:pointer;transition:.15s;touch-action:manipulation;display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--cyan);transform:translateX(4px)}
+.opt .abc{color:var(--cyan);font-weight:800;font-size:12px;border:1px solid #33d6ff44;border-radius:6px;padding:2px 8px;flex-shrink:0}
+.opt.good{border-color:var(--green);background:#1c4a17;color:var(--green);box-shadow:0 0 16px #8dff3a33}
+.opt.bad{border-color:var(--pink);background:#3a0f22;color:var(--pink)}
+.opt:disabled{cursor:default}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e0;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink);text-shadow:0 0 20px #ff2e7e88}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:380px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+@media(max-width:430px){.title{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a>
+  <span class="title"><b>QUIZ.PL</b> v1.0<span class="cursor">▮</span></span>
+  <button id="muteBtn" class="btn" aria-pressed="false">🔊 DŹWIĘK</button>
+</header>
+<main class="wrap">
+  <div class="hud">
+    <div class="stat"><span class="k">PYTANIE</span><span class="v cy" id="qnum">0/15</span></div>
+    <div class="stat"><span class="k">POINTS</span><span class="v" id="score">000000</span></div>
+    <div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+    <div class="stat"><span class="k">TIME</span><span class="v cy" id="time">15</span></div>
+    <button id="restartBtn" class="btn pink" aria-label="Restart">↻</button>
+  </div>
+  <div class="bar" id="bar"><i id="barFill"></i></div>
+  <section class="stage" aria-label="Quiz">
+    <div class="q" id="q"><span class="no">QUIZ WIEDZY OGÓLNEJ</span>15 pytań, 4 odpowiedzi, 15 sekund na każdą. Szybkie poprawne odpowiedzi dostają bonus czasowy. Powodzenia!</div>
+    <div class="opts" id="opts"></div>
+    <div id="readyOv" class="overlay">
+      <h2>QUIZ.PL</h2>
+      <p>15 pytań z wiedzy ogólnej po polsku. Każda poprawna odpowiedź to 100 pkt + 5 pkt za każdą pozostałą sekundę. Kliknij odpowiedź albo użyj klawiszy 1–4.</p>
+      <button id="startBtn" class="btn primary">▶ START QUIZU</button>
+      <p class="hint">KLAWISZE 1-4 · ENTER START · R OD NOWA · M DŹWIĘK</p>
+    </div>
+    <div id="overOv" class="overlay hidden"><h2 id="overTitle">KONIEC QUIZU</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ ZAPLAY PONOWNIE</button></div>
+  </section>
+  <p class="hint">NIE ZGADUJ W OSTATNIEJ SEKUNDZIE — TIME TO POINTS</p>
+</main>
+<footer><span>© 2026 REJONOWY_OTOCZAK</span><a href="index.html">HOME</a><a href="game.html">SNAKE</a><a href="hangman.html">WISIELEC</a><a href="about.html">ABOUT</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>String(Math.max(0,n|0)).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=el=>el.classList.remove('hidden'),hide=el=>el.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv'),qEl=$('q'),optsEl=$('opts');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),good:()=>{note(660,880,.09,'triangle',.15);note(880,1100,.12,'triangle',.14,.08)},bad:()=>note(220,110,.3,'sawtooth',.16),tick:()=>note(500,500,.04,'square',.06),done:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)},start:()=>{note(440,660,.1,'triangle',.13);note(660,990,.15,'triangle',.13,.09)}};
+function paintMute(){$('muteBtn').textContent=muted?'🔇 CISZA':'🔊 DŹWIĘK';$('muteBtn').setAttribute('aria-pressed',String(muted))}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const DATA=[
+{q:'Jakie miasto jest stolicą Polski?',o:['Kraków','Warszawa','Gdańsk','Poznań'],a:1},
+{q:'Która planeta Układu Słonecznego jest największa?',o:['Saturn','Neptun','Jowisz','Ziemia'],a:2},
+{q:'Jaki symbol chemiczny ma złoto?',o:['Au','Ag','Go','Gd'],a:0},
+{q:'Która rzeka jest najdłuższa w Polsce?',o:['Odra','Warta','Bug','Wisła'],a:3},
+{q:'W którym roku odbył się chrzest Polski?',o:['1000','966','1025','1410'],a:1},
+{q:'Kto napisał „Pana Tadeusza"?',o:['Juliusz Słowacki','Bolesław Prus','Adam Mickiewicz','Henryk Sienkiewicz'],a:2},
+{q:'Jakie miasto jest stolicą Japonii?',o:['Osaka','Kioto','Pekin','Tokio'],a:3},
+{q:'Ile kontynentów wyróżnia się najczęściej na Ziemi?',o:['5','6','7','8'],a:2},
+{q:'Jak nazywa się najwyższy szczyt świata?',o:['K2','Mount Everest','Kilimandżaro','Mont Blanc'],a:1},
+{q:'Którą planetę nazywamy Czerwoną Planetą?',o:['Wenus','Merkury','Jowisz','Mars'],a:3},
+{q:'Kto jest autorem powieści „Quo Vadis"?',o:['Henryk Sienkiewicz','Bolesław Prus','Stefan Żeromski','Adam Mickiewicz'],a:0},
+{q:'Jaki jest najwyższy szczyt Polski?',o:['Śnieżka','Kasprowy Wierch','Rysy','Babia Góra'],a:2},
+{q:'Jaka waluta obowiązuje w Japonii?',o:['Won','Jen','Juan','Dolar'],a:1},
+{q:'Ile minut ma jedna doba?',o:['600','1000','1440','2400'],a:2},
+{q:'Jaki pierwiastek kryje się pod symbolem H?',o:['Hel','Wodór','Rtęć','Żelazo'],a:1}];
+let best=+store.get('kuba.quiz.best','0')||0;
+let state='ready',deck=[],idx=0,score=0,correct=0,timeLeft=15,lock=false,gen=0,overTimer=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sync(){$('qnum').textContent=(idx+1)+'/15';$('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));$('time').textContent=Math.ceil(timeLeft);$('barFill').style.width=(timeLeft/15*100)+'%';$('bar').classList.toggle('low',timeLeft<=5)}
+function renderQ(){const item=deck[idx];lock=false;timeLeft=15;
+ qEl.innerHTML='<span class="no">PYTANIE '+(idx+1)+' / 15</span>'+item.q;
+ optsEl.innerHTML='';item.o.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<span class="abc">'+(i+1)+'</span>'+o;b.onclick=()=>answer(i);optsEl.appendChild(b)});sync()}
+function start(){gen++;clearTimeout(overTimer);score=0;correct=0;idx=0;state='play';
+ deck=shuffle(DATA.map(d=>{const order=shuffle([0,1,2,3]);return{q:d.q,o:order.map(i=>d.o[i]),a:order.indexOf(d.a)}}));
+ hide(readyOv);hide(overOv);sfx.start();renderQ()}
+function answer(i){if(state!=='play'||lock)return;lock=true;const item=deck[idx],btns=[...optsEl.children];
+ btns.forEach(b=>b.disabled=true);btns[item.a].classList.add('good');
+ if(i===item.a){const pts=100+Math.ceil(timeLeft)*5;score+=pts;correct++;sfx.good()}
+ else{if(i>=0)btns[i].classList.add('bad');sfx.bad()}
+ sync();const g=gen;setTimeout(()=>{if(g!==gen)return;idx++;idx>=15?finish():renderQ()},1100)}
+function finish(){state='over';sfx.done();const pb=best;if(score>best){best=score;store.set('kuba.quiz.best',String(best))}
+ const grade=correct===15?'🏆 MISTRZ WIEDZY!':correct>=12?'🌟 ŚWIETNY SCORE!':correct>=8?'👍 NIEŹLE!':'📚 TIME NA TRENING';
+ $('overTitle').textContent=grade;$('overTitle').classList.toggle('dead',correct<8);
+ $('finalLine').innerHTML='POPRAWNE: <b style="color:var(--green)">'+correct+'/15</b><br>SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NOWY BEST!</b>':'')+'<br>BEST '+fmt(best);
+ sync();const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},600)}
+setInterval(()=>{if(state!=='play'||lock)return;const prev=Math.ceil(timeLeft);timeLeft=Math.max(0,timeLeft-.1);if(Math.ceil(timeLeft)<prev&&timeLeft<=5&&timeLeft>0)sfx.tick();sync();if(timeLeft<=0)answer(-1)},100);
+addEventListener('keydown',e=>{const k=e.key;
+ if(k>='1'&&k<='4'){e.preventDefault();answer(+k-1)}
+ else if(k==='Enter'){if(state==='ready'||state==='over')start()}
+ else if(k.toLowerCase()==='r')start();else if(k.toLowerCase()==='m')$('muteBtn').click()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+sync();paintMute();
+</script>
+</body>
+</html>

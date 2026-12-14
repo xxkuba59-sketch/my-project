@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Technika i wynalazki: maszyny proste, prawo Ohma, materiały i przełomowe wynalazki. Konwerter systemów liczbowych i quiz.">
+<title>Technika i wynalazki — jak to działa</title>
+<style>
+:root{--bg:#071a2b;--bg2:#0b2438;--panel:#0d2c44;--line:#1c4a6d;--ink:#e7f4ff;--dim:#8fb6d4;--acc:#38bdf8;--acc2:#fbbf24;--ok:#34d399;--bad:#fb7185;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,'Segoe UI',Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(#38bdf80f 1px,transparent 1px),linear-gradient(90deg,#38bdf80f 1px,transparent 1px);background-size:32px 32px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 460px at 88% -10%,#38bdf81f,transparent 62%),radial-gradient(620px 420px at -8% 106%,#fbbf2414,transparent 60%)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:9px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;transition:.3s;border-bottom:1px solid transparent}
+nav.sc{background:#071a2bf2;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--acc);text-decoration:none;letter-spacing:2px}
+.links{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--dim);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:99px;transition:.2s}
+.links a:hover{color:var(--ink);background:#38bdf81a}.links a.on{color:#071a2b;background:var(--acc)}
+.btn{display:inline-block;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;padding:12px 22px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 12px 30px #00000070}
+.btn.solid{background:linear-gradient(135deg,var(--acc),#0ea5e9);color:#071a2b;border:0}
+.hero{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:130px 22px 44px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:4px;color:var(--acc2);margin-bottom:12px}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;font-weight:800;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--dim);font-size:17px;max-width:620px;margin:16px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-family:var(--mono);font-size:11px;color:var(--acc);border:1px solid #38bdf840;background:#38bdf80f;padding:6px 12px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:52px 22px;scroll-margin-top:74px}
+.head{margin-bottom:22px}.head .eyebrow{margin-bottom:6px}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:.22s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 18px 40px #00000070}
+.card h3{font-size:18px;margin-bottom:8px;color:var(--acc)}.card p{color:var(--dim);font-size:14px}.card b{color:var(--ink);font-family:var(--mono)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+label{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--dim);display:block;margin-bottom:6px}
+input{font:inherit;width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus{outline:none;border-color:var(--acc)}
+.out{font-family:var(--mono);font-size:14px;margin-top:12px;line-height:2}
+.out b{color:var(--acc2);font-size:17px;word-break:break-all}
+.mount{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;min-height:120px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 22px;text-align:center;color:var(--dim);font-size:13px}
+footer a{color:var(--acc);text-decoration:none;margin:0 6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:700px){.links a:not(.keep){display:none}.hero{padding-top:112px}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><a class="logo" href="#gora">TECH·lab</a><div class="links"><a href="#teoria">Theory</a><a href="#praktyka">Kalkulatory</a><a href="#quiz">Quiz</a><a href="#fiszki" class="keep">Flashcards</a></div></nav>
+<header class="hero" id="gora">
+  <div class="eyebrow">PRZEDMIOT 10 · INŻYNIERIA</div>
+  <h1>Jak to<br><em>właściwie działa</em></h1>
+  <p class="lead">Dźwignia, prawo Ohma, właściwości materiałów i wynalazki, które zmieniły świat. Dwa kalkulatory pokazują liczby w akcji.</p>
+  <div class="chips"><span class="chip">MASZYNY PROSTE</span><span class="chip">ELEKTRYCZNOŚĆ</span><span class="chip">MATERIAŁY</span><span class="chip">WYNALAZKI</span></div>
+  <div class="row"><a class="btn solid" href="#praktyka">Otwórz kalkulatory</a><a class="btn" href="#quiz">Take the quiz</a></div>
+</header>
+<main>
+<section id="teoria">
+  <div class="head rv"><div class="eyebrow">CZTERY TEMATY</div><h2>Podstawy techniki</h2></div>
+  <div class="grid">
+    <div class="card rv"><h3>Maszyny proste</h3><p>Dźwignia, blok, równia pochyła, śruba, koło i klin. Nie tworzą energii — <b>zamieniają siłę na drogę</b>.</p></div>
+    <div class="card rv"><h3>Prawo Ohma</h3><p><b>U = I · R</b>. Napięcie (V) to iloczyn prądu (A) i oporu (Ω). Moc: <b>P = U · I</b>, jednostka: wat.</p></div>
+    <div class="card rv"><h3>Materiały</h3><p>Przewodniki (miedź, aluminium), izolatory (ceramika, tworzywa) i <b>półprzewodniki</b> (krzem) — podstawa elektroniki.</p></div>
+    <div class="card rv"><h3>Wynalazki</h3><p>Druk ruchomą czcionką (Gutenberg, ok. 1450), maszyna parowa (Watt, 1769), tranzystor (1947), sieć WWW (1989).</p></div>
+  </div>
+</section>
+<section id="praktyka">
+  <div class="head rv"><div class="eyebrow">DWA NARZĘDZIA</div><h2>Konwerter i prawo Ohma</h2></div>
+  <div class="panel rv">
+    <div class="two">
+      <div>
+        <label for="dec">LICZBA DZIESIĘTNA (0–100000)</label><input id="dec" type="number" min="0" max="100000" value="42">
+        <div class="out">BIN: <b id="bin">—</b><br>HEX: <b id="hex">—</b><br>OCT: <b id="oct">—</b></div>
+      </div>
+      <div>
+        <label for="cur">PRĄD I (A)</label><input id="cur" type="number" min="0" max="100" step="0.1" value="0.5">
+        <label for="res" style="margin-top:10px">OPÓR R (Ω)</label><input id="res" type="number" min="0" max="10000" value="220">
+        <div class="out">NAPIĘcie U: <b id="volt">—</b><br>MOC P: <b id="watt">—</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="quiz">
+  <div class="head rv"><div class="eyebrow">TEST YOURSELF</div><h2>Quiz techniczny</h2></div>
+  <div class="mount rv" id="quizBox">Enable JavaScript to run the quiz.</div>
+</section>
+<section id="fiszki">
+  <div class="head rv"><div class="eyebrow">REVIEW</div><h2>Flashcards: wynalazki i pojęcia</h2></div>
+  <div class="mount rv" id="fcBox">Enable JavaScript to run the flashcards.</div>
+</section>
+</main>
+<footer>Materiał edukacyjny · <a href="edu-ekologia.html">Ekologia</a><a href="edu-muzyka.html">Muzyka</a><a href="edu-prawo.html">Prawo</a></footer>
+<script src="scripts/quiz-engine.js"></script>
+<script src="scripts/flashcards.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+function conv(){const n=Math.min(100000,Math.max(0,Math.floor(+$('#dec').value||0)));
+ $('#bin').textContent=n.toString(2);$('#hex').textContent=n.toString(16).toUpperCase();$('#oct').textContent=n.toString(8)}
+function ohm(){const i=Math.max(0,+$('#cur').value||0),r=Math.max(0,+$('#res').value||0),u=i*r;
+ $('#volt').textContent=u.toFixed(2)+' V';$('#watt').textContent=(u*i).toFixed(2)+' W'}
+['dec'].forEach(id=>$('#'+id).oninput=conv);['cur','res'].forEach(id=>$('#'+id).oninput=ohm);conv();ohm();
+window.QuizEngine&&QuizEngine.create({mount:'#quizBox',storeKey:'edu.tech.quiz',time:25,questions:[
+{q:'Prawo Ohma ma postać:',a:['U = I · R','U = I / R','R = U · I','I = U · R'],c:0,why:'Napięcie równa się iloczynowi natężenia prądu i oporu.'},
+{q:'Jednostką mocy jest:',a:['wolt','amper','wat','om'],c:2,why:'Wat (W) = dżul na sekundę; w elektryce P = U · I.'},
+{q:'Liczba 10 w systemie dwójkowym to:',a:['1010','1100','1001','1111'],c:0,why:'8 + 2 = 10, czyli 1010₂.'},
+{q:'Druk ruchomą czcionką w Europie spopularyzował:',a:['Leonardo da Vinci','Johannes Gutenberg','James Watt','Thomas Edison'],c:1,why:'Gutenberg, ok. 1450 r. — przełom w obiegu wiedzy.'},
+{q:'Tranzystor wykonuje się głównie z:',a:['miedzi','krzemu','szkła','gumy'],c:1,why:'Krzem to półprzewodnik — podstawa współczesnej elektroniki.'},
+{q:'Dźwignia pozwala:',a:['wytworzyć energię','zmniejszyć siłę kosztem dłuższej drogi','zwiększyć masę','wyeliminować tarcie'],c:1,why:'Maszyny proste zmieniają stosunek siły do drogi, nie tworzą energii.'}]});
+window.Flashcards&&Flashcards.create({mount:'#fcBox',storeKey:'edu.tech.fc',cards:[
+{f:'Maszyna parowa (Watt)',b:'Udoskonalona w 1769 r. — napęd rewolucji przemysłowej.',tag:'XVIII WIEK'},
+{f:'Tranzystor',b:'1947, Bell Labs — wzmacnianie i przełączanie sygnału, fundament komputerów.',tag:'XX WIEK'},
+{f:'World Wide Web',b:'1989, Tim Berners-Lee — hipertekst w internecie.',tag:'XX WIEK'},
+{f:'Druk 3D',b:'Wytwarzanie przyrostowe: warstwa po warstwie z modelu cyfrowego.',tag:'WSPÓŁCZESNOŚĆ'},
+{f:'Półprzewodnik',b:'Materiał o przewodnictwie między przewodnikiem a izolatorem, sterowalny domieszkami.',tag:'MATERIAŁY'},
+{f:'Równia pochyła',b:'Zmniejsza siłę potrzebną do podniesienia ciężaru kosztem dłuższej drogi.',tag:'MASZYNY PROSTE'},
+{f:'Blok (krążek linowy)',b:'Zmienia kierunek siły; wielokrążek zmniejsza jej wartość.',tag:'MASZYNY PROSTE'},
+{f:'Wat (W)',b:'Jednostka mocy: jeden dżul pracy na sekundę.',tag:'JEDNOSTKI'}]});
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>20),{passive:true});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const ls=[...document.querySelectorAll('.links a')];const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+x.target.id))}),{rootMargin:'-45% 0px -50%'});document.querySelectorAll('section[id]').forEach(s=>so.observe(s));}
+else document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>

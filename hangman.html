@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HANGMAN.WRD · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#ff2e7e12,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.brand:hover{text-shadow:0 0 12px var(--green)}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}
+.title b{color:var(--ink)}.cursor{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 14px #8dff3a33;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 24px #8dff3a66}
+.btn.pink:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px #ff2e7e33}
+.wrap{width:min(560px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:58px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:18px;font-weight:700;color:var(--green);text-shadow:0 0 12px #8dff3a55}
+.v.best{color:var(--amber);text-shadow:0 0 12px #ffc23355}.v.pk{color:var(--pink);text-shadow:0 0 12px #ff2e7e55}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:18px;box-shadow:0 0 44px #ff2e7e10,inset 0 0 60px #00000088;display:flex;flex-direction:column;align-items:center;gap:14px}
+.stage.shake{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.gallows{width:150px;height:150px}
+.gallows .base{stroke:#33456b;stroke-width:4;fill:none;stroke-linecap:round}
+.gallows .part{stroke:var(--pink);stroke-width:4;fill:none;stroke-linecap:round;opacity:0;transition:opacity .25s;filter:drop-shadow(0 0 6px #ff2e7e)}
+.gallows .part.on{opacity:1}
+.hintchip{font-size:10px;letter-spacing:3px;color:var(--cyan);border:1px solid #33d6ff44;background:#33d6ff0d;padding:6px 14px;border-radius:99px}
+.word{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:44px}
+.word span{width:26px;height:38px;border-bottom:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--green);text-shadow:0 0 12px #8dff3a55;text-transform:uppercase}
+.word span.miss{color:var(--pink);border-color:var(--pink);text-shadow:0 0 12px #ff2e7e66}
+.keys{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;width:100%}
+.keys button{font-family:var(--mono);aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;transition:.12s;text-transform:uppercase;touch-action:manipulation;padding:0}
+.keys button:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan)}
+.keys button.good{background:#1c4a17;border-color:var(--green);color:var(--green)}
+.keys button.bad{background:#3a0f22;border-color:var(--pink);color:var(--pink);opacity:.6}
+.keys button:disabled{cursor:default}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e0;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink);text-shadow:0 0 20px #ff2e7e88}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:360px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+@media(max-width:430px){.title{display:none}.keys{grid-template-columns:repeat(8,1fr)}.word span{width:20px;height:32px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a>
+  <span class="title"><b>HANGMAN.WRD</b> v1.0<span class="cursor">▮</span></span>
+  <button id="muteBtn" class="btn" aria-pressed="false">🔊 DŹWIĘK</button>
+</header>
+<main class="wrap">
+  <div class="hud">
+    <div class="stat"><span class="k">POINTS</span><span class="v" id="score">000000</span></div>
+    <div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+    <div class="stat"><span class="k">BŁĘDY</span><span class="v pk" id="wrong">0/6</span></div>
+    <div class="stat"><span class="k">HASŁA</span><span class="v cy" id="solved" style="color:var(--cyan)">0</span></div>
+    <button id="restartBtn" class="btn pink" aria-label="Restart">↻</button>
+  </div>
+  <section class="stage" id="stage" aria-label="Wisielec">
+    <svg class="gallows" viewBox="0 0 150 150" aria-hidden="true">
+      <path class="base" d="M20 140h110M45 140V15h60M105 15v18"/>
+      <circle class="part" id="p1" cx="105" cy="45" r="12"/>
+      <path class="part" id="p2" d="M105 57v38"/>
+      <path class="part" id="p3" d="M105 65l-18 14"/>
+      <path class="part" id="p4" d="M105 65l18 14"/>
+      <path class="part" id="p5" d="M105 95l-16 22"/>
+      <path class="part" id="p6" d="M105 95l16 22"/>
+    </svg>
+    <div class="hintchip" id="hint">Kategoria: —</div>
+    <div class="word" id="word"></div>
+    <div class="keys" id="keys"></div>
+    <div id="readyOv" class="overlay">
+      <h2 style="letter-spacing:3px">WISIELEC</h2>
+      <p>Zgadnij polskie hasło, litera po literze — z ą, ć, ę, ł, ń, ó, ś, ź, ż. Masz 6 błędów na hasło. Za każde odgadnięte: 100 pkt + 20 za każdą niewykorzystaną szansę. Graj, aż szubienica się zapełni.</p>
+      <button id="startBtn" class="btn primary">▶ PLAY</button>
+      <p class="hint">KLIKNIJ LITERĘ LUB PISZ NA KLAWIATURZE · ENTER START · R OD NOWA</p>
+    </div>
+    <div id="overOv" class="overlay hidden"><h2 class="dead">GAME OVER</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ ZAPLAY PONOWNIE</button></div>
+  </section>
+  <p class="hint">PODPOWIEDź NAD HASŁEM · BŁĘDNE LITERY BUDUJĄ SZUBIENICĘ · POWODZENIA!</p>
+</main>
+<footer><span>© 2026 REJONOWY_OTOCZAK</span><a href="index.html">HOME</a><a href="game.html">SNAKE</a><a href="quiz.html">QUIZ</a><a href="about.html">ABOUT</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>String(Math.max(0,n|0)).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=el=>el.classList.remove('hidden'),hide=el=>el.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv'),stage=$('stage'),wordEl=$('word'),keysEl=$('keys');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),good:()=>note(620,880,.08,'triangle',.13),bad:()=>note(220,120,.2,'sawtooth',.14),win:()=>{note(523,523,.09,'triangle',.15);note(659,659,.09,'triangle',.15,.09);note(784,784,.14,'triangle',.15,.18)},over:()=>note(280,40,.7,'sawtooth',.2),start:()=>{note(440,660,.1,'triangle',.13);note(660,990,.15,'triangle',.13,.09)}};
+function paintMute(){$('muteBtn').textContent=muted?'🔇 CISZA':'🔊 DŹWIĘK';$('muteBtn').setAttribute('aria-pressed',String(muted))}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const WORDS=[['szczęście','UCZUCIE'],['żółw','ZWIERZĘ'],['kraków','MIASTO'],['wisła','RZEKA'],['pierogi','JEDZENIE'],['klawiatura','SPRZĘT'],['samolot','POJAZD'],['czekolada','SŁODYCZ'],['szpital','BUDYNEK'],['żaglówka','ŁÓDŹ'],['łódź','MIASTO'],['ósemka','LICZBA'],['ćwierć','CZĘŚĆ'],['źrebak','ZWIERZĘ'],['język','MOWA'],['gżegżółka','PTAK'],['pszczoła','OWAD'],['rzepa','WARZYWO'],['tęcza','ZJAWISKO'],['święto','OKAZJA'],['dżdżownica','ZWIERZĘ'],['szynka','JEDZENIE'],['żarówka','PRZEDMIOT'],['warzywo','JEDZENIE']];
+const ALPHA='aąbcćdeęfghijklłmnńoóprsśtuwyzźż';
+let best=+store.get('kuba.hang.best','0')||0;
+let state='ready',word='',hint='',guessed,wrong=0,score=0,solved=0,gen=0,overTimer=null;
+for(const ch of ALPHA){const b=document.createElement('button');b.type='button';b.textContent=ch;b.dataset.ch=ch;b.addEventListener('click',()=>guess(ch));keysEl.appendChild(b)}
+function sync(){$('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));$('wrong').textContent=wrong+'/6';$('solved').textContent=solved}
+function renderWord(reveal){wordEl.innerHTML='';for(const ch of word){const s=document.createElement('span');const known=guessed.has(ch)||reveal;s.textContent=known?ch:'';if(reveal&&!guessed.has(ch))s.classList.add('miss');wordEl.appendChild(s)}}
+function renderKeys(){[...keysEl.children].forEach(b=>{const ch=b.dataset.ch;b.disabled=guessed.has(ch)||state!=='play';b.className=guessed.has(ch)?(word.includes(ch)?'good':'bad'):''})}
+function renderGallows(){for(let i=1;i<=6;i++)$('p'+i).classList.toggle('on',wrong>=i)}
+function shake(){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
+function nextWord(){let pick;do{pick=WORDS[Math.floor(Math.random()*WORDS.length)]}while(pick[0]===word);word=pick[0];hint=pick[1];guessed=new Set();wrong=0;$('hint').textContent='Kategoria: '+hint;renderWord(false);renderKeys();renderGallows();sync()}
+function start(){gen++;clearTimeout(overTimer);score=0;solved=0;state='play';hide(readyOv);hide(overOv);nextWord();sfx.start()}
+function gameOver(){state='over';renderKeys();renderWord(true);sfx.over();shake();
+ const pb=best;if(score>best){best=score;store.set('kuba.hang.best',String(best))}
+ $('finalLine').innerHTML='HASŁO: <b style="color:var(--pink)">'+word.toUpperCase()+'</b><br>SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NOWY BEST!</b>':'')+'<br>ODGADNIĘTE HASŁA: '+solved+' · BEST '+fmt(best);
+ sync();const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},900)}
+function guess(ch){if(state!=='play'||guessed.has(ch))return;guessed.add(ch);
+ if(word.includes(ch)){sfx.good();renderWord(false);
+  if([...word].every(c=>guessed.has(c))){const pts=100+(6-wrong)*20;score+=pts;solved++;sfx.win();sync();state='between';renderKeys();const g=gen;setTimeout(()=>{if(g!==gen)return;state='play';nextWord()},1000)}}
+ else{wrong++;sfx.bad();shake();renderGallows();if(wrong>=6){gameOver();return}}
+ renderKeys();sync()}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(ALPHA.includes(k)&&k.length===1){e.preventDefault();guess(k)}
+ else if(k==='enter'){if(state==='ready'||state==='over')start()}
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+word='';guessed=new Set();renderKeys();sync();paintMute();
+</script>
+</body>
+</html>

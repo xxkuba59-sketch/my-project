@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MINES.GRD · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#ffc23314,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.brand:hover{text-shadow:0 0 12px var(--green)}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}
+.title b{color:var(--ink)}.cursor{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 14px #8dff3a33;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 24px #8dff3a66}
+.btn.pink:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px #ff2e7e33}
+.btn.flagOn{border-color:var(--amber);color:var(--amber);box-shadow:0 0 14px #ffc23333}
+.wrap{width:min(480px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:58px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:18px;font-weight:700;color:var(--green);text-shadow:0 0 12px #8dff3a55}
+.v.best{color:var(--amber);text-shadow:0 0 12px #ffc23355}.v.cy{color:var(--cyan);text-shadow:0 0 12px #33d6ff55}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:10px;box-shadow:0 0 44px #ffc23312,inset 0 0 60px #00000088}
+.stage.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translate(-5px,2px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,-2px)}}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;touch-action:manipulation}
+.cell{aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:linear-gradient(145deg,#101a30,#0a1122);color:var(--ink);font-family:var(--mono);font-weight:800;font-size:clamp(13px,3.6vw,19px);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.12s;padding:0}
+.cell:hover{border-color:var(--green);box-shadow:0 0 10px #8dff3a33}
+.cell.open{background:#0a1122;border-color:#16233f;cursor:default;box-shadow:none}
+.cell.boom{background:#ff2e7e33;border-color:var(--pink)}
+.cell.cur{outline:2px solid var(--cyan);outline-offset:1px}
+.n1{color:var(--cyan)}.n2{color:var(--green)}.n3{color:var(--amber)}.n4{color:var(--pink)}.n5{color:var(--teal)}.n6{color:#b44dff}.n7{color:#ff7a3a}.n8{color:var(--ink)}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(22px,6vw,32px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink);text-shadow:0 0 20px #ff2e7e88}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:330px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+@media(max-width:430px){.title{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a>
+  <span class="title"><b>MINES.GRD</b> v1.0<span class="cursor">▮</span></span>
+  <button id="muteBtn" class="btn" aria-pressed="false">🔊 SOUND ON</button>
+</header>
+<main class="wrap">
+  <div class="hud">
+    <div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+    <div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+    <div class="stat"><span class="k">MINES</span><span class="v cy" id="mines">10</span></div>
+    <div class="stat"><span class="k">TIME</span><span class="v cy" id="time">0</span></div>
+    <button id="modeBtn" class="btn" aria-pressed="false">⛏ DIG</button>
+    <button id="restartBtn" class="btn pink" aria-label="Restart">↻</button>
+  </div>
+  <section class="stage" id="stage" aria-label="Minesweeper grid">
+    <div class="grid" id="grid"></div>
+    <div id="readyOv" class="overlay">
+      <h2>MINES.GRD</h2>
+      <p>9×9 field, 10 hidden mines. Reveal every safe cell to win. First click is always safe. Faster clears pay a bigger time bonus.</p>
+      <button id="startBtn" class="btn primary">▶ PRESS START</button>
+      <p class="hint">TAP TO DIG · FLAG MODE BUTTON OR RIGHT-CLICK · ARROWS + SPACE · F FLAG · R RESTART</p>
+    </div>
+    <div id="overOv" class="overlay hidden"><h2 id="overTitle" class="dead">BOOM!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+  </section>
+  <p class="hint">NUMBERS COUNT ADJACENT MINES · FLAG WHAT YOU FEAR · CLEAR ALL 71 SAFE CELLS</p>
+</main>
+<footer><span>© 2026 REJONOWY_OTOCZAK</span><a href="index.html">HOME</a><a href="game.html">SNAKE</a><a href="2048.html">2048</a><a href="about.html">ABOUT</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>String(Math.max(0,n|0)).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=el=>el.classList.remove('hidden'),hide=el=>el.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv'),grid=$('grid'),stage=$('stage');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),dig:()=>note(500,640,.05,'triangle',.1),flag:()=>note(760,980,.07,'triangle',.12),boom:()=>{note(200,35,.6,'sawtooth',.22);note(90,30,.5,'square',.15,.05)},win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.25,'triangle',.16,.3)},start:()=>{note(440,660,.1,'triangle',.13);note(660,990,.15,'triangle',.13,.09)}};
+function paintMute(){$('muteBtn').textContent=muted?'🔇 SOUND OFF':'🔊 SOUND ON';$('muteBtn').setAttribute('aria-pressed',String(muted))}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const N=9,MINES=10,SAFE=N*N-MINES;
+let best=+store.get('kuba.mines.best','0')||0;
+let mines,revealed,flagged,placed,state='ready',score=0,elapsed=0,cursor=40,flagMode=false,overTimer=null;
+for(let i=0;i<N*N;i++){const b=document.createElement('button');b.className='cell';b.type='button';b.tabIndex=-1;b.dataset.i=i;grid.appendChild(b)}
+const cells=grid.children;
+const nb=i=>{const x=i%N,y=(i/N)|0,out=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const bx=x+dx,by=y+dy;if(bx>=0&&bx<N&&by>=0&&by<N)out.push(by*N+bx)}return out};
+function place(safe){mines=new Set();const banned=new Set([safe,...nb(safe)]);while(mines.size<MINES){const i=Math.floor(Math.random()*N*N);if(!banned.has(i))mines.add(i)}placed=true}
+function count(i){return nb(i).filter(j=>mines.has(j)).length}
+function sync(){$('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));$('mines').textContent=MINES-[...flagged].length;$('time').textContent=elapsed}
+function render(){for(let i=0;i<N*N;i++){const c=cells[i];c.className='cell'+(i===cursor?' cur':'');c.textContent='';
+ if(revealed[i]){c.classList.add('open');if(mines.has(i)){c.textContent='💣';c.classList.add('boom')}else{const n=count(i);if(n){c.textContent=n;c.classList.add('n'+n)}}}
+ else if(flagged[i])c.textContent='🚩';
+ else if(state==='over'&&mines.has(i)){c.textContent='💣';c.classList.add('open')}}}
+function reset(){clearTimeout(overTimer);mines=new Set();revealed=Array(N*N).fill(false);flagged=Array(N*N).fill(false);placed=false;score=0;elapsed=0;cursor=40;render();sync()}
+function start(){reset();state='play';hide(readyOv);hide(overOv);sfx.start()}
+function shake(){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
+function finish(win){state='over';if(win){score+=Math.max(0,180-elapsed)*5;sfx.win()}else{sfx.boom();shake()}
+ const pb=best;if(score>best){best=score;store.set('kuba.mines.best',String(best))}
+ $('overTitle').textContent=win?'FIELD CLEARED!':'BOOM!';$('overTitle').classList.toggle('dead',!win);
+ $('finalLine').innerHTML='SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>TIME '+elapsed+'s · BEST '+fmt(best);
+ render();sync();overTimer=setTimeout(()=>{if(state==='over')show(overOv)},600)}
+function reveal(i){if(state!=='play'||revealed[i]||flagged[i])return;
+ if(!placed)place(i);
+ if(mines.has(i)){revealed[i]=true;finish(false);return}
+ const stack=[i];while(stack.length){const j=stack.pop();if(revealed[j]||flagged[j])continue;revealed[j]=true;score+=10;if(count(j)===0)nb(j).forEach(k=>{if(!revealed[k]&&!mines.has(k))stack.push(k)})}
+ sfx.dig();
+ if(revealed.filter(Boolean).length===SAFE){flagged=flagged.map((f,j)=>mines.has(j)?true:f);finish(true);return}
+ render();sync()}
+function flag(i){if(state!=='play'||revealed[i])return;flagged[i]=!flagged[i];sfx.flag();render();sync()}
+function act(i){cursor=i;flagMode?flag(i):reveal(i)}
+grid.addEventListener('pointerup',e=>{const b=e.target.closest('.cell');if(b)act(+b.dataset.i)});
+grid.addEventListener('contextmenu',e=>{e.preventDefault();const b=e.target.closest('.cell');if(b)flag(+b.dataset.i)});
+$('modeBtn').onclick=()=>{flagMode=!flagMode;$('modeBtn').textContent=flagMode?'🚩 FLAG':'⛏ DIG';$('modeBtn').classList.toggle('flagOn',flagMode);$('modeBtn').setAttribute('aria-pressed',String(flagMode));sfx.click()};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();const nav={arrowup:-N,arrowdown:N,arrowleft:-1,arrowright:1};
+ if(k in nav){e.preventDefault();const nx=cursor+nav[k];if(nx>=0&&nx<N*N&&!(Math.abs(nav[k])===1&&((nx/N)|0)!==((cursor/N)|0))){cursor=nx;render()}}
+ else if(k===' '||k==='enter'){e.preventDefault();state==='play'?reveal(cursor):start()}
+ else if(k==='f'){state==='play'&&flag(cursor)}
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click()});
+setInterval(()=>{if(state==='play'&&placed){elapsed++;sync()}},1000);
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+reset();paintMute();
+</script>
+</body>
+</html>

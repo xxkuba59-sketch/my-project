@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKI.SLALOM · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#33d6ff18,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(460px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#070d19}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--cyan);text-shadow:0 0 20px #33d6ff88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:320px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>SKI.SLALOM</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="pauseBtn" class="btn">⏸</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+<div class="stat"><span class="k">GATES</span><span class="v cy" id="gates">0</span></div>
+<div class="stat"><span class="k">SPEED</span><span class="v cy" id="speed">1.0×</span></div>
+<div class="stat"><span class="k">LIVES</span><span class="v pk" id="lives">♥♥♥</span></div>
+</div>
+<section class="stage"><canvas id="game" width="440" height="580"></canvas>
+<div id="readyOv" class="overlay"><h2>SKI.SLALOM</h2><p>Carve through the neon gates — pass between the two flags, never into a pole. The mountain gets faster the further you drop. Three crashes end the run.</p><button id="startBtn" class="btn primary">▶ PUSH OFF</button><p class="hint">← → / A D · DRAG ON SNOW · P PAUSE · R RESTART · M MUTE</p></div>
+<div id="pauseOv" class="overlay hidden"><h2>PAUSED</h2><button id="resumeBtn" class="btn primary">▶ RESUME</button></div>
+<div id="overOv" class="overlay hidden"><h2 class="dead">WIPEOUT</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ SKI AGAIN</button></div>
+</section>
+<p class="hint">CLEAN GATES BUILD COMBO · MISSED GATES RESET IT · POLES CRASH YOU</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),pauseOv=$('pauseOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),gate:()=>note(660,990,.07,'triangle',.12),combo:c=>note(660+c*60,990+c*60,.08,'triangle',.12),crash:()=>note(240,40,.5,'sawtooth',.2),miss:()=>note(300,200,.12,'sine',.08),over:()=>note(280,45,.7,'sawtooth',.2)};
+function paintMute(){$('muteBtn').textContent=muted?'🔇':'🔊'}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const W=440,H=580,SY=150,cvs=$('game'),ctx=cvs.getContext('2d');
+function fit(){const d=Math.min(2,devicePixelRatio||1);cvs.width=W*d;cvs.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+let best=+store.get('kuba.ski.best','0')||0;
+let state='ready',score=0,lives=3,gatesN=0,combo=0,dist=0,sx=W/2,vx=0,spd=2.6,gateList=[],spawnY=0,keys={},inv=0,steer=0,last=0,parts=[],pops=[],shake=0,gen=0,overTimer=null;
+const flakes=[];for(let i=0;i<60;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+1,v:Math.random()*1+.6});
+function sync(){$('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));$('gates').textContent=gatesN;$('speed').textContent=(spd/2.6).toFixed(1)+'×';$('lives').textContent=lives>0?'♥'.repeat(lives):'—'}
+function reset(){gen++;clearTimeout(overTimer);score=0;lives=3;gatesN=0;combo=0;dist=0;sx=W/2;vx=0;spd=2.6;gateList=[];spawnY=SY+180;inv=0;steer=0;parts=[];pops=[];shake=0;sync()}
+function start(){reset();state='play';hide(readyOv);hide(pauseOv);hide(overOv);$('pauseBtn').textContent='⏸';sfx.click()}
+function pause(){if(state!=='play')return;state='pause';show(pauseOv);$('pauseBtn').textContent='▶';sfx.click()}
+function resume(){if(state!=='pause')return;state='play';hide(pauseOv);$('pauseBtn').textContent='⏸';last=performance.now()}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*3.4;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col:c})}if(parts.length>220)parts.splice(0,parts.length-220)}
+function pop(x,y,t,c){pops.push({x,y,t,c,life:1})}
+function gameOver(){state='over';sfx.over();shake=15;const pb=best;if(score>best){best=score;store.set('kuba.ski.best',String(best))}
+ $('finalLine').innerHTML='SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>GATES '+gatesN+' · DROP '+Math.floor(dist/10)+'m · BEST '+fmt(best);sync();
+ const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},600)}
+function crash(){lives--;combo=0;inv=1800;shake=13;sfx.crash();burst(sx,SY,'#ff2e7e',26);pop(sx,SY-24,'CRASH!','#ff2e7e');sync();if(lives<=0)gameOver()}
+function step(k,dt){
+ dist+=spd*k;spd=Math.min(6.5,2.6+dist/2400);score+=Math.floor(spd*k*.4);
+ if(inv>0)inv-=dt;
+ steer=0;if(keys.l)steer=-1;if(keys.r)steer=1;
+ vx+=steer*.5*k;vx*=Math.pow(.88,k);sx=clamp(sx+vx*k,26,W-26);
+ for(const f of flakes){f.y+=(f.v+spd*.5)*k;if(f.y>H){f.y=-4;f.x=Math.random()*W}}
+ spawnY-=spd*k;
+ if(spawnY<SY+140){const gap=clamp(130-dist/400,86,130);const cx=60+Math.random()*(W-120);
+  gateList.push({y:spawnY+400,x:cx,gap,passed:false,hit:false,c:gateList.length%2?'#33d6ff':'#ff2e7e'});
+  spawnY+=220-dist/300*0+Math.max(150,220-dist/600)}
+ for(const g of gateList){g.y+=spd*k}
+ for(const g of gateList){
+  if(!g.passed&&g.y>SY){g.passed=true;
+   if(sx>g.x-g.gap/2&&sx<g.x+g.gap/2){combo++;gatesN++;const pts=50+combo*10;score+=pts;sfx.combo(Math.min(combo,6));pop(sx,SY-26,'+'+pts,combo>2?'#ffc233':'#8dff3a');burst(sx,SY,'#8dff3a',10)}
+   else{combo=0;sfx.miss();pop(sx,SY-26,'MISS','#5f7396')}
+   sync()}
+  if(!g.hit&&inv<=0&&Math.abs(g.y-SY)<10){const pl=g.x-g.gap/2,pr=g.x+g.gap/2;
+   if(Math.abs(sx-pl)<10||Math.abs(sx-pr)<10){g.hit=true;crash()}}}
+ gateList=gateList.filter(g=>g.y<H+40);
+ if(Math.abs(vx)>1)parts.push({x:sx-vx*2,y:SY+10,vx:-vx*.2,vy:1.5,life:.5,col:'#eaf6ff'});
+ sync()}
+function draw(t){ctx.save();ctx.clearRect(0,0,W,H);
+ if(shake>.3){shake*=.86;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0d1a2e');g.addColorStop(1,'#12233c');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+ ctx.fillStyle='rgba(234,246,255,.5)';for(const f of flakes)ctx.fillRect(f.x,f.y,f.s,f.s);
+ ctx.strokeStyle='rgba(51,214,255,.08)';ctx.lineWidth=1;for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(0,((dist*.6+i*110)%(H+40))-20);ctx.lineTo(W,((dist*.6+i*110)%(H+40))-20);ctx.stroke()}
+ for(const gt of gateList){const pl=gt.x-gt.gap/2,pr=gt.x+gt.gap/2;
+  const pole=(x)=>{ctx.strokeStyle=gt.c;ctx.lineWidth=3;ctx.shadowColor=gt.c;ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(x,gt.y);ctx.lineTo(x,gt.y-26);ctx.stroke();
+   ctx.fillStyle=gt.c;ctx.beginPath();ctx.moveTo(x,gt.y-26);ctx.lineTo(x+14,gt.y-20);ctx.lineTo(x,gt.y-14);ctx.closePath();ctx.fill();ctx.shadowBlur=0};
+  pole(pl);pole(pr);
+  ctx.strokeStyle=gt.c+'55';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(pl,gt.y);ctx.lineTo(pr,gt.y);ctx.stroke();ctx.setLineDash([])}
+ if(!(inv>0&&(t/90|0)%2)){ctx.save();ctx.translate(sx,SY);ctx.rotate(clamp(vx*.06,-.5,.5));
+  ctx.strokeStyle='#8dff3a';ctx.lineWidth=3;ctx.shadowColor='#8dff3a';ctx.shadowBlur=14;
+  ctx.beginPath();ctx.moveTo(-8,12);ctx.lineTo(0,-12);ctx.lineTo(8,12);ctx.closePath();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-10,14);ctx.lineTo(-16,20);ctx.moveTo(10,14);ctx.lineTo(16,20);ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle='#eaf6ff';ctx.beginPath();ctx.arc(0,-8,3.5,0,6.283);ctx.fill();ctx.restore()}
+ parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.life-=.04;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.fillRect(p.x-1.5,p.y-1.5,3,3)}ctx.globalAlpha=1;
+ pops=pops.filter(p=>p.life>0);ctx.font='bold 15px monospace';ctx.textAlign='center';for(const p of pops){p.y-=.7;p.life-=.02;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillText(p.t,p.x,p.y)}ctx.globalAlpha=1;ctx.textAlign='left';
+ ctx.strokeStyle=state==='over'?'#ff2e7e':'rgba(51,214,255,.35)';ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);ctx.restore()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(50,t-(last||t));last=t;if(state==='play')step(clamp(dt/16.667,.2,2.2),dt);draw(t)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a'){keys.l=true;e.preventDefault()}else if(k==='arrowright'||k==='d'){keys.r=true;e.preventDefault()}
+ else if(k==='p'){state==='play'?pause():state==='pause'&&resume()}
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click();
+ else if(k===' '){if(state!=='play'){e.preventDefault();state==='pause'?resume():start()}}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.l=false;if(k==='arrowright'||k==='d')keys.r=false});
+let drag=null;
+cvs.addEventListener('pointerdown',e=>{e.preventDefault();drag=e.clientX;try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
+cvs.addEventListener('pointermove',e=>{if(drag===null)return;const dx=e.clientX-drag;drag=e.clientX;keys.l=false;keys.r=false;
+ sx=clamp(sx+dx*(W/ (cvs.getBoundingClientRect().width)),26,W-26)});
+['pointerup','pointercancel'].forEach(ev=>cvs.addEventListener(ev,()=>drag=null));
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('resumeBtn').onclick=resume;$('restartBtn').onclick=start;
+$('pauseBtn').onclick=()=>{state==='play'?pause():state==='pause'?resume():start()};
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+pauseOv.addEventListener('click',e=>{if(e.target.id!=='resumeBtn')resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+reset();paintMute();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

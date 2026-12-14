@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Podstawy biologii · rejonowy_otoczak</title>
+<style>
+:root{--bg:#f2f7ee;--card:#fffef9;--ink:#1e3325;--dim:#5e7465;--acc:#22724a;--acc2:#e0653a;--line:#d5e3d0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,'Segoe UI',sans-serif;line-height:1.6;background-image:radial-gradient(700px 400px at 100% 0,rgba(34,114,74,.08),transparent 60%)}
+.page{max-width:860px;margin:0 auto;padding:34px 20px 50px}
+header{border-bottom:3px solid var(--acc);padding-bottom:18px;margin-bottom:22px}
+.chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:3px;background:var(--acc);color:#fff;padding:5px 12px;border-radius:99px;margin-bottom:12px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.1}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--dim);max-width:640px;margin-top:8px;font-size:15px}
+h2{font-size:21px;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;transition:.2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(30,51,37,.1)}
+.card h3{font-size:15px;margin-bottom:6px;color:var(--acc)}
+.card p{font-size:13px;color:var(--dim)}
+.card b{color:var(--ink)}
+.formula{font-family:ui-monospace,Menlo,monospace;background:#e8f3e6;border:1px solid #bcd9b6;border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px;color:var(--acc)}
+.module{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(30,51,37,.08)}
+.flashwrap{perspective:1000px;max-width:380px;margin:6px auto 14px}
+.cardf{position:relative;width:100%;height:190px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.cardf.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center}
+.front{background:linear-gradient(150deg,#dff0da,#f4f9f0);border:2px solid var(--acc)}
+.front .term{font-size:24px;font-weight:800;color:var(--acc)}
+.front small{color:var(--dim);font-size:11px;letter-spacing:2px}
+.back{background:linear-gradient(150deg,#22724a,#16503a);border:2px solid var(--acc);transform:rotateY(180deg);color:#eef7ec;font-size:14px;line-height:1.5}
+.nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.nav button{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:1px;border:1px solid var(--line);background:#fff;color:var(--acc);padding:9px 16px;border-radius:99px;cursor:pointer;transition:.15s}
+.nav button:hover{border-color:var(--acc);background:#eef7ec}
+.nav .rand{background:var(--acc2);color:#fff;border-color:var(--acc2);font-weight:700}
+.cnt{font-family:ui-monospace,Menlo,monospace;color:var(--dim);font-size:12px;margin:0 8px}
+footer{margin-top:26px;color:var(--dim);font-size:12px;text-align:center}
+@media(max-width:760px){.cards{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+<span class="chip">EDUKACJA · BIO.01</span>
+<h1>Podstawy <em>biologii</em></h1>
+<p class="lead">Komórka, fotosynteza i najważniejsze pojęcia. Przeklikaj fiszki, by sprawdzić swoją pamięć.</p>
+</header>
+<section class="cards">
+<article class="card"><h3>Komórka</h3><p>Najmniejsza jednostka życia. Ma <b>jądro z DNA</b>, błonę komórkową i organelle: mitochondria (energia), rybosomy (białka), u roślin także chloroplasty.</p></article>
+<article class="card"><h3>Fotosynteza</h3><p>Rośliny zamieniają <b>światło, wodę i CO₂</b> w glukozę i tlen. Zachodzi w chloroplastach dzięki chlorofilowi.</p><div class="formula">6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</div></article>
+<article class="card"><h3>Oddychanie komórkowe</h3><p>Proces odwrotny: komórki spalają glukozę z tlenem, uwalniając <b>energię (ATP)</b>, CO₂ i wodę. Zachodzi w mitochondriach.</p><div class="formula">C₆H₁₂O₆ + 6O₂ → energia + 6CO₂ + 6H₂O</div></article>
+</section>
+<section class="module">
+<h2 style="text-align:center">Flashcards: pojęcia</h2>
+<div class="flashwrap"><div class="cardf" id="card">
+<div class="face front"><div class="term" id="front">Jądro komórkowe</div><small>KLIKNIJ, ABY SPRAWDZIĆ</small></div>
+<div class="face back" id="back"></div>
+</div></div>
+<div class="nav">
+<button id="prev">‹ POPRZEDNIE</button><span class="cnt" id="cnt"></span><button id="next">NASTĘPNE ›</button><button class="rand" id="rand">LOSUJ</button>
+</div>
+</section>
+<footer>© rejonowy_otoczak · materiały edukacyjne · projekt demonstracyjny</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const DATA=[
+['Jądro komórkowe','Magazynuje DNA i steruje pracą całej komórki.'],
+['Mitochondrium','Tu zachodzi oddychanie komórkowe — produkcja energii ATP.'],
+['Chloroplast','Organell roślinny, w którym odbywa się fotosynteza.'],
+['Rybosom','Fabryka białek — łączy aminokwasy według instrukcji z DNA.'],
+['Błona komórkowa','Selektywna bariera oddzielająca komórkę od otoczenia.'],
+['Wakuola','Duży magazyn soku komórkowego w komórkach roślinnych.'],
+['DNA','Cząsteczka przechowująca informację genetyczną organizmu.'],
+['Fotosynteza','Światło + CO₂ + woda → glukoza + tlen. Proces roślin zielonych.'],
+['Oddychanie komórkowe','Glukoza + tlen → energia + CO₂ + woda. Zachodzi u wszystkich organizmów.'],
+['Osmoza','Przenikanie wody przez błonę półprzepuszczalną z roztworu mniej do bardziej stężonego.']];
+let idx=0;
+function show(){const c=$('card');c.classList.remove('flip');$('front').textContent=DATA[idx][0];$('back').textContent=DATA[idx][1];$('cnt').textContent=(idx+1)+' / '+DATA.length}
+$('card').onclick=()=>$('card').classList.toggle('flip');
+$('prev').onclick=()=>{idx=(idx-1+DATA.length)%DATA.length;show()};
+$('next').onclick=()=>{idx=(idx+1)%DATA.length;show()};
+$('rand').onclick=()=>{idx=Math.floor(Math.random()*DATA.length);show()};
+show();
+</script>
+</body>
+</html>

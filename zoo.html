@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZOO.TYCOON · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#8dff3a18,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px #33d6ff44}
+.btn:disabled{opacity:.4;cursor:default}
+.wrap{width:min(520px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:60px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.bar{height:7px;border:1px solid var(--line);border-radius:99px;background:#070d19;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber));transition:width .3s}
+.shop{display:flex;gap:8px;flex-wrap:wrap}
+.shop .btn{flex:1;min-width:110px;font-size:11px;text-align:left;line-height:1.5}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.pen{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:#0a1122;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.14s;font-size:26px;position:relative}
+.pen:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.pen.has{background:linear-gradient(160deg,#0e2a1a,#0a1122);border-color:#1c4a17}
+.pen .hap{position:absolute;bottom:4px;left:8%;right:8%;height:5px;border-radius:99px;background:#04070d;overflow:hidden}
+.pen .hap i{display:block;height:100%;background:var(--pink);width:100%}
+.msg{text-align:center;font-size:12px;min-height:20px;color:var(--amber);margin-top:10px}
+.pop{position:absolute;z-index:6;font-weight:800;font-size:14px;text-shadow:0 0 10px currentColor;animation:rise .7s forwards;pointer-events:none}
+@keyframes rise{to{transform:translateY(-30px);opacity:0}}
+.overlay{position:absolute;inset:8px;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e4;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:320px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>ZOO.TYCOON</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">BUDŻET</span><span class="v best" id="coins">0</span></div>
+<div class="stat"><span class="k">BILETY/s</span><span class="v" id="inc">0</span></div>
+<div class="stat"><span class="k">CEL</span><div class="bar"><i id="goalBar"></i></div></div>
+<div class="stat"><span class="k">TIME</span><span class="v cy" id="time">150</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">0</span></div>
+</div>
+<div class="shop" id="shop"></div>
+<section class="stage" id="stage">
+<div class="grid" id="grid"></div>
+<div class="msg" id="msg"></div>
+<div id="readyOv" class="overlay"><h2>ZOO.TYCOON</h2><p>Kupuj zwierzęta do wybiegów — każde przyciąga gości płacących za bilety. Klikaj zwierzęta, by je karmić: szczęśliwe zwierzę = więcej biletów. Szczęście spada z czasem!</p><button id="startBtn" class="btn primary">▶ OTWÓRZ ZOO</button><p class="hint">1-4 WYBIERA GATUNEK · KLIK NA WYBIEG KUPOWAŁ · KLIK NA ZWIERZĘ KARMI</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">SEZON ZAKOŃCZONY</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+</section>
+<p class="hint">KARMIENIE PODNOSI SZCZĘŚCIE DO 150% · SZCZĘŚCIE SPADA CO SEKUNDĘ</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,Math.floor(n))).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv'),stage=$('stage');
+let muted=store.get('kuba.muted','0')==='1',actx=null,tick=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),buy:()=>{note(420,620,.08,'triangle',.12);note(620,820,.1,'triangle',.1,.07)},feed:()=>note(760,1046,.07,'triangle',.12),coin:()=>note(880,1320,.06,'square',.08),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)},lose:()=>note(280,45,.7,'sawtooth',.2)};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const A=[{n:'MAŁPA',e:'🐒',cost:20,r:1.2},{n:'PINGWIN',e:'🐧',cost:80,r:4},{n:'LEW',e:'🦁',cost:320,r:13},{n:'SŁOŃ',e:'🐘',cost:1100,r:42}];
+const GOAL=3500,TIME=150;
+let best=+store.get('kuba.zoo.best','0')||0;
+let state='ready',coins,earned,sel=0,pens,owned,timeLeft;
+function cost(i){return Math.floor(A[i].cost*Math.pow(1.35,owned[i]))}
+function income(){return pens.reduce((s,p)=>s+(p===null?0:A[p.a].r*(p.h/100)),0)}
+function buildShop(){$('shop').innerHTML='';A.forEach((a,i)=>{const d=document.createElement('button');d.className='btn';d.id='a'+i;
+ d.onclick=()=>{sel=i;paintShop();sfx.click()};$('shop').appendChild(d)});paintShop()}
+function paintShop(){A.forEach((a,i)=>{const d=$('a'+i);d.classList.toggle('on',sel===i);d.disabled=state==='play'&&coins<cost(i);
+ d.innerHTML='<span style="font-size:15px">'+a.e+'</span> '+(i+1)+'. '+a.n+'<br><span style="color:var(--amber)">'+cost(i)+'</span> · <span style="color:var(--green)">+'+a.r+'/s</span>'})}
+function buildGrid(){const g=$('grid');g.innerHTML='';for(let i=0;i<12;i++){const d=document.createElement('div');d.className='pen';d.dataset.i=i;d.onclick=()=>tapPen(i);g.appendChild(d)}}
+function tapPen(i){if(state!=='play')return;const p=pens[i];
+ if(p===null){const c=cost(sel);if(coins<c){msg('ZA MAŁY BUDŻET','#ff2e7e');sfx.click();return}
+  coins-=c;owned[sel]++;pens[i]={a:sel,h:100};sfx.buy();pop(i,'-'+c,'var(--pink)')}
+ else{p.h=Math.min(150,p.h+35);sfx.feed();pop(i,'+KARMA','var(--green)')}
+ render()}
+function pop(i,txt,col){const el=$('grid').children[i],r=el.getBoundingClientRect(),s=stage.getBoundingClientRect(),p=document.createElement('span');
+ p.className='pop';p.textContent=txt;p.style.color=col;p.style.left=(r.left-s.left+r.width/2-18)+'px';p.style.top=(r.top-s.top)+'px';stage.appendChild(p);setTimeout(()=>p.remove(),700)}
+function msg(t,c){const m=$('msg');m.textContent=t;m.style.color=c||'var(--amber)'}
+function render(){const g=$('grid').children;for(let i=0;i<12;i++){const p=pens[i],d=g[i];
+ if(p===null){d.className='pen';d.innerHTML='';continue}
+ d.className='pen has';d.innerHTML=A[p.a].e+'<span class="hap"><i style="width:'+Math.min(100,p.h/1.5)+'%;background:'+(p.h<50?'var(--pink)':p.h<100?'var(--amber)':'var(--green)')+'"></i></span>'}
+ $('coins').textContent=Math.floor(coins);$('inc').textContent=income().toFixed(1);$('time').textContent=Math.ceil(timeLeft);
+ $('goalBar').style.width=Math.min(100,earned/GOAL*100)+'%';$('best').textContent=Math.max(best,Math.floor(earned));paintShop()}
+function step(){const inc=income();coins+=inc/10;earned+=inc/10;
+ pens.forEach(p=>{if(p)p.h=Math.max(20,p.h-.8)});render()}
+function win(){state='over';clearInterval(tick);sfx.win();const sc=Math.floor(earned+timeLeft*10);
+ if(sc>best){best=sc;store.set('kuba.zoo.best',String(best))}
+ $('overTitle').textContent='ZOO ROKU!';$('overTitle').classList.remove('dead');
+ $('finalLine').innerHTML='GOŚCIE ZACHWYCENI<br>BILETY <b style="color:var(--green)">'+fmt(earned)+'</b> · BONUS +'+Math.floor(timeLeft*10)+'<br>SCORE <b style="color:var(--amber)">'+fmt(sc)+'</b> · BEST '+fmt(best);render();setTimeout(()=>show(overOv),400)}
+function end(){state='over';clearInterval(tick);sfx.lose();const sc=Math.floor(earned);
+ if(sc>best){best=sc;store.set('kuba.zoo.best',String(best))}
+ $('overTitle').textContent='SEZON ZAKOŃCZONY';$('overTitle').classList.add('dead');
+ $('finalLine').innerHTML='BILETY <b style="color:var(--green)">'+fmt(earned)+'</b> / CEL '+GOAL+'<br>SCORE <b style="color:var(--amber)">'+fmt(sc)+'</b> · BEST '+fmt(best);render();setTimeout(()=>show(overOv),300)}
+function start(){coins=90;earned=0;owned=[0,0,0,0];pens=Array(12).fill(null);sel=0;timeLeft=TIME;state='play';
+ hide(readyOv);hide(overOv);msg('KUPUJ I KARMAJ!');buildShop();render();
+ clearInterval(tick);tick=setInterval(()=>{if(state!=='play')return;step();timeLeft-=.1;if(earned>=GOAL)win();else if(timeLeft<=0){timeLeft=0;end()}},100)}
+buildGrid();buildShop();coins=90;earned=0;owned=[0,0,0,0];pens=Array(12).fill(null);timeLeft=TIME;render();
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key;if(k>='1'&&k<='4'){sel=+k-1;paintShop();sfx.click()}else if(k.toLowerCase()==='r')start()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>

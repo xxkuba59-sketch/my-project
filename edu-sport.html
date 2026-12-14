@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Sport i zdrowie: strefy tętna, regeneracja, odżywianie i rozgrzewka. Kalkulator tętna treningowego i quiz.">
+<title>Sport i zdrowie — trenuj mądrze</title>
+<style>
+:root{--bg:#07130f;--bg2:#0c1e18;--panel:#0f241d;--line:#1f4034;--ink:#eafff6;--dim:#8fb3a6;--acc:#8dff3a;--acc2:#ff7a1a;--ok:#8dff3a;--bad:#ff4d6d;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,'Segoe UI',Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 460px at 88% -10%,#8dff3a1c,transparent 62%),radial-gradient(620px 420px at -8% 106%,#ff7a1a1a,transparent 60%)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:9px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;transition:.3s;border-bottom:1px solid transparent}
+nav.sc{background:#07130ff2;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-family:var(--mono);font-size:17px;font-weight:800;color:var(--acc);text-decoration:none;letter-spacing:2px}
+.links{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--dim);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:99px;transition:.2s}
+.links a:hover{color:var(--ink);background:#8dff3a1a}.links a.on{color:#07130f;background:var(--acc)}
+.btn{display:inline-block;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;padding:12px 22px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 12px 30px #00000070}
+.btn.solid{background:linear-gradient(135deg,var(--acc),#39d353);color:#07130f;border:0}
+.hero{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:130px 22px 44px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:4px;color:var(--acc2);margin-bottom:12px}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;font-weight:800;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--dim);font-size:17px;max-width:620px;margin:16px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-family:var(--mono);font-size:11px;color:var(--acc);border:1px solid #8dff3a40;background:#8dff3a0f;padding:6px 12px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:52px 22px;scroll-margin-top:74px}
+.head{margin-bottom:22px}.head .eyebrow{margin-bottom:6px}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:.22s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 18px 40px #00000070}
+.card h3{font-size:18px;margin-bottom:8px;color:var(--acc)}.card p{color:var(--dim);font-size:14px}.card b{color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.inputs{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.inputs div{flex:1;min-width:150px}
+label{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--dim);display:block;margin-bottom:6px}
+input{font:inherit;width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus{outline:none;border-color:var(--acc)}
+.zone{display:flex;align-items:center;gap:12px;margin-bottom:9px;font-size:13px}
+.zone .nm{width:150px;color:var(--dim);flex:none}
+.zone .track{flex:1;height:26px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.zone .fill{height:100%;border-radius:7px;transition:width .4s;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;font-family:var(--mono);font-size:12px;color:#07130f;font-weight:800}
+.sum{font-family:var(--mono);color:var(--acc2);font-size:14px;margin-top:12px}
+.mount{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;min-height:120px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 22px;text-align:center;color:var(--dim);font-size:13px}
+footer a{color:var(--acc);text-decoration:none;margin:0 6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:700px){.links a:not(.keep){display:none}.hero{padding-top:112px}.zone .nm{width:104px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><a class="logo" href="#gora">SPORT+ZDROWIE</a><div class="links"><a href="#teoria">Theory</a><a href="#praktyka">Strefy tętna</a><a href="#quiz" class="keep">Quiz</a></div></nav>
+<header class="hero" id="gora">
+  <div class="eyebrow">PRZEDMIOT 04 · AKTYWNOŚĆ FIZYCZNA</div>
+  <h1>Trenuj mądrze,<br><em>nie tylko mocno</em></h1>
+  <p class="lead">Strefy tętna, regeneracja, paliwo dla mięśni i sensowna rozgrzewka. Policz swoje strefy metodą Karvonena i sprawdź wiedzę w quizie.</p>
+  <div class="chips"><span class="chip">TĘTNO</span><span class="chip">REGENERACJA</span><span class="chip">ODŻYWIANIE</span><span class="chip">ROZGRZEWKA</span></div>
+  <div class="row"><a class="btn solid" href="#praktyka">Policz swoje strefy</a><a class="btn" href="#quiz">Take the quiz</a></div>
+</header>
+<main>
+<section id="teoria">
+  <div class="head rv"><div class="eyebrow">CZTERY ZASADY</div><h2>Co naprawdę buduje formę</h2></div>
+  <div class="grid">
+    <div class="card rv"><h3>Objętość tygodniowa</h3><p>WHO zaleca dorosłym <b>150–300 minut</b> umiarkowanego wysiłku tygodniowo oraz 2 sesje wzmacniające mięśnie.</p></div>
+    <div class="card rv"><h3>Regeneracja</h3><p>Adaptacja zachodzi <b>po</b> treningu. Sen 7–9 h i dni lżejsze są częścią planu, nie przerwą w nim.</p></div>
+    <div class="card rv"><h3>Paliwo</h3><p>Węglowodany napędzają wysiłek, białko (<b>ok. 1,4–2 g/kg</b> u aktywnych) odbudowuje mięśnie, woda utrzymuje wydolność.</p></div>
+    <div class="card rv"><h3>Rozgrzewka</h3><p><b>5–10 minut</b> lekkiego ruchu i mobilizacji podnosi temperaturę mięśni i zmniejsza ryzyko urazu.</p></div>
+  </div>
+</section>
+<section id="praktyka">
+  <div class="head rv"><div class="eyebrow">KALKULATOR NA ŻYWO</div><h2>Strefy tętna metodą Karvonena</h2></div>
+  <div class="panel rv">
+    <div class="inputs">
+      <div><label for="age">WIEK (LATA)</label><input id="age" type="number" min="10" max="90" value="28"></div>
+      <div><label for="rest">TĘTNO SPOCZYNKOWE</label><input id="rest" type="number" min="35" max="100" value="60"></div>
+    </div>
+    <div id="zones"></div>
+    <div class="sum" id="sum"></div>
+  </div>
+</section>
+<section id="quiz">
+  <div class="head rv"><div class="eyebrow">TEST YOURSELF</div><h2>Quiz o sporcie i zdrowiu</h2></div>
+  <div class="mount rv" id="quizBox">Enable JavaScript to run the quiz.</div>
+</section>
+</main>
+<footer>Materiał edukacyjny, nie porada medyczna · <a href="edu-medycyna.html">Medycyna</a><a href="edu-ekologia.html">Ekologia</a><a href="edu-psychologia.html">Psychologia</a></footer>
+<script src="scripts/quiz-engine.js"></script>
+<script src="scripts/flashcards.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const ZONES=[['Regeneracja',50,60,'#4ade80'],['Spalanie tłuszczu',60,70,'#8dff3a'],['Tlenowa / baza',70,80,'#facc15'],['Próg mleczanowy',80,90,'#ff7a1a'],['Maksymalna',90,100,'#ff4d6d']];
+function calc(){
+ const age=Math.min(90,Math.max(10,+$('#age').value||28)),rest=Math.min(100,Math.max(35,+$('#rest').value||60));
+ const max=220-age,res=Math.max(20,max-rest);
+ $('#zones').innerHTML=ZONES.map(z=>{const lo=Math.round(rest+res*z[1]/100),hi=Math.round(rest+res*z[2]/100);
+  return '<div class="zone"><span class="nm">'+z[0]+'</span><div class="track"><div class="fill" style="width:'+z[2]+'%;background:'+z[3]+'">'+lo+'–'+hi+'</div></div></div>'}).join('');
+ $('#sum').textContent='Tętno maksymalne ≈ '+max+' uderzeń/min · rezerwa tętna = '+res+' · wartości orientacyjne (220 − wiek).';
+}
+$('#age').oninput=calc;$('#rest').oninput=calc;calc();
+window.QuizEngine&&QuizEngine.create({mount:'#quizBox',storeKey:'edu.sport.quiz',time:25,questions:[
+{q:'Ile minut umiarkowanego wysiłku tygodniowo zaleca WHO dorosłym?',a:['30–60','60–90','150–300','400–500'],c:2,why:'150–300 minut tygodniowo plus 2 treningi siłowe.'},
+{q:'Wzór na orientacyjne tętno maksymalne to:',a:['220 − wiek','180 + wiek','wiek × 2','100 − wiek'],c:0,why:'To szacunek populacyjny — indywidualne HRmax może się różnić.'},
+{q:'Ile godzin snu zaleca się większości dorosłych?',a:['4–5','5–6','7–9','10–12'],c:2,why:'Sen 7–9 h wspiera regenerację mięśni i układ nerwowy.'},
+{q:'Główna rola białka po treningu to:',a:['natychmiastowa energia','odbudowa mięśni','nawodnienie','spalanie tłuszczu'],c:1,why:'Aminokwasy dostarczają budulca do naprawy mikrouszkodzeń włókien.'},
+{q:'Rozgrzewka powinna trwać co najmniej:',a:['30 sekund','5–10 minut','30 minut','nie jest potrzebna'],c:1,why:'5–10 minut podnosi temperaturę mięśni i przygotowuje stawy.'},
+{q:'Metoda Karvonena uwzględnia:',a:['tylko wiek','tętno spoczynkowe i maksymalne','masę ciała','wzrost'],c:1,why:'Strefa = tętno spoczynkowe + procent rezerwy tętna (HRmax − HRspocz).'}]});
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>20),{passive:true});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const ls=[...document.querySelectorAll('.links a')];const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+x.target.id))}),{rootMargin:'-45% 0px -50%'});document.querySelectorAll('section[id]').forEach(s=>so.observe(s));}
+else document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>

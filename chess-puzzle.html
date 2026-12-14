@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHESS.M1 · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#8dff3a12,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}.brand:hover{text-shadow:0 0 12px var(--green)}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 14px #8dff3a33;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 24px #8dff3a66}
+.btn.pink:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px #ff2e7e33}
+.wrap{width:min(480px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:18px;font-weight:700;color:var(--green);text-shadow:0 0 12px #8dff3a55}
+.v.best{color:var(--amber);text-shadow:0 0 12px #ffc23355}.v.cy{color:var(--cyan);text-shadow:0 0 12px #33d6ff55}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:12px;box-shadow:0 0 44px #8dff3a10,inset 0 0 60px #00000088}
+.stage.shake{animation:shk .32s}@keyframes shk{25%{transform:translate(-5px,2px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,-2px)}}
+.info{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:1px;color:var(--dim);margin-bottom:10px;flex-wrap:wrap}
+.info b{color:var(--amber)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;touch-action:manipulation}
+.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,6.4vw,34px);border-radius:5px;cursor:pointer;position:relative;line-height:1;transition:.12s}
+.sq.d{background:#0b1224}.sq.l{background:#15213c}
+.sq.w{color:#8dff3a;text-shadow:0 0 12px #8dff3a77}.sq.b{color:#ff2e7e;text-shadow:0 0 12px #ff2e7e66}
+.sq.sel{box-shadow:inset 0 0 0 2px var(--cyan),0 0 16px #33d6ff55}
+.sq.cur{outline:2px solid var(--amber);outline-offset:-2px}
+.sq.tgt::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:#8dff3a66;box-shadow:0 0 10px #8dff3a88}
+.sq.hint{box-shadow:inset 0 0 0 2px var(--amber)}
+.sq.good{animation:pop .5s}@keyframes pop{50%{background:#1c4a17;transform:scale(1.06)}}
+.status{margin-top:11px;font-size:12px;color:var(--dim);min-height:34px;line-height:1.6}
+.status b{color:var(--green)}.status i{color:var(--pink);font-style:normal}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e2;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink);text-shadow:0 0 20px #ff2e7e88}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:330px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+@media(max-width:430px){.title{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>CHESS.M1</b> v1.0<span class="cursor">▮</span></span><button id="muteBtn" class="btn" aria-pressed="false">🔊 SOUND ON</button></header>
+<main class="wrap">
+  <div class="hud">
+    <div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+    <div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+    <div class="stat"><span class="k">PUZZLE</span><span class="v cy" id="pnum">1/7</span></div>
+    <div class="stat"><span class="k">LIVES</span><span class="v cy" id="lives">♥♥♥</span></div>
+    <div class="stat"><span class="k">TIME</span><span class="v cy" id="time">45</span></div>
+    <button id="hintBtn" class="btn" aria-label="Hint">💡</button>
+    <button id="restartBtn" class="btn pink" aria-label="Restart">↻</button>
+  </div>
+  <section class="stage" id="stage" aria-label="Chess board">
+    <div class="info"><span id="pname">—</span><span><b>WHITE TO MOVE · MATE IN 1</b></span></div>
+    <div class="board" id="board"></div>
+    <div class="status" id="status">Pick a white piece, then its destination square.</div>
+    <div id="readyOv" class="overlay"><h2>CHESS.M1</h2><p>Seven tactical positions. In every one, White delivers checkmate in a single move. Tap a piece then a target — or use arrows and Enter. Three mistakes end the run; the clock pays bonus points.</p><button id="startBtn" class="btn primary">▶ PRESS START</button><p class="hint">TAP / CLICK · ARROWS + ENTER · H HINT (−50) · R RESTART · M MUTE</p></div>
+    <div id="overOv" class="overlay hidden"><h2 id="overTitle" class="dead">OUT OF LIVES</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+  </section>
+  <p class="hint">GREEN = WHITE PIECES · PINK = BLACK · LOOK FOR BACK RANKS, SMOTHERED KINGS AND SUPPORTED QUEENS</p>
+</main>
+<footer><span>© 2026 REJONOWY_OTOCZAK</span><a href="index.html">HOME</a><a href="game.html">SNAKE</a><a href="sudoku.html">SUDOKU</a><a href="about.html">ABOUT</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv'),boardEl=$('board'),stage=$('stage'),statusEl=$('status');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),pick:()=>note(620,820,.06,'triangle',.11),good:()=>{note(523,784,.1,'triangle',.15);note(784,1046,.18,'triangle',.15,.1)},bad:()=>note(220,90,.32,'sawtooth',.17),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.32,'triangle',.16,.3)},over:()=>note(300,45,.7,'sawtooth',.2)};
+function paintMute(){$('muteBtn').textContent=muted?'🔇 SOUND OFF':'🔊 SOUND ON';$('muteBtn').setAttribute('aria-pressed',String(muted))}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const PUZ=[
+{n:'Back rank classic',fen:'6k1/5ppp/8/8/8/8/8/R5K1 w',sol:'a1a8'},
+{n:'Queen ladder',fen:'6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w',sol:'d1d8'},
+{n:'Smothered knight',fen:'6rk/6pp/8/6N1/8/8/8/6K1 w',sol:'g5f7'},
+{n:'Two rooks',fen:'7k/R7/8/8/8/8/8/1R5K w',sol:'b1b8'},
+{n:'King supports queen',fen:'7k/8/6K1/8/8/8/8/7Q w',sol:'h1h7'},
+{n:'Scholar’s finish',fen:'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w',sol:'f3f7'},
+{n:'Rook and king net',fen:'5k2/5p2/5K2/8/8/8/8/7R w',sol:'h1h8'}];
+const GLYPH={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+let best=+store.get('kuba.chess.best','0')||0;
+let state='ready',pi=0,score=0,lives=3,B=[],sel=-1,cur=56,timeLeft=45,lock=false,gen=0,overTimer=null,hinted=false;
+for(let i=0;i<64;i++){const d=document.createElement('div');d.dataset.i=i;boardEl.appendChild(d)}
+const cells=boardEl.children;
+const parse=f=>{const out=Array(64).fill('');let i=0;for(const ch of f.split(' ')[0]){if(ch==='/')continue;if(/\d/.test(ch))i+=+ch;else out[i++]=ch}return out};
+const xy=i=>[i%8,(i/8)|0],idx=(x,y)=>y*8+x;
+const white=c=>c&&c===c.toUpperCase();
+function legal(a,b){const p=B[a];if(!p||!white(p)||a===b)return false;const q=B[b];if(q&&white(q))return false;
+ const[ax,ay]=xy(a),[bx,by]=xy(b),dx=bx-ax,dy=by-ay,adx=Math.abs(dx),ady=Math.abs(dy),t=p.toUpperCase();
+ const clear=()=>{const sx=Math.sign(dx),sy=Math.sign(dy);let x=ax+sx,y=ay+sy;while(x!==bx||y!==by){if(B[idx(x,y)])return false;x+=sx;y+=sy}return true};
+ if(t==='P')return (dx===0&&dy===-1&&!q)||(dx===0&&dy===-2&&ay===6&&!q&&!B[idx(ax,5)])||(adx===1&&dy===-1&&!!q);
+ if(t==='N')return (adx===1&&ady===2)||(adx===2&&ady===1);
+ if(t==='B')return adx===ady&&clear();
+ if(t==='R')return (dx===0||dy===0)&&clear();
+ if(t==='Q')return (adx===ady||dx===0||dy===0)&&clear();
+ if(t==='K')return adx<=1&&ady<=1;return false}
+function render(){for(let i=0;i<64;i++){const[x,y]=xy(i),c=cells[i],p=B[i];
+ c.className='sq '+((x+y)%2?'d':'l')+(p?(white(p)?' w':' b'):'')+(i===sel?' sel':'')+(i===cur?' cur':'');
+ c.textContent=p?GLYPH[p]:'';c.classList.remove('tgt','hint');
+ if(sel>=0&&legal(sel,i))c.classList.add('tgt')}
+ $('pname').textContent=(pi+1)+'. '+PUZ[pi].n;$('pnum').textContent=(pi+1)+'/'+PUZ.length;
+ $('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));$('lives').textContent=lives>0?'♥'.repeat(lives):'—';$('time').textContent=Math.ceil(timeLeft)}
+function load(){B=parse(PUZ[pi].fen);sel=-1;cur=56;timeLeft=45;lock=false;hinted=false;render();statusEl.innerHTML='Find the move that ends the game immediately.'}
+function start(){gen++;clearTimeout(overTimer);pi=0;score=0;lives=3;state='play';hide(readyOv);hide(overOv);load();sfx.click()}
+function shake(){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
+function end(win){state='over';lock=true;win?sfx.win():sfx.over();const pb=best;if(score>best){best=score;store.set('kuba.chess.best',String(best))}
+ $('overTitle').textContent=win?'TACTICIAN!':'OUT OF LIVES';$('overTitle').classList.toggle('dead',!win);
+ $('finalLine').innerHTML='SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>SOLVED '+(win?PUZ.length:pi)+'/'+PUZ.length+' · BEST '+fmt(best);render();
+ const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},700)}
+function fail(msg){lives--;sfx.bad();shake();statusEl.innerHTML='<i>'+msg+'</i> Lives left: '+lives;render();
+ if(lives<=0){end(false);return}
+ const g=gen;lock=true;setTimeout(()=>{if(g!==gen)return;B=parse(PUZ[pi].fen);sel=-1;lock=false;render()},700)}
+function advance(){if(pi+1>=PUZ.length){end(true);return}pi++;load()}
+function attempt(a,b){if(state!=='play'||lock)return;
+ if(!legal(a,b)){statusEl.innerHTML='<i>Illegal move for that piece.</i> No penalty — try again.';sel=-1;render();return}
+ const mv='abcdefgh'[xy(a)[0]]+(8-xy(a)[1])+'abcdefgh'[xy(b)[0]]+(8-xy(b)[1]);
+ B[b]=B[a];B[a]='';sel=-1;render();cells[b].classList.add('good');
+ if(mv===PUZ[pi].sol){const pts=200+Math.ceil(timeLeft)*5-(hinted?50:0);score+=Math.max(60,pts);lock=true;sfx.good();
+  statusEl.innerHTML='<b>✓ Checkmate!</b> '+mv.toUpperCase()+' · +'+Math.max(60,pts)+' points';render();
+  const g=gen;setTimeout(()=>{if(g!==gen)return;advance()},1000)}
+ else{B=parse(PUZ[pi].fen);fail('Not mate — the king escapes.')}}
+function tap(i){if(state!=='play'||lock)return;cur=i;
+ if(sel<0){if(white(B[i])){sel=i;sfx.pick();statusEl.textContent='Now choose the destination square.'}else statusEl.innerHTML='<i>That is not a white piece.</i>';render();return}
+ if(i===sel){sel=-1;render();return}
+ if(white(B[i])){sel=i;sfx.pick();render();return}
+ attempt(sel,i)}
+boardEl.addEventListener('click',e=>{const c=e.target.closest('.sq');if(c)tap(+c.dataset.i)});
+$('hintBtn').onclick=()=>{if(state!=='play'||lock)return;hinted=true;score=Math.max(0,score-50);
+ const f=PUZ[pi].sol,fx='abcdefgh'.indexOf(f[0]),fy=8-+f[1];sel=idx(fx,fy);render();cells[sel].classList.add('hint');
+ statusEl.innerHTML='💡 Hint: the highlighted piece delivers mate. (−50 points)';sfx.click()};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();const[x,y]=xy(cur);
+ if(k==='arrowleft'){e.preventDefault();cur=idx(clamp(x-1,0,7),y);render()}
+ else if(k==='arrowright'){e.preventDefault();cur=idx(clamp(x+1,0,7),y);render()}
+ else if(k==='arrowup'){e.preventDefault();cur=idx(x,clamp(y-1,0,7));render()}
+ else if(k==='arrowdown'){e.preventDefault();cur=idx(x,clamp(y+1,0,7));render()}
+ else if(k==='enter'||k===' '){e.preventDefault();state==='play'?tap(cur):start()}
+ else if(k==='h')$('hintBtn').click();
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click()});
+setInterval(()=>{if(state!=='play'||lock)return;timeLeft=Math.max(0,timeLeft-.1);render();if(timeLeft<=0)fail('Time is up.')},100);
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+B=parse(PUZ[0].fen);render();paintMute();
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Podstawy medycyny: krążenie, odporność, pierwsza pomoc i profilaktyka. Trening decyzji pierwszej pomocy i quiz.">
+<title>Podstawy medycyny — wiedza, która ratuje</title>
+<style>
+:root{--bg:#f4f9fb;--bg2:#e7f2f6;--panel:#fff;--line:#d2e4ea;--ink:#0f2530;--dim:#5b7b88;--acc:#0891b2;--acc2:#e11d48;--ok:#059669;--bad:#e11d48;--sans:system-ui,'Segoe UI',Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 460px at 88% -10%,#0891b214,transparent 62%),radial-gradient(620px 420px at -8% 106%,#e11d4810,transparent 60%)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:9px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;transition:.3s;border-bottom:1px solid transparent}
+nav.sc{background:#f4f9fbf2;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-size:18px;font-weight:800;color:var(--ink);text-decoration:none}.logo b{color:var(--acc2)}
+.links{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.links a{color:var(--dim);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:99px;transition:.2s}
+.links a:hover{color:var(--ink);background:#0891b212}.links a.on{color:#fff;background:var(--acc)}
+.sos{background:var(--acc2);color:#fff;font-weight:800;font-size:12px;padding:7px 14px;border-radius:99px;text-decoration:none;letter-spacing:1px}
+.btn{display:inline-block;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;padding:12px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 10px 26px #0f253012}
+.btn.solid{background:linear-gradient(135deg,var(--acc),#0e7490);color:#fff;border:0}
+.hero{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:130px 22px 44px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--acc2);font-weight:700;margin-bottom:12px}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;font-weight:800;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--dim);font-size:17px;max-width:620px;margin:16px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-size:11px;letter-spacing:1px;color:var(--acc);border:1px solid #0891b240;background:#0891b20d;padding:6px 12px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:52px 22px;scroll-margin-top:74px}
+.head{margin-bottom:22px}.head .eyebrow{margin-bottom:6px}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:22px;transition:.22s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 16px 36px #0f253012}
+.card h3{font-size:18px;margin-bottom:8px;color:var(--acc)}.card p{color:var(--dim);font-size:14px}.card b{color:var(--ink)}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:24px}
+.scq{font-size:18px;font-weight:700;line-height:1.6;margin-bottom:14px}
+.scopts{display:grid;gap:10px}
+.scopt{font:inherit;text-align:left;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:13px 15px;transition:.16s}
+.scopt:hover:not(:disabled){border-color:var(--acc);transform:translateX(4px)}
+.scopt.ok{border-color:var(--ok);background:#05966912;color:var(--ok)}
+.scopt.no{border-color:var(--bad);background:#e11d4810;color:var(--bad)}
+.scfb{margin-top:13px;font-size:13px;color:var(--dim);min-height:44px}
+.scnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--dim);flex-wrap:wrap}
+.mount{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:22px;min-height:120px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 22px;text-align:center;color:var(--dim);font-size:13px}
+footer a{color:var(--acc);text-decoration:none;margin:0 6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:700px){.links a:not(.keep){display:none}.hero{padding-top:112px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><a class="logo" href="#gora">med<b>ycyna</b></a><div class="links"><a href="#teoria">Theory</a><a href="#praktyka">Pierwsza pomoc</a><a href="#quiz" class="keep">Quiz</a><a class="sos" href="tel:112">112</a></div></nav>
+<header class="hero" id="gora">
+  <div class="eyebrow">PRZEDMIOT 09 · ZDROWIE I CIAŁO</div>
+  <h1>Wiedza, która<br><em>może uratować życie</em></h1>
+  <p class="lead">Krążenie, odporność, profilaktyka i pierwsza pomoc — najważniejsze fakty w formie, którą zapamiętasz. W sytuacji zagrożenia dzwoń pod <b>112</b>.</p>
+  <div class="chips"><span class="chip">KRĄŻENIE</span><span class="chip">ODPORNOŚĆ</span><span class="chip">RCP</span><span class="chip">PROFILAKTYKA</span></div>
+  <div class="row"><a class="btn solid" href="#praktyka">Przećwicz decyzje</a><a class="btn" href="#quiz">Take the quiz</a></div>
+</header>
+<main>
+<section id="teoria">
+  <div class="head rv"><div class="eyebrow">CZTERY OBSZARY</div><h2>Jak działa organizm</h2></div>
+  <div class="grid">
+    <div class="card rv"><h3>Krążenie</h3><p>Serce pompuje ok. <b>5 litrów krwi na minutę</b> w spoczynku. Ciśnienie prawidłowe u dorosłych to zwykle ok. 120/80 mmHg.</p></div>
+    <div class="card rv"><h3>Odporność</h3><p>Odporność <b>wrodzona</b> działa od razu, <b>nabyta</b> uczy się rozpoznawać patogeny. Szczepienia trenują pamięć immunologiczną.</p></div>
+    <div class="card rv"><h3>RCP</h3><p>Dorosły: <b>30 uciśnięć : 2 oddechy</b>, tempo <b>100–120/min</b>, głębokość <b>5–6 cm</b>. Jeśli nie chcesz wykonywać oddechów — uciskaj bez przerwy.</p></div>
+    <div class="card rv"><h3>Profilaktyka</h3><p>Ruch, sen, niepalenie, szczepienia i badania kontrolne (m.in. ciśnienie, morfologia, lipidogram) zmniejszają ryzyko chorób przewlekłych.</p></div>
+  </div>
+</section>
+<section id="praktyka">
+  <div class="head rv"><div class="eyebrow">TRENING DECYZJI</div><h2>Pierwsza pomoc — co robisz?</h2></div>
+  <div class="panel rv">
+    <div class="scq" id="scq"></div>
+    <div class="scopts" id="scopts"></div>
+    <div class="scfb" id="scfb"></div>
+    <div class="scnav"><span id="sccount"></span><button class="btn" id="scnext">Następna sytuacja →</button></div>
+  </div>
+</section>
+<section id="quiz">
+  <div class="head rv"><div class="eyebrow">TEST YOURSELF</div><h2>Quiz medyczny</h2></div>
+  <div class="mount rv" id="quizBox">Enable JavaScript to run the quiz.</div>
+</section>
+</main>
+<footer><b>To materiał edukacyjny, nie porada medyczna.</b> W nagłych przypadkach dzwoń 112 · <a href="edu-sport.html">Sport</a><a href="edu-psychologia.html">Psychologia</a><a href="edu-ekologia.html">Ekologia</a></footer>
+<script src="scripts/quiz-engine.js"></script>
+<script src="scripts/flashcards.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const SCEN=[
+{q:'Osoba dorosła nagle upada, nie reaguje i nie oddycha prawidłowo. Co robisz najpierw?',o:['Podaję wodę i czekam','Sprawdzam bezpieczeństwo, wołam o pomoc i dzwonię na 112','Sadzam poszkodowanego'],c:1,w:'Bezpieczeństwo własne → ocena przytomności i oddechu → wezwanie 112 → rozpoczęcie uciskania klatki piersiowej.'},
+{q:'Poszkodowany jest nieprzytomny, ale oddycha prawidłowo. Co dalej?',o:['Układam w pozycji bocznej ustalonej i monitoruję oddech','Zaczynam uciskanie klatki','Podnoszę nogi i odchodzę'],c:0,w:'Pozycja boczna ustalona chroni drogi oddechowe; kontroluj oddech do przyjazdu służb.'},
+{q:'Świadek ma AED (defibrylator). Kiedy go użyć?',o:['Dopiero po przyjeździe karetki','Jak najszybciej, zgodnie z komunikatami urządzenia','Tylko gdy poszkodowany oddycha'],c:1,w:'AED prowadzi głosowo przez analizę rytmu i ewentualne wyładowanie — im wcześniej, tym lepiej.'},
+{q:'Oparzenie termiczne dłoni. Pierwszy krok?',o:['Smaruję masłem','Chłodzę chłodną bieżącą wodą ok. 20 minut','Przebijam pęcherze'],c:1,w:'Chłodzenie ogranicza uszkodzenie tkanek; nie stosuj tłuszczów ani nie przebijaj pęcherzy.'},
+{q:'Krwotok z rany przedramienia jest obfity. Co robisz?',o:['Czekam, aż samo się zatrzyma','Wywieram bezpośredni ucisk na ranę i wzywam pomoc','Zdejmuję opatrunek, by obejrzeć ranę'],c:1,w:'Bezpośredni, mocny ucisk to podstawa; opatrunku nie zdejmuj — dokładaj kolejne warstwy.'}];
+let si=0,score=0,locked=false;
+function showSc(){const s=SCEN[si];locked=false;$('#scq').textContent=s.q;$('#scfb').textContent='';
+ $('#sccount').textContent='Sytuacja '+(si+1)+'/'+SCEN.length+' · poprawne: '+score;
+ $('#scopts').innerHTML=s.o.map((o,i)=>'<button class="scopt" data-i="'+i+'">'+o+'</button>').join('')}
+$('#scopts').addEventListener('click',e=>{const b=e.target.closest('.scopt');if(!b||locked)return;locked=true;
+ const s=SCEN[si],i=+b.dataset.i,btns=[...document.querySelectorAll('.scopt')];
+ btns.forEach(x=>x.disabled=true);btns[s.c].classList.add('ok');
+ if(i===s.c){score++;$('#scfb').innerHTML='<b style="color:var(--ok)">✓ Właściwa decyzja.</b> '+s.w}else{b.classList.add('no');$('#scfb').innerHTML='<b style="color:var(--bad)">✗ Lepiej inaczej.</b> '+s.w}
+ $('#sccount').textContent='Sytuacja '+(si+1)+'/'+SCEN.length+' · poprawne: '+score});
+$('#scnext').onclick=()=>{si=(si+1)%SCEN.length;if(si===0)score=0;showSc()};showSc();
+window.QuizEngine&&QuizEngine.create({mount:'#quizBox',storeKey:'edu.med.quiz',time:25,questions:[
+{q:'Jaki jest numer alarmowy w Polsce i całej UE?',a:['997','112','999','110'],c:1,why:'112 działa z każdego telefonu, także bez karty SIM w wielu sytuacjach.'},
+{q:'Tempo uciśnięć klatki piersiowej u dorosłego:',a:['60–80/min','80–100/min','100–120/min','140–160/min'],c:2,why:'100–120 uciśnięć na minutę, głębokość 5–6 cm.'},
+{q:'Stosunek uciśnięć do oddechów w RCP dorosłego:',a:['15:2','30:2','5:1','10:1'],c:1,why:'30 uciśnięć, następnie 2 oddechy ratownicze (jeśli je wykonujesz).'},
+{q:'AED to:',a:['aparat do tlenu','automatyczny defibrylator zewnętrzny','aparat do pomiaru ciśnienia','zestaw opatrunkowy'],c:1,why:'Analizuje rytm serca i prowadzi ratownika głosowo.'},
+{q:'Osoba nieprzytomna, oddychająca prawidłowo — pozycja:',a:['na plecach płasko','boczna ustalona','siedząca','na brzuchu z głową w dół'],c:1,why:'Pozycja boczna ustalona zabezpiecza drożność dróg oddechowych.'},
+{q:'Prawidłowe ciśnienie tętnicze dorosłego to około:',a:['90/50 mmHg','120/80 mmHg','160/100 mmHg','200/120 mmHg'],c:1,why:'Wartości orientacyjne; interpretację zawsze pozostaw specjaliście.'}]});
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>20),{passive:true});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const ls=[...document.querySelectorAll('.links a[href^="#"]')];const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+x.target.id))}),{rootMargin:'-45% 0px -50%'});document.querySelectorAll('section[id]').forEach(s=>so.observe(s));}
+else document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASTEROIDS.SHP · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#33d6ff14,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.brand:hover{text-shadow:0 0 12px var(--green)}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}
+.title b{color:var(--ink)}.cursor{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 14px #8dff3a33;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 24px #8dff3a66}
+.btn.pink:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px #ff2e7e33}
+.wrap{width:min(560px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:58px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:18px;font-weight:700;color:var(--green);text-shadow:0 0 12px #8dff3a55}
+.v.best{color:var(--amber);text-shadow:0 0 12px #ffc23355}.v.cy{color:var(--cyan);text-shadow:0 0 12px #33d6ff55}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:8px;box-shadow:0 0 44px #33d6ff12,inset 0 0 60px #00000088}
+canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#070d19}
+.pad{display:flex;gap:8px;justify-content:center}
+.pad button{flex:1;max-width:96px;padding:14px 0;font-size:18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--green);cursor:pointer;touch-action:none;font-family:var(--mono)}
+.pad button:active{background:#152441;box-shadow:0 0 16px #8dff3a44}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink);text-shadow:0 0 20px #ff2e7e88}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:340px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+@media(pointer:fine) and (min-width:700px){.pad{display:none}}
+@media(max-width:430px){.title{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a>
+  <span class="title"><b>ASTEROIDS.SHP</b> v1.0<span class="cursor">▮</span></span>
+  <button id="muteBtn" class="btn" aria-pressed="false">🔊 SOUND ON</button>
+</header>
+<main class="wrap">
+  <div class="hud">
+    <div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+    <div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+    <div class="stat"><span class="k">SHIPS</span><span class="v cy" id="lives">▲▲▲</span></div>
+    <div class="stat"><span class="k">WAVE</span><span class="v cy" id="wave">01</span></div>
+    <button id="pauseBtn" class="btn" aria-label="Pause">⏸</button>
+    <button id="restartBtn" class="btn pink" aria-label="Restart">↻</button>
+  </div>
+  <section class="stage" aria-label="Asteroids field">
+    <canvas id="game" width="520" height="520"></canvas>
+    <div id="readyOv" class="overlay">
+      <h2>ASTEROIDS.SHP</h2>
+      <p>Rotate, thrust, shoot. Big rocks split into fast small ones — 20/50/100 points. Three ships. Space wraps around, so use it.</p>
+      <button id="startBtn" class="btn primary">▶ PRESS START</button>
+      <p class="hint">← → ROTATE · ↑ THRUST · SPACE FIRE · P PAUSE · R RESTART · M MUTE</p>
+    </div>
+    <div id="pauseOv" class="overlay hidden"><h2>PAUSED</h2><p>The void holds still.</p><button id="resumeBtn" class="btn primary">▶ RESUME</button></div>
+    <div id="overOv" class="overlay hidden"><h2 class="dead">SHIP LOST</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+  </section>
+  <div class="pad" aria-label="Touch controls">
+    <button id="pL" aria-label="Rotate left">⟲</button>
+    <button id="pR" aria-label="Rotate right">⟳</button>
+    <button id="pT" aria-label="Thrust">▲</button>
+    <button id="pF" aria-label="Fire">✦ FIRE</button>
+  </div>
+  <p class="hint">TOUCH: HOLD ⟲ ⟳ ▲ TO FLY · TAP FIRE · OR USE THE KEYBOARD</p>
+</main>
+<footer><span>© 2026 REJONOWY_OTOCZAK</span><a href="index.html">HOME</a><a href="game.html">SNAKE</a><a href="invaders.html">INVADERS</a><a href="about.html">ABOUT</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>String(Math.max(0,n|0)).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=el=>el.classList.remove('hidden'),hide=el=>el.classList.add('hidden');
+const readyOv=$('readyOv'),pauseOv=$('pauseOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),fire:()=>note(880,220,.09,'square',.1),boom:s=>note(220+s*60,40,.3+s*.1,'sawtooth',.16),die:()=>note(300,40,.6,'sawtooth',.2),level:()=>{note(523,784,.1,'square',.14);note(784,1046,.15,'square',.14,.1)},start:()=>{note(440,660,.1,'triangle',.13);note(660,990,.15,'triangle',.13,.09)}};
+function paintMute(){$('muteBtn').textContent=muted?'🔇 SOUND OFF':'🔊 SOUND ON';$('muteBtn').setAttribute('aria-pressed',String(muted))}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const W=520,H=520,cvs=$('game'),ctx=cvs.getContext('2d');
+function fit(){const d=Math.min(2,window.devicePixelRatio||1);cvs.width=W*d;cvs.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+let best=+store.get('kuba.astro.best','0')||0;
+let state='ready',score=0,lives=3,wave=1,ship,bullets=[],rocks=[],keys={},cool=0,last=0,parts=[],pops=[],shake=0,overTimer=null;
+const wrap=v=>(v+W)%W;
+function mkRock(x,y,s){const r=[0,46,30,16][s],verts=[];for(let i=0;i<9;i++)verts.push(.7+Math.random()*.5);return{x,y,s,r,vx:(Math.random()*2-1)*(1.2+(3-s)*.5),vy:(Math.random()*2-1)*(1.2+(3-s)*.5),verts,rot:Math.random()*6.28,rv:(Math.random()-.5)*.04}}
+function spawnWave(){rocks=[];for(let i=0;i<3+wave;i++){let x,y;do{x=Math.random()*W;y=Math.random()*H}while(Math.hypot(x-ship.x,y-ship.y)<160);rocks.push(mkRock(x,y,3))}}
+function respawn(){ship={x:W/2,y:H/2,a:-Math.PI/2,vx:0,vy:0,inv:2200}}
+function sync(){$('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));$('lives').textContent=lives>0?'▲'.repeat(lives):'—';$('wave').textContent=String(wave).padStart(2,'0')}
+function reset(){score=0;lives=3;wave=1;bullets=[];parts=[];pops=[];shake=0;respawn();spawnWave();sync()}
+function start(){clearTimeout(overTimer);reset();state='play';hide(readyOv);hide(pauseOv);hide(overOv);$('pauseBtn').textContent='⏸';sfx.start()}
+function pause(){if(state!=='play')return;state='pause';show(pauseOv);$('pauseBtn').textContent='▶';sfx.click()}
+function resume(){if(state!=='pause')return;state='play';hide(pauseOv);$('pauseBtn').textContent='⏸';last=performance.now()}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=1+Math.random()*3.4;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col})}if(parts.length>220)parts.splice(0,parts.length-220)}
+function pop(x,y,txt,col){pops.push({x,y,txt,col,life:1})}
+function gameOver(){state='over';sfx.die();shake=16;const pb=best;if(score>best){best=score;store.set('kuba.astro.best',String(best))}$('finalLine').innerHTML='SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>WAVE '+wave+' · BEST '+fmt(best);sync();overTimer=setTimeout(()=>{if(state==='over')show(overOv)},600)}
+function fire(){if(state!=='play'||cool>0||bullets.length>=6)return;cool=220;bullets.push({x:ship.x+Math.cos(ship.a)*16,y:ship.y+Math.sin(ship.a)*16,vx:Math.cos(ship.a)*7+ship.vx,vy:Math.sin(ship.a)*7+ship.vy,life:900});sfx.fire()}
+function step(k,dt){cool-=dt;ship.inv-=dt;
+ if(keys.l)ship.a-=.075*k;if(keys.r)ship.a+=.075*k;
+ if(keys.u){ship.vx+=Math.cos(ship.a)*.13*k;ship.vy+=Math.sin(ship.a)*.13*k;if(Math.random()<.5)parts.push({x:ship.x-Math.cos(ship.a)*14,y:ship.y-Math.sin(ship.a)*14,vx:-Math.cos(ship.a)*2,vy:-Math.sin(ship.a)*2,life:.5,col:'#ffc233'})}
+ const sp=Math.hypot(ship.vx,ship.vy);if(sp>6.5){ship.vx*=6.5/sp;ship.vy*=6.5/sp}
+ ship.vx*=Math.pow(.991,k);ship.vy*=Math.pow(.991,k);ship.x=wrap(ship.x+ship.vx*k);ship.y=wrap(ship.y+ship.vy*k);
+ bullets=bullets.filter(b=>{b.life-=dt;b.x=wrap(b.x+b.vx*k);b.y=wrap(b.y+b.vy*k);return b.life>0});
+ for(const r of rocks){r.x=wrap(r.x+r.vx*k);r.y=wrap(r.y+r.vy*k);r.rot+=r.rv*k}
+ for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];for(let j=rocks.length-1;j>=0;j--){const r=rocks[j];if(Math.hypot(b.x-r.x,b.y-r.y)<r.r){bullets.splice(i,1);rocks.splice(j,1);const pts=[0,100,50,20][r.s];score+=pts;pop(r.x,r.y,'+'+pts,'#ffc233');burst(r.x,r.y,'#33d6ff',10+r.s*4);shake=Math.max(shake,r.s*2);sfx.boom(r.s);if(r.s>1){rocks.push(mkRock(r.x,r.y,r.s-1),mkRock(r.x,r.y,r.s-1))}sync();break}}}
+ if(ship.inv<=0)for(const r of rocks){if(Math.hypot(ship.x-r.x,ship.y-r.y)<r.r+10){lives--;burst(ship.x,ship.y,'#ff2e7e',26);shake=14;sfx.die();sync();if(lives<=0){gameOver();return}respawn();break}}
+ if(rocks.length===0){wave++;pop(W/2,H/2,'WAVE '+wave,'#8dff3a');sfx.level();spawnWave();sync()}}
+function draw(t){ctx.save();ctx.clearRect(0,0,W,H);
+ if(shake>.3){shake*=.86;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+ ctx.fillStyle='#070d19';ctx.fillRect(-20,-20,W+40,H+40);
+ ctx.fillStyle='rgba(234,246,255,.35)';for(let i=0;i<40;i++)ctx.fillRect((i*97)%W,(i*211)%H,1.6,1.6);
+ ctx.lineWidth=2;for(const r of rocks){ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);ctx.strokeStyle='#33d6ff';ctx.shadowColor='#33d6ff';ctx.shadowBlur=8;ctx.fillStyle='rgba(51,214,255,.07)';ctx.beginPath();for(let i=0;i<9;i++){const a=i/9*6.283,rad=r.r*r.verts[i];i?ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad):ctx.moveTo(Math.cos(a)*rad,Math.sin(a)*rad)}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+ ctx.shadowBlur=0;ctx.fillStyle='#ffc233';ctx.shadowColor='#ffc233';ctx.shadowBlur=10;for(const b of bullets){ctx.beginPath();ctx.arc(b.x,b.y,3,0,6.283);ctx.fill()}ctx.shadowBlur=0;
+ if(state!=='over'&&!(ship.inv>0&&(t/110|0)%2)){ctx.save();ctx.translate(ship.x,ship.y);ctx.rotate(ship.a);ctx.strokeStyle='#8dff3a';ctx.shadowColor='#8dff3a';ctx.shadowBlur=14;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-11,-9);ctx.lineTo(-6,0);ctx.lineTo(-11,9);ctx.closePath();ctx.stroke();ctx.restore()}
+ parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy*=.95;p.life-=.03;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.fillRect(p.x-2,p.y-2,4,4)}ctx.globalAlpha=1;
+ pops=pops.filter(p=>p.life>0);ctx.font='bold 15px monospace';ctx.textAlign='center';for(const p of pops){p.y-=.6;p.life-=.02;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.fillText(p.txt,p.x,p.y)}ctx.globalAlpha=1;ctx.textAlign='left';
+ ctx.strokeStyle=state==='over'?'#ff2e7e':'rgba(141,255,58,.35)';ctx.strokeRect(1,1,W-2,H-2);ctx.restore()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(50,t-(last||t));last=t;if(state==='play')step(Math.min(2.5,dt/16.667),dt);draw(t)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a'){keys.l=true;e.preventDefault()}
+ else if(k==='arrowright'||k==='d'){keys.r=true;e.preventDefault()}
+ else if(k==='arrowup'||k==='w'){keys.u=true;e.preventDefault()}
+ else if(k===' '){e.preventDefault();state==='play'?fire():state==='pause'?resume():start()}
+ else if(k==='p'){state==='play'?pause():state==='pause'&&resume()}
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.l=false;if(k==='arrowright'||k==='d')keys.r=false;if(k==='arrowup'||k==='w')keys.u=false});
+function hold(id,down,up,iv){const b=$(id);let t=null;b.addEventListener('pointerdown',e=>{e.preventDefault();down();if(iv){clearInterval(t);t=setInterval(down,iv)}});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{clearInterval(t);t=null;up&&up()}))}
+hold('pL',()=>keys.l=true,()=>keys.l=false);hold('pR',()=>keys.r=true,()=>keys.r=false);hold('pT',()=>keys.u=true,()=>keys.u=false);hold('pF',fire,null,240);
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('resumeBtn').onclick=resume;$('restartBtn').onclick=start;
+$('pauseBtn').onclick=()=>{state==='play'?pause():state==='pause'?resume():start()};
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+pauseOv.addEventListener('click',e=>{if(e.target.id!=='resumeBtn')resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+reset();paintMute();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

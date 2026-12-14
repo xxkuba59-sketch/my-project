@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOKOBAN.NEON · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#ffc23316,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(480px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:16px;display:flex;justify-content:center}
+.board{display:grid;gap:3px}
+.t{width:40px;height:40px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:22px;transition:.12s}
+.t.wall{background:linear-gradient(145deg,#1a2340,#101830);box-shadow:inset 0 0 0 1px var(--line)}
+.t.floor{background:#0a1122}
+.t.goal{background:#0a1122;box-shadow:inset 0 0 0 2px var(--amber),0 0 12px #ffc23333}
+.t.box{background:linear-gradient(145deg,#2a2410,#1a1608);box-shadow:inset 0 0 0 2px var(--amber)}
+.t.box.on{background:linear-gradient(145deg,#1c4a17,#123310);box-shadow:inset 0 0 0 2px var(--green),0 0 16px #8dff3a66}
+.t.player{background:#0a1122}
+.t.player span{filter:drop-shadow(0 0 8px var(--cyan));font-size:24px}
+.pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,52px);gap:8px;justify-content:center}
+.pad button{font-size:18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--green);cursor:pointer;touch-action:none}
+.pad button:active{background:#152441;box-shadow:0 0 16px #8dff3a44}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.msg{text-align:center;font-size:12px;min-height:20px;color:var(--amber)}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e4;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--amber);text-shadow:0 0 20px #ffc23388}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:320px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(max-width:430px){.t{width:32px;height:32px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>SOKOBAN.NEON</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">PLANSZA</span><span class="v cy" id="lvl">1/3</span></div>
+<div class="stat"><span class="k">RUCHY</span><span class="v" id="moves">0</span></div>
+<div class="stat"><span class="k">SKRZYNIE</span><span class="v cy" id="boxes">0/0</span></div>
+<div class="stat"><span class="k">POINTS</span><span class="v best" id="score">000000</span></div>
+</div>
+<section class="stage"><div class="board" id="board"></div>
+<div id="readyOv" class="overlay"><h2>SOKOBAN</h2><p>Wepchnij wszystkie skrzynie na złote pola. Pchasz je tylko przed siebie — nie ciągniesz. Uważaj, by nie zablokować skrzyni w rogu. Trzy plansze rosnącej trudności.</p><button id="startBtn" class="btn primary">▶ START</button><p class="hint">STRZAŁKI / WASD PORUSZAJĄ · U COFA RUCH · R RESTARTUJE PLANSZĘ</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">MAGAZYN OGARNIĘTY!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ OD NOWA</button></div>
+</section>
+<div class="pad"><span></span><button data-d="0,-1">▲</button><span></span><button data-d="-1,0">◀</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button></div>
+<div class="msg" id="msg"></div>
+<p class="hint">U = COFNIJ · JEŚLI SIĘ ZABLOKUJESZ, WCIŚNIJ R</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),move:()=>note(300,340,.04,'triangle',.06),push:()=>note(220,180,.06,'square',.09),goal:()=>{note(660,880,.09,'square',.13);note(880,1180,.13,'square',.11,.08)},win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)},undo:()=>note(500,380,.06,'triangle',.08)};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const LEVELS=[["####","# .#","#  ###","#*@  #","  $  #","  ####"],
+["######","#    #","# #@ #","# $* #","# .* #","#    #","######"],
+["  ####","###  ####","#     $ #","# #  #$ #","# . .#@ #","#########"]];
+let state='ready',lvl=0,walls,goals,boxes,player,moves,history,score,totalMoves;
+function loadLevel(n){const L=LEVELS[n],w=Math.max(...L.map(r=>r.length)),h=L.length;
+ walls=new Set();goals=new Set();boxes=new Set();history=[];moves=0;
+ for(let r=0;r<h;r++)for(let c=0;c<L[r].length;c++){const ch=L[r][c],k=r+','+c;
+  if(ch==='#')walls.add(k);
+  if(ch==='.'||ch==='*'||ch==='+')goals.add(k);
+  if(ch==='$'||ch==='*')boxes.add(k);
+  if(ch==='@'||ch==='+')player={r,c}}
+ $('board').style.gridTemplateColumns='repeat('+w+',1fr)';render()}
+function isWall(r,c){return walls.has(r+','+c)}
+function isBox(r,c){return boxes.has(r+','+c)}
+function render(){const L=LEVELS[lvl],w=Math.max(...L.map(r=>r.length)),h=L.length;const b=$('board');b.innerHTML='';
+ for(let r=0;r<h;r++)for(let c=0;c<w;c++){const d=document.createElement('div');const k=r+','+c;let cls='t ';
+  if(isWall(r,c))cls+='wall';
+  else if(goals.has(k))cls+='goal';else cls+='floor';
+  if(isBox(r,c)){cls=cls.replace('floor','').replace('goal','');cls+=' box'+(goals.has(k)?' on':'');d.textContent='📦'}
+  if(player.r===r&&player.c===c){cls=cls.replace('floor','').replace('goal','');cls+=' player';d.innerHTML='<span>🤖</span>'}
+  d.className=cls;b.appendChild(d)}
+ let on=0;boxes.forEach(k=>{if(goals.has(k))on++});
+ $('lvl').textContent=(lvl+1)+'/'+LEVELS.length;$('moves').textContent=moves;$('boxes').textContent=on+'/'+boxes.size;$('score').textContent=fmt(score);
+ if(on===boxes.size&&state==='play')winLevel()}
+function move(dx,dy){if(state!=='play')return;const nr=player.r+dy,nc=player.c+dx;
+ if(isWall(nr,nc))return;
+ const key=nr+','+nc;
+ if(isBox(nr,nc)){const br=nr+dy,bc=nc+dx;if(isWall(br,bc)||isBox(br,bc))return;
+  history.push({p:{...player},boxes:new Set(boxes)});boxes.delete(key);boxes.add(br+','+bc);sfx.push();
+  if(goals.has(br+','+bc))sfx.goal()}
+ else{sfx.move();history.push({p:{...player},boxes:new Set(boxes)})}
+ player={r:nr,c:nc};moves++;totalMoves++;render()}
+function undo(){if(state!=='play'||!history.length)return;const h=history.pop();player=h.p;boxes=h.boxes;moves++;sfx.undo();render()}
+function winLevel(){state='trans';score+=Math.max(100,500-moves*5);sfx.win();
+ $('msg').textContent='PLANSZA '+(lvl+1)+' UKOŃCZONA! +'+Math.max(100,500-moves*5)+' PKT';
+ setTimeout(()=>{if(lvl+1<LEVELS.length){lvl++;loadLevel(lvl);state='play';$('msg').textContent=''}else finish()},900)}
+function finish(){state='over';$('overTitle').textContent='MAGAZYN OGARNIĘTY!';$('overTitle').classList.remove('dead');
+ const pb=+store.get('kuba.sokoban.best','0')||0;if(score>pb)store.set('kuba.sokoban.best',String(score));
+ $('finalLine').innerHTML='WSZYSTKIE '+LEVELS.length+' PLANSZE!<br>RUCHY ŁĄCZNIE: '+totalMoves+'<br>POINTS <b style="color:var(--amber)">'+fmt(score)+'</b><br>BEST '+fmt(Math.max(pb,score));show(overOv)}
+function start(){lvl=0;score=0;totalMoves=0;state='play';hide(readyOv);hide(overOv);$('msg').textContent='';loadLevel(0)}
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key.toLowerCase();const m={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ if(m[k]){e.preventDefault();move(...m[k])}
+ else if(k==='u'){e.preventDefault();undo()}else if(k==='r'){e.preventDefault();loadLevel(lvl);moves=0;render()}});
+document.querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='play')return;const[dx,dy]=b.dataset.d.split(',').map(Number);move(dx,dy)}));
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+loadLevel(0);state='ready';$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>

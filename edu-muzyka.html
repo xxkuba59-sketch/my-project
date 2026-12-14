@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Theory muzyki: dźwięki, interwały, skale, rytm i harmonia. Grająca klawiatura, quiz i fiszki.">
+<title>Theory muzyki — od dźwięku do harmonii</title>
+<style>
+:root{--bg:#0d0a1a;--bg2:#150f2b;--panel:#181233;--line:#2f2459;--ink:#f1ebff;--dim:#a99cd4;--acc:#a855f7;--acc2:#22d3ee;--ok:#4ade80;--bad:#fb7185;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,'Segoe UI',Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 460px at 85% -10%,#a855f726,transparent 62%),radial-gradient(640px 420px at -10% 108%,#22d3ee1f,transparent 60%)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:9px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;transition:.3s;border-bottom:1px solid transparent}
+nav.sc{background:#0d0a1af2;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-family:var(--mono);font-size:17px;font-weight:700;color:var(--acc2);text-decoration:none;letter-spacing:2px}
+.links{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.links a{color:var(--dim);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:99px;transition:.2s}
+.links a:hover{color:var(--ink);background:#a855f71f}.links a.on{color:#0d0a1a;background:var(--acc2)}
+.btn{display:inline-block;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;padding:12px 22px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 12px 30px #00000066}
+.btn.solid{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0d0a1a;border:0;font-weight:700}
+.btn.sm{padding:7px 14px;font-size:12px}
+.hero{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:130px 22px 44px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:4px;color:var(--acc2);margin-bottom:12px}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;font-weight:800;letter-spacing:-1px}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--dim);font-size:17px;max-width:620px;margin:16px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-family:var(--mono);font-size:11px;color:var(--acc);border:1px solid #a855f744;background:#a855f712;padding:6px 12px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:52px 22px;scroll-margin-top:74px}
+.head{margin-bottom:22px}.head .eyebrow{margin-bottom:6px}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:.22s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 18px 40px #00000070}
+.card h3{font-size:18px;margin-bottom:8px;color:var(--acc2)}.card p{color:var(--dim);font-size:14px}.card b{color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.piano{position:relative;height:170px;margin:14px 0 10px;user-select:none}
+.wk{position:absolute;top:0;bottom:0;width:12.5%;background:linear-gradient(180deg,#f6f1ff,#cfc4ee);border:1px solid #2f2459;border-radius:0 0 9px 9px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;color:#3b2a6b;font-family:var(--mono);font-size:12px;font-weight:700;transition:.08s}
+.wk.on{background:linear-gradient(180deg,var(--acc2),#7dd3fc);transform:translateY(3px)}
+.bk{position:absolute;top:0;height:62%;width:8%;background:linear-gradient(180deg,#241a44,#0f0a1e);border:1px solid #000;border-radius:0 0 7px 7px;cursor:pointer;z-index:2;transition:.08s}
+.bk.on{background:linear-gradient(180deg,var(--acc),#6d28d9)}
+.readout{font-family:var(--mono);font-size:14px;color:var(--acc2);min-height:24px}
+.mount{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;min-height:120px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 22px;text-align:center;color:var(--dim);font-size:13px}
+footer a{color:var(--acc2);text-decoration:none;margin:0 6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:700px){.links a:not(.keep){display:none}.hero{padding-top:112px}.piano{height:140px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><a class="logo" href="#gora">MUZA♪</a><div class="links"><a href="#teoria">Theory</a><a href="#praktyka">Klawiatura</a><a href="#quiz">Quiz</a><a href="#fiszki" class="keep">Flashcards</a><button id="mute" class="btn sm">🔊 Dźwięk</button></div></nav>
+<header class="hero" id="gora">
+  <div class="eyebrow">PRZEDMIOT 02 · TEORIA MUZYKI</div>
+  <h1>Od jednego dźwięku<br><em>do całej harmonii</em></h1>
+  <p class="lead">Oktawa, interwały, skale i metrum wyjaśnione prostym językiem — a obok klawiatura, na której usłyszysz każde pojęcie.</p>
+  <div class="chips"><span class="chip">INTERWAŁY</span><span class="chip">SKALE</span><span class="chip">METRUM</span><span class="chip">DYNAMIKA</span></div>
+  <div class="row"><a class="btn solid" href="#praktyka">▶ Zagraj gamę C-dur</a><a class="btn" href="#quiz">Take the quiz</a></div>
+</header>
+<main>
+<section id="teoria">
+  <div class="head rv"><div class="eyebrow">PODSTAWY</div><h2>Cztery pojęcia, które porządkują muzykę</h2></div>
+  <div class="grid">
+    <div class="card rv"><h3>Dźwięk i oktawa</h3><p>Oktawa dzieli się na <b>12 półtonów</b>. Dwa dźwięki oddalone o oktawę mają dwukrotnie różną częstotliwość — A4 = 440 Hz, A5 = 880 Hz.</p></div>
+    <div class="card rv"><h3>Interwały</h3><p>Odległość między dźwiękami: tercja wielka to <b>4 półtony</b>, kwinta czysta <b>7</b>, oktawa <b>12</b>. Interwały budują akordy.</p></div>
+    <div class="card rv"><h3>Skale</h3><p>Gama durowa: cały, cały, pół, cały, cały, cały, pół. Gama molowa naturalna obniża trzeci stopień — stąd smutniejszy charakter.</p></div>
+    <div class="card rv"><h3>Rytm i metrum</h3><p><b>4/4</b> to metrum parzyste, <b>3/4</b> — walcowe. Wartości nut: cała, półnuta, ćwierćnuta, ósemka, szesnastka.</p></div>
+  </div>
+</section>
+<section id="praktyka">
+  <div class="head rv"><div class="eyebrow">USŁYSZ TEORIĘ</div><h2>Klawiatura interaktywna</h2></div>
+  <div class="panel rv">
+    <div class="readout" id="out">Kliknij klawisz lub użyj klawiatury: A S D F G H J K (białe), W E T Y U (czarne).</div>
+    <div class="piano" id="piano"></div>
+    <div class="row"><button class="btn solid" id="scale">▶ Gama C-dur</button><button class="btn" id="chord">▶ Akord C-dur</button><button class="btn" id="fifth">▶ Kwinta czysta</button></div>
+  </div>
+</section>
+<section id="quiz">
+  <div class="head rv"><div class="eyebrow">TEST YOURSELF</div><h2>Quiz z teorii muzyki</h2></div>
+  <div class="mount rv" id="quizBox">Enable JavaScript to run the quiz.</div>
+</section>
+<section id="fiszki">
+  <div class="head rv"><div class="eyebrow">REVIEW</div><h2>Flashcards: oznaczenia wykonawcze</h2></div>
+  <div class="mount rv" id="fcBox">Enable JavaScript to run the flashcards.</div>
+</section>
+</main>
+<footer>Materiał edukacyjny · <a href="edu-sztuka.html">Sztuka</a><a href="edu-polski.html">Polski</a><a href="edu-technika.html">Technika</a></footer>
+<script src="scripts/quiz-engine.js"></script>
+<script src="scripts/flashcards.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const NOTES=[{n:'C',k:'a',f:261.63},{n:'C#',k:'w',f:277.18,b:1},{n:'D',k:'s',f:293.66},{n:'D#',k:'e',f:311.13,b:1},{n:'E',k:'d',f:329.63},{n:'F',k:'f',f:349.23},{n:'F#',k:'t',f:369.99,b:1},{n:'G',k:'g',f:392},{n:'G#',k:'y',f:415.3,b:1},{n:'A',k:'h',f:440},{n:'A#',k:'u',f:466.16,b:1},{n:'B',k:'j',f:493.88},{n:'C5',k:'k',f:523.25}];
+let muted=false,actx=null;const piano=$('#piano');let wi=0;
+NOTES.forEach((o,i)=>{const el=document.createElement('div');el.dataset.i=i;
+ if(o.b){el.className='bk';el.style.left=(wi*12.5-4)+'%'}else{el.className='wk';el.style.left=(wi*12.5)+'%';el.textContent=o.n+' · '+o.k.toUpperCase();wi++}
+ el.addEventListener('pointerdown',e=>{e.preventDefault();play(i)});piano.appendChild(el)});
+function ctx(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function tone(f,dur,delay){if(muted)return;const a=ctx();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+function play(i,delay){const o=NOTES[i];tone(o.f,.7,delay||0);const el=piano.querySelector('[data-i="'+i+'"]');el.classList.add('on');setTimeout(()=>el.classList.remove('on'),320);$('#out').textContent='♪ '+o.n+' — '+o.f.toFixed(2)+' Hz'}
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇 Wyciszono':'🔊 Dźwięk';if(!muted)play(0)};
+addEventListener('keydown',e=>{if(/input|select|textarea/i.test(e.target.tagName))return;const i=NOTES.findIndex(o=>o.k===e.key.toLowerCase());if(i>-1&&!e.repeat){e.preventDefault();play(i)}});
+const seq=(arr,gap)=>arr.forEach((n,j)=>play(n,j*gap));
+$('#scale').onclick=()=>{ctx();seq([0,2,4,5,7,9,11,12],.32);$('#out').textContent='♪ Gama C-dur: C D E F G A B C'};
+$('#chord').onclick=()=>{ctx();[0,4,7].forEach(n=>play(n));$('#out').textContent='♪ Akord C-dur: C + E + G (tercja wielka + kwinta)'};
+$('#fifth').onclick=()=>{ctx();seq([0,7],.45);$('#out').textContent='♪ Kwinta czysta C–G = 7 półtonów'};
+window.QuizEngine&&QuizEngine.create({mount:'#quizBox',storeKey:'edu.muzyka.quiz',time:25,questions:[
+{q:'Ile półtonów mieści się w oktawie?',a:['7','8','12','14'],c:2,why:'Oktawa to 12 półtonów w systemie równomiernie temperowanym.'},
+{q:'Ile półtonów ma kwinta czysta?',a:['5','6','7','8'],c:2,why:'Kwinta czysta, np. C–G, obejmuje 7 półtonów.'},
+{q:'Które metrum jest typowe dla walca?',a:['2/4','3/4','4/4','6/8'],c:1,why:'Walczyk ma trzy miary w takcie — metrum 3/4.'},
+{q:'Co oznacza oznaczenie „forte"?',a:['cicho','głośno','wolno','szybko'],c:1,why:'Forte (f) oznacza głośno; piano (p) to cicho.'},
+{q:'Ile linii ma pięciolinia?',a:['4','5','6','7'],c:1,why:'Pięciolinia to pięć linii i cztery pola między nimi.'},
+{q:'Które dźwięki tworzą akord C-dur?',a:['C, D, E','C, E, G','C, F, A','C, E, A'],c:1,why:'Trójdźwięk durowy: pryma, tercja wielka i kwinta czysta.'}]});
+window.Flashcards&&Flashcards.create({mount:'#fcBox',storeKey:'edu.muzyka.fc',cards:[
+{f:'piano (p)',b:'Cicho, delikatnie.',tag:'DYNAMIKA'},{f:'forte (f)',b:'Głośno, mocno.',tag:'DYNAMIKA'},
+{f:'crescendo',b:'Stopniowe zwiększanie głośności.',tag:'DYNAMIKA'},{f:'allegro',b:'Szybko, radośnie (ok. 120–168 BPM).',tag:'TEMPO'},
+{f:'andante',b:'Spokojnie, w tempie kroku (ok. 76–108 BPM).',tag:'TEMPO'},{f:'staccato',b:'Dźwięki krótkie, oddzielone od siebie.',tag:'ARTYKULACJA'},
+{f:'legato',b:'Dźwięki płynnie połączone, bez przerw.',tag:'ARTYKULACJA'},{f:'a tempo',b:'Powrót do pierwotnego tempa po zmianie.',tag:'TEMPO'}]});
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>20),{passive:true});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const ls=[...document.querySelectorAll('.links a[href^="#"]')];const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+x.target.id))}),{rootMargin:'-45% 0px -50%'});document.querySelectorAll('section[id]').forEach(s=>so.observe(s));}
+else document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>

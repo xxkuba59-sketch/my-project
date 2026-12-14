@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TENNIS.VS · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#19e6c816,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(440px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#070d19}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:320px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>TENNIS.VS</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="pauseBtn" class="btn">⏸</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">YOU</span><span class="v" id="pScore">0</span></div>
+<div class="stat"><span class="k">CPU</span><span class="v pk" id="aScore">0</span></div>
+<div class="stat"><span class="k">RALLY</span><span class="v cy" id="rally">0</span></div>
+<div class="stat"><span class="k">BEST RALLY</span><span class="v best" id="best">0</span></div>
+</div>
+<section class="stage"><canvas id="game" width="420" height="560"></canvas>
+<div id="readyOv" class="overlay"><h2>TENNIS.VS</h2><p>First to five games takes the match. Angle your returns off the edge of the racquet — the ball speeds up every exchange, and the CPU gets braver each game.</p><button id="startBtn" class="btn primary">▶ FIRST SERVE</button><p class="hint">← → / A D · DRAG ON COURT · P PAUSE · R RESTART · M MUTE</p></div>
+<div id="pauseOv" class="overlay hidden"><h2>PAUSED</h2><button id="resumeBtn" class="btn primary">▶ RESUME</button></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">MATCH OVER</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ REMATCH</button></div>
+</section>
+<p class="hint">EDGE CONTACTS CREATE SHARP ANGLES · THE NET IS DECORATIVE, THE BASELINE IS NOT</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),pauseOv=$('pauseOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),hit:()=>note(420,600,.06,'square',.13),cpu:()=>note(300,420,.06,'square',.11),wall:()=>note(260,260,.05,'triangle',.08),pt:()=>{note(660,990,.1,'triangle',.14)},lose:()=>note(240,90,.3,'sawtooth',.15),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)}};
+function paintMute(){$('muteBtn').textContent=muted?'🔇':'🔊'}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const W=420,H=560,PW=72,PH=12,R=8,cvs=$('game'),ctx=cvs.getContext('2d');
+function fit(){const d=Math.min(2,devicePixelRatio||1);cvs.width=W*d;cvs.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+let best=+store.get('kuba.tennis.best','0')||0;
+let state='ready',p=0,a=0,px=W/2,ax=W/2,ball,serveDir=1,rally=0,keys={},last=0,parts=[],pops=[],shake=0,gen=0,overTimer=null;
+function serve(){const dir=serveDir;ball={x:W/2,y:H/2,vx:(Math.random()*.8-.4)*4,vy:5*dir,spd:5};rally=0;sync()}
+function sync(){$('pScore').textContent=p;$('aScore').textContent=a;$('rally').textContent=rally;$('best').textContent=Math.max(best,rally)}
+function reset(){gen++;clearTimeout(overTimer);p=0;a=0;px=ax=W/2;parts=[];pops=[];shake=0;serve();sync()}
+function start(){reset();state='play';hide(readyOv);hide(pauseOv);hide(overOv);$('pauseBtn').textContent='⏸';sfx.click()}
+function pause(){if(state!=='play')return;state='pause';show(pauseOv);$('pauseBtn').textContent='▶';sfx.click()}
+function resume(){if(state!=='pause')return;state='play';hide(pauseOv);$('pauseBtn').textContent='⏸';last=performance.now()}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const ang=Math.random()*6.28,s=1+Math.random()*3;parts.push({x,y,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,life:1,col:c})}if(parts.length>160)parts.splice(0,parts.length-160)}
+function pop(x,y,t,c){pops.push({x,y,t,c,life:1})}
+function point(forP){if(forP){p++;sfx.pt();burst(W/2,40,'#8dff3a',18);pop(W/2,80,'GAME YOU','#8dff3a');serveDir=-1}
+ else{a++;sfx.lose();burst(W/2,H-40,'#ff2e7e',18);pop(W/2,H-90,'GAME CPU','#ff2e7e');serveDir=1}
+ if(rally>best){best=rally;store.set('kuba.tennis.best',String(best))}
+ shake=6;sync();
+ if(p>=5||a>=5){const win=p>=5;state='over';win?sfx.win():sfx.lose();
+  $('overTitle').textContent=win?'YOU WIN THE MATCH':'CPU TAKES IT';$('overTitle').classList.toggle('dead',!win);
+  $('finalLine').innerHTML='FINAL <b style="color:var(--green)">'+p+'</b> : <b style="color:var(--pink)">'+a+'</b><br>LONGEST RALLY '+best+' SHOTS';
+  const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},800);return}
+ serve()}
+function step(k){if(keys.l)px-=7*k;if(keys.r)px+=7*k;px=clamp(px,PW/2+6,W-PW/2-6);
+ const aiSpd=3.6+p*.28;const targ=ball.vy<0?ball.x:W/2;ax+=clamp(targ-ax,-aiSpd*k,aiSpd*k);ax=clamp(ax,PW/2+6,W-PW/2-6);
+ ball.x+=ball.vx*k;ball.y+=ball.vy*k;
+ if(ball.x<R){ball.x=R;ball.vx=Math.abs(ball.vx);sfx.wall()}
+ if(ball.x>W-R){ball.x=W-R;ball.vx=-Math.abs(ball.vx);sfx.wall()}
+ if(ball.vy>0&&ball.y+R>=H-38&&ball.y-R<=H-24&&Math.abs(ball.x-px)<=PW/2+R){
+  const off=clamp((ball.x-px)/(PW/2),-1,1);ball.spd=Math.min(11,ball.spd*.5+.6);
+  ball.vx=Math.sin(off*1.05)*ball.spd;ball.vy=-Math.abs(Math.cos(off*1.05))*ball.spd;ball.y=H-38-R;rally++;sfx.hit();burst(px,H-40,'#8dff3a',6);sync()}
+ if(ball.vy<0&&ball.y-R<=40&&ball.y+R>=26&&Math.abs(ball.x-ax)<=PW/2+R){
+  const off=clamp((ball.x-ax)/(PW/2),-1,1);ball.spd=Math.min(11,ball.spd*.5+.6);
+  ball.vx=Math.sin(off*1.05)*ball.spd;ball.vy=Math.abs(Math.cos(off*1.05))*ball.spd;ball.y=40+R;rally++;sfx.cpu();burst(ax,42,'#ff2e7e',6);sync()}
+ if(ball.y<-20)point(true);else if(ball.y>H+20)point(false);
+ parts.push({x:ball.x,y:ball.y,vx:0,vy:0,life:.4,col:'#dfffe0'})}
+function draw(t){ctx.save();ctx.clearRect(0,0,W,H);
+ if(shake>.3){shake*=.86;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+ ctx.fillStyle='#0d2418';ctx.fillRect(-20,-20,W+40,H+40);
+ ctx.strokeStyle='rgba(234,246,255,.35)';ctx.lineWidth=2;ctx.strokeRect(24,24,W-48,H-48);
+ ctx.beginPath();ctx.moveTo(24,H/2);ctx.lineTo(W-24,H/2);ctx.stroke();
+ ctx.strokeStyle='rgba(234,246,255,.5)';ctx.setLineDash([8,10]);ctx.beginPath();ctx.moveTo(W/2,24);ctx.lineTo(W/2,H-24);ctx.stroke();ctx.setLineDash([]);
+ ctx.shadowColor='#8dff3a';ctx.shadowBlur=16;ctx.fillStyle='#8dff3a';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(px-PW/2,H-38,PW,PH,6);else ctx.rect(px-PW/2,H-38,PW,PH);ctx.fill();
+ ctx.shadowColor='#ff2e7e';ctx.fillStyle='#ff2e7e';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(ax-PW/2,26,PW,PH,6);else ctx.rect(ax-PW/2,26,PW,PH);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#dfffe0';ctx.shadowColor='#dfffe0';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(ball.x,ball.y,R,0,6.283);ctx.fill();ctx.shadowBlur=0;
+ ctx.strokeStyle='#5a7a3a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ball.x,ball.y,R,.6,2.6);ctx.stroke();
+ parts=parts.filter(q=>q.life>0);for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.life-=.04;ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.col;ctx.fillRect(q.x-2,q.y-2,4,4)}ctx.globalAlpha=1;
+ pops=pops.filter(q=>q.life>0);ctx.font='bold 15px monospace';ctx.textAlign='center';for(const q of pops){q.y-=.5;q.life-=.014;ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.c;ctx.fillText(q.t,q.x,q.y)}ctx.globalAlpha=1;ctx.textAlign='left';
+ ctx.restore()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(50,t-(last||t));last=t;if(state==='play')step(clamp(dt/16.667,.2,2.2));draw(t)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a'){keys.l=true;e.preventDefault()}else if(k==='arrowright'||k==='d'){keys.r=true;e.preventDefault()}
+ else if(k==='p'){state==='play'?pause():state==='pause'&&resume()}
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click();
+ else if(k===' '){if(state!=='play'){e.preventDefault();state==='pause'?resume():start()}}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.l=false;if(k==='arrowright'||k==='d')keys.r=false});
+function pointX(e){const r=cvs.getBoundingClientRect();px=clamp((e.clientX-r.left)/r.width*W,PW/2+6,W-PW/2-6)}
+cvs.addEventListener('pointerdown',e=>{e.preventDefault();pointX(e);try{cvs.setPointerCapture(e.pointerId)}catch(_){}});
+cvs.addEventListener('pointermove',e=>{if(state==='play'&&e.buttons)pointX(e)});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('resumeBtn').onclick=resume;$('restartBtn').onclick=start;
+$('pauseBtn').onclick=()=>{state==='play'?pause():state==='pause'?resume():start()};
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+pauseOv.addEventListener('click',e=>{if(e.target.id!=='resumeBtn')resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+reset();paintMute();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BATTLESHIP.NAV · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#33d6ff16,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}.brand:hover{text-shadow:0 0 12px var(--green)}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 14px #8dff3a33;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 24px #8dff3a66}
+.btn.pink:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px #ff2e7e33}
+.btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.wrap{width:min(560px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:58px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:18px;font-weight:700;color:var(--green);text-shadow:0 0 12px #8dff3a55}
+.v.best{color:var(--amber);text-shadow:0 0 12px #ffc23355}.v.cy{color:var(--cyan);text-shadow:0 0 12px #33d6ff55}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bwrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:9px}
+.bwrap h3{font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:7px;text-align:center}
+.bwrap.active{border-color:var(--green);box-shadow:0 0 20px #8dff3a22}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;touch-action:manipulation;position:relative}
+.c{aspect-ratio:1;border-radius:4px;background:#0a1122;border:1px solid #16233f;cursor:pointer;padding:0;font-family:var(--mono);font-size:12px;color:var(--dim);display:flex;align-items:center;justify-content:center;transition:.1s}
+.c.ship{background:#14304a;border-color:#33d6ff55}
+.c.prev{background:#8dff3a33;border-color:var(--green)}
+.c.bad{background:#ff2e7e33;border-color:var(--pink)}
+.c.miss{background:#0e1830;color:#4a6somewhere}
+.c.miss::after{content:"·";color:#5f7396;font-size:16px}
+.c.hit{background:#3a0f22;border-color:var(--pink);color:var(--pink)}
+.c.hit::after{content:"✕";font-size:13px}
+.c.sunk{background:#4a1230;border-color:var(--pink);box-shadow:0 0 10px #ff2e7e55}
+.c.cur{outline:2px solid var(--amber);outline-offset:-2px}
+.status{text-align:center;font-size:12px;color:var(--dim);min-height:32px;line-height:1.6}
+.status b{color:var(--green)}.status i{color:var(--pink);font-style:normal}
+.stage{position:relative}
+.spark{position:absolute;width:6px;height:6px;border-radius:2px;pointer-events:none;z-index:6;animation:sp .55s forwards}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.overlay{position:absolute;inset:-8px;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e6;backdrop-filter:blur(3px);border-radius:12px;text-align:center;padding:20px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink);text-shadow:0 0 20px #ff2e7e88}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:380px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+@media(max-width:430px){.title{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>BATTLESHIP.NAV</b> v1.0<span class="cursor">▮</span></span><button id="muteBtn" class="btn" aria-pressed="false">🔊 SOUND ON</button></header>
+<main class="wrap">
+  <div class="hud">
+    <div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+    <div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+    <div class="stat"><span class="k">ENEMY</span><span class="v cy" id="eleft">5</span></div>
+    <div class="stat"><span class="k">YOURS</span><span class="v cy" id="pleft">5</span></div>
+    <button id="restartBtn" class="btn pink" aria-label="Restart">↻</button>
+  </div>
+  <div class="row"><button class="btn" id="rotBtn">⟳ ROTATE (R)</button><button class="btn" id="autoBtn">🎲 AUTO PLACE (A)</button><button class="btn primary" id="goBtn">▶ START BATTLE</button></div>
+  <section class="stage" id="stage">
+    <div class="boards">
+      <div class="bwrap" id="pw"><h3>YOUR WATERS</h3><div class="grid" id="pg"></div></div>
+      <div class="bwrap" id="ew"><h3>ENEMY WATERS</h3><div class="grid" id="eg"></div></div>
+    </div>
+    <div class="status" id="status">Place your fleet.</div>
+    <div id="readyOv" class="overlay"><h2>BATTLESHIP.NAV</h2><p>Five ships each: 4, 3, 3, 2, 2 cells. Place yours on the left grid (rotate with R, or auto-place), then hunt the enemy fleet on the right. Hits pay 100, sinks 300, and victory pays for accuracy.</p><button id="startBtn" class="btn primary">▶ DEPLOY FLEET</button><p class="hint">TAP CELLS · ARROWS MOVE CURSOR · ENTER PLACES / FIRES · R ROTATE · A AUTO</p></div>
+    <div id="overOv" class="overlay hidden"><h2 id="overTitle">VICTORY</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ NEW BATTLE</button></div>
+  </section>
+  <p class="hint">HITS STAY ON THE BOARD · THE ENEMY HUNTS IN PATTERNS AND CHASES EVERY HIT</p>
+</main>
+<footer><span>© 2026 REJONOWY_OTOCZAK</span><a href="index.html">HOME</a><a href="game.html">SNAKE</a><a href="minesweeper.html">MINES</a><a href="about.html">ABOUT</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv'),pg=$('pg'),eg=$('eg'),stage=$('stage'),statusEl=$('status');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),place:()=>note(420,620,.07,'triangle',.12),miss:()=>note(300,180,.14,'sine',.12),hit:()=>note(520,180,.2,'square',.16),sunk:()=>{note(300,80,.35,'sawtooth',.18);note(180,50,.4,'square',.14,.08)},win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.32,'triangle',.16,.3)},lose:()=>note(280,40,.8,'sawtooth',.2)};
+function paintMute(){$('muteBtn').textContent=muted?'🔇 SOUND OFF':'🔊 SOUND ON';$('muteBtn').setAttribute('aria-pressed',String(muted))}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const N=8,SIZES=[4,3,3,2,2];
+let best=+store.get('kuba.battle.best','0')||0;
+let state='ready',pFleet=[],eFleet=[],pShots=[],eShots=[],pOwner=[],eOwner=[],horiz=true,placeIdx=0,cur=0,score=0,shots=0,hits=0,turn='p',aiStack=[],gen=0,overTimer=null,busy=false;
+for(let i=0;i<64;i++){const a=document.createElement('button');a.type='button';a.className='c';a.dataset.i=i;pg.appendChild(a);const b=document.createElement('button');b.type='button';b.className='c';b.dataset.i=i;eg.appendChild(b)}
+const pc=pg.children,ec=eg.children;
+const xy=i=>[i%8,(i/8)|0];
+function cellsFor(i,len,h){const[x,y]=xy(i),out=[];for(let k=0;k<len;k++){const nx=h?x+k:x,ny=h?y:y+k;if(nx>7||ny>7)return null;out.push(ny*8+nx)}return out}
+function free(cells,owner){return cells&&cells.every(i=>owner[i]<0)}
+function autoPlace(owner,fleet){owner.fill(-1);fleet.length=0;
+ SIZES.forEach((len,id)=>{let cells=null,guard=0;
+  while(guard++<400){const h=Math.random()<.5,i=Math.random()*64|0,c=cellsFor(i,len,h);if(free(c,owner)){cells=c;break}}
+  if(!cells){for(let i=0;i<64&&!cells;i++)for(const h of[true,false]){const c=cellsFor(i,len,h);if(free(c,owner)){cells=c;break}}}
+  cells.forEach(i=>owner[i]=id);fleet.push({cells,hits:0,sunk:false})})}
+function render(){
+ for(let i=0;i<64;i++){
+  let cls='c';if(pOwner[i]>=0)cls+=' ship';
+  if(pShots[i]===1)cls+=' miss';if(pShots[i]===2)cls+=pFleet[pOwner[i]]&&pFleet[pOwner[i]].sunk?' hit sunk':' hit';
+  if(state==='place'&&i===cur)cls+=' cur';
+  if(state==='place'&&placeIdx<SIZES.length){const c=cellsFor(cur,SIZES[placeIdx],horiz);if(c&&c.includes(i))cls+=free(c,pOwner)?' prev':' bad'}
+  pc[i].className=cls;
+  let e='c';if(eShots[i]===1)e+=' miss';if(eShots[i]===2)e+=eFleet[eOwner[i]]&&eFleet[eOwner[i]].sunk?' hit sunk':' hit';
+  if(state==='battle'&&i===cur)e+=' cur';
+  ec[i].className=e}
+ $('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));
+ $('eleft').textContent=eFleet.filter(f=>!f.sunk).length;$('pleft').textContent=pFleet.filter(f=>!f.sunk).length;
+ $('pw').classList.toggle('active',state==='place');$('ew').classList.toggle('active',state==='battle'&&turn==='p');
+ $('goBtn').disabled=state!=='place'||placeIdx<SIZES.length}
+function sparks(el,col){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();
+ for(let k=0;k<7;k++){const sp=document.createElement('span');sp.className='spark';sp.style.background=col;sp.style.left=(r.left-s.left+r.width/2)+'px';sp.style.top=(r.top-s.top+r.height/2)+'px';sp.style.setProperty('--dx',(Math.random()*60-30)+'px');sp.style.setProperty('--dy',(Math.random()*60-30)+'px');stage.appendChild(sp);setTimeout(()=>sp.remove(),600)}}
+function reset(){gen++;clearTimeout(overTimer);pFleet=[];eFleet=[];pOwner=Array(64).fill(-1);eOwner=Array(64).fill(-1);pShots=Array(64).fill(0);eShots=Array(64).fill(0);
+ autoPlace(eOwner,eFleet);horiz=true;placeIdx=0;cur=0;score=0;shots=0;hits=0;turn='p';aiStack=[];busy=false;render()}
+function deploy(){reset();state='place';hide(readyOv);hide(overOv);statusEl.innerHTML='Place ship '+(placeIdx+1)+'/'+SIZES.length+' (length '+SIZES[placeIdx]+'). Tap your waters, R rotates.';render();sfx.click()}
+function place(i){if(state!=='place'||placeIdx>=SIZES.length)return;const c=cellsFor(i,SIZES[placeIdx],horiz);
+ if(!free(c,pOwner)){statusEl.innerHTML='<i>Does not fit there.</i> Rotate or pick another spot.';sfx.miss();return}
+ c.forEach(k=>pOwner[k]=placeIdx);pFleet.push({cells:c,hits:0,sunk:false});placeIdx++;sfx.place();
+ statusEl.innerHTML=placeIdx<SIZES.length?'Place ship '+(placeIdx+1)+'/'+SIZES.length+' (length '+SIZES[placeIdx]+').':'<b>Fleet deployed.</b> Press START BATTLE.';render()}
+function begin(){if(state!=='place'||placeIdx<SIZES.length)return;state='battle';cur=0;turn='p';statusEl.innerHTML='<b>Your salvo.</b> Fire at the enemy waters.';render();sfx.click()}
+function end(win){state='over';busy=true;win?sfx.win():sfx.lose();
+ if(win)score+=1000+Math.max(0,Math.round((hits/Math.max(1,shots))*1500));
+ const pb=best;if(score>best){best=score;store.set('kuba.battle.best',String(best))}
+ $('overTitle').textContent=win?'ENEMY FLEET SUNK':'YOUR FLEET IS GONE';$('overTitle').classList.toggle('dead',!win);
+ $('finalLine').innerHTML='SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>ACCURACY '+Math.round(hits/Math.max(1,shots)*100)+'% · SHOTS '+shots+' · BEST '+fmt(best);
+ render();const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},700)}
+function fire(i){if(state!=='battle'||turn!=='p'||busy||eShots[i])return;
+ shots++;eShots[i]=eOwner[i]>=0?2:1;
+ if(eShots[i]===2){hits++;score+=100;const f=eFleet[eOwner[i]];f.hits++;sfx.hit();sparks(ec[i],'#ff2e7e');
+  if(f.hits>=f.cells.length){f.sunk=true;score+=300;sfx.sunk();statusEl.innerHTML='<b>SUNK!</b> Enemy ship destroyed. +400 total';}
+  else statusEl.innerHTML='<b>HIT!</b> Keep pressing the advantage.'}
+ else{sfx.miss();statusEl.innerHTML='Miss. Enemy is taking aim…'}
+ render();
+ if(eFleet.every(f=>f.sunk)){end(true);return}
+ busy=true;turn='e';const g=gen;setTimeout(()=>{if(g!==gen||state!=='battle')return;aiTurn()},620)}
+function aiTurn(){let i=null;
+ while(aiStack.length){const j=aiStack.pop();if(pShots[j]===0){i=j;break}}
+ if(i===null){const pool=[];for(let k=0;k<64;k++)if(pShots[k]===0&&((k%8+((k/8)|0))%2===0))pool.push(k);
+  if(!pool.length)for(let k=0;k<64;k++)if(pShots[k]===0)pool.push(k);
+  i=pool[Math.random()*pool.length|0]}
+ pShots[i]=pOwner[i]>=0?2:1;
+ if(pShots[i]===2){const f=pFleet[pOwner[i]];f.hits++;sfx.hit();sparks(pc[i],'#ff2e7e');
+  const[x,y]=xy(i);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx>=0&&nx<8&&ny>=0&&ny<8&&pShots[ny*8+nx]===0)aiStack.push(ny*8+nx)});
+  if(f.hits>=f.cells.length){f.sunk=true;aiStack=[];sfx.sunk();statusEl.innerHTML='<i>They sank your ship!</i> Your salvo.'}
+  else statusEl.innerHTML='<i>Enemy hit your fleet.</i> Your salvo.'}
+ else{sfx.miss();statusEl.innerHTML='Enemy missed. <b>Your salvo.</b>'}
+ render();
+ if(pFleet.length&&pFleet.every(f=>f.sunk)){end(false);return}
+ turn='p';busy=false;render()}
+pg.addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;cur=+c.dataset.i;if(state==='place')place(cur);else render()});
+eg.addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;cur=+c.dataset.i;fire(cur)});
+pg.addEventListener('pointermove',e=>{if(state!=='place')return;const c=e.target.closest('.c');if(c&&e.pointerType==='mouse'){cur=+c.dataset.i;render()}});
+eg.addEventListener('pointermove',e=>{if(state!=='battle')return;const c=e.target.closest('.c');if(c&&e.pointerType==='mouse'){cur=+c.dataset.i;render()}});
+$('rotBtn').onclick=()=>{horiz=!horiz;sfx.click();statusEl.innerHTML='Orientation: <b>'+(horiz?'HORIZONTAL':'VERTICAL')+'</b>';render()};
+$('autoBtn').onclick=()=>{if(state!=='place')return;autoPlace(pOwner,pFleet);placeIdx=SIZES.length;sfx.place();statusEl.innerHTML='<b>Fleet auto-deployed.</b> Press START BATTLE.';render()};
+$('goBtn').onclick=begin;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase(),[x,y]=xy(cur);
+ if(k==='arrowleft'){e.preventDefault();cur=y*8+clamp(x-1,0,7);render()}
+ else if(k==='arrowright'){e.preventDefault();cur=y*8+clamp(x+1,0,7);render()}
+ else if(k==='arrowup'){e.preventDefault();cur=clamp(y-1,0,7)*8+x;render()}
+ else if(k==='arrowdown'){e.preventDefault();cur=clamp(y+1,0,7)*8+x;render()}
+ else if(k==='enter'||k===' '){e.preventDefault();if(state==='place')place(cur);else if(state==='battle')fire(cur);else if(state==='ready')deploy();else deploy()}
+ else if(k==='r'&&state==='place')$('rotBtn').click();
+ else if(k==='a'&&state==='place')$('autoBtn').click();
+ else if(k==='n')deploy();
+ else if(k==='m')$('muteBtn').click()});
+$('startBtn').onclick=deploy;$('againBtn').onclick=deploy;$('restartBtn').onclick=deploy;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')deploy()});
+reset();state='ready';paintMute();render();
+</script>
+</body>
+</html>

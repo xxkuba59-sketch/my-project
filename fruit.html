@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FRUIT.SLASH · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#8dff3a18,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(500px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#070d19;cursor:crosshair}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:320px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>FRUIT.SLASH</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+<div class="stat"><span class="k">LIVES</span><span class="v pk" id="lives">♥♥♥</span></div>
+<div class="stat"><span class="k">COMBO</span><span class="v cy" id="combo">×0</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+</div>
+<section class="stage"><canvas id="game" width="460" height="560"></canvas>
+<div id="readyOv" class="overlay"><h2>FRUIT.SLASH</h2><p>Owoce wylatują w górę — tnij je szybkim ruchem! Ostrze podąża za twoim palcem lub myszą. Nie pozwól owocom spaść i za nic nie tnij bomb.</p><button id="startBtn" class="btn primary">▶ START</button><p class="hint">PRZECIĄGNIJ BY CIĄĆ · STRZAŁKI = OSTRZE (AUTOTNIĘCIE) · R RESTART</p></div>
+<div id="overOv" class="overlay hidden"><h2 class="dead">KONIEC!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+</section>
+<p class="hint">WIĘCEJ OWOCÓW W JEDNYM CIĘCIU = WIĘKSZE COMBO</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,b));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),slice:()=>note(700,1400,.05,'sawtooth',.1),bomb:()=>note(160,40,.5,'sawtooth',.22),miss:()=>note(240,110,.25,'sawtooth',.13),over:()=>note(260,40,.8,'sawtooth',.2)};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const W=460,H=560,cvs=$('game'),ctx=cvs.getContext('2d');
+function fit(){const d=Math.min(2,devicePixelRatio||1);cvs.width=W*d;cvs.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+const FR=[['#ff2e7e','🍉'],['#ffc233','🍊'],['#8dff3a','🥝'],['#b44dff','🍇'],['#33d6ff','🫐']];
+let best=+store.get('kuba.fruit.best','0')||0;
+let fruits,parts,pops,trail,state='ready',score,lives,combo,comboT,bx,by,spawnT,elapsed,down,last=0;
+function reset(){fruits=[];parts=[];pops=[];trail=[];score=0;lives=3;combo=0;comboT=0;bx=W/2;by=H/2;spawnT=0;elapsed=0;down=false}
+function sync(){$('score').textContent=fmt(score);$('lives').textContent=lives>0?'♥'.repeat(lives):'—';$('combo').textContent='×'+combo;$('best').textContent=fmt(Math.max(best,score))}
+function start(){reset();state='play';hide(readyOv);hide(overOv);sfx.click();sync()}
+function spawn(){const bomb=Math.random()<.14;const f=FR[(Math.random()*FR.length)|0];
+ fruits.push({x:60+Math.random()*(W-120),y:H+30,vx:(Math.random()-.5)*3,vy:-(9+Math.random()*3),r:24,c:bomb?'#0c0c10':f[0],e:bomb?'💣':f[1],bomb,sliced:false,rot:Math.random()*6,vr:(Math.random()-.5)*.1})}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*3.5;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,c})}if(parts.length>280)parts.splice(0,parts.length-280)}
+function popAt(x,y,t,c){pops.push({x,y,t,c,life:1})}
+function slice(f){if(f.sliced)return;f.sliced=true;
+ if(f.bomb){burst(f.x,f.y,'#ff2e7e',30);sfx.bomb();lives--;combo=0;popAt(f.x,f.y,'BOMBA!','#ff2e7e');sync();if(lives<=0)gameOver();return}
+ combo++;comboT=1;const pts=10*combo;score+=pts;sfx.slice();burst(f.x,f.y,f.c,20);popAt(f.x,f.y,'+'+pts,f.c);sync()}
+function segDist(x1,y1,x2,y2,px,py){const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;if(L===0)return Math.hypot(px-x1,py-y1);
+ let t=((px-x1)*dx+(py-y1)*dy)/L;t=clamp(t,0,1);return Math.hypot(px-(x1+dx*t),py-(y1+dy*t))}
+function gameOver(){state='over';sfx.over();if(score>best){best=score;store.set('kuba.fruit.best',String(score))}
+ $('finalLine').innerHTML='SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>=best&&score>0?' · <b style="color:var(--amber)">NOWY BEST!</b>':'')+'<br>BEST '+fmt(best);sync();setTimeout(()=>show(overOv),400)}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(50,t-(last||t));last=t;const k=clamp(dt/16.667,.2,2.5);
+ if(state==='play'){elapsed+=dt/1000;spawnT-=dt;if(spawnT<=0){spawnT=Math.max(400,1000-elapsed*10);spawn();if(Math.random()<.4)spawn()}
+  comboT-=dt/1000;if(comboT<=0)combo=0;
+  for(const f of fruits){f.vy+=.28*k;f.x+=f.vx*k;f.y+=f.vy*k;f.rot+=f.vr*k;
+   if(!f.sliced&&Math.hypot(f.x-bx,f.y-by)<f.r+16)slice(f)}
+  for(let i=trail.length-1;i>=0;i--){trail[i].life-=dt/200;if(trail[i].life<=0)trail.splice(i,1)}
+  for(let i=fruits.length-1;i>=0;i--){const f=fruits[i];
+   if(f.y>H+50){fruits.splice(i,1);if(!f.sliced&&!f.bomb){lives--;combo=0;sfx.miss();sync();if(lives<=0){gameOver();break}}}
+   else if(f.sliced){f.vy+=.3;fruits.splice(i,1)}}
+  if(trail.length>1)for(const f of fruits)if(!f.sliced){const p=trail[trail.length-1],q=trail[trail.length-2];if(segDist(p.x,p.y,q.x,q.y,f.x,f.y)<f.r)slice(f)}
+  sync()}
+ draw(t)}
+function draw(t){ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1226');g.addColorStop(1,'#070d19');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(trail.length>1){ctx.strokeStyle='rgba(141,255,58,.9)';ctx.lineWidth=4;ctx.shadowColor='#8dff3a';ctx.shadowBlur=12;ctx.beginPath();
+  for(let i=0;i<trail.length;i++){const p=trail[i];if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.stroke();ctx.shadowBlur=0}
+ for(const f of fruits){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);
+  ctx.fillStyle=f.c;ctx.shadowColor=f.c;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(0,0,f.r,0,6.283);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(-f.r*.3,-f.r*.3,f.r*.3,0,6.283);ctx.fill();
+  ctx.font=(f.r*1.4)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.e,0,2);ctx.restore()}
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.1;p.life-=.03;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillRect(p.x-2,p.y-2,4,4)}ctx.globalAlpha=1;
+ for(const p of pops){p.y-=.7;p.life-=.02;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText(p.t,p.x,p.y)}ctx.globalAlpha=1;ctx.textAlign='left';ctx.textBaseline='alphabetic';
+ if(state==='play'){ctx.strokeStyle='#8dff3a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,14,0,6.283);ctx.stroke()}}
+function ptr(e){const r=cvs.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cvs.addEventListener('pointerdown',e=>{e.preventDefault();down=true;const p=ptr(e);bx=p.x;by=p.y;trail.push({x:p.x,y:p.y,life:1})});
+cvs.addEventListener('pointermove',e=>{if(!down||state!=='play')return;const p=ptr(e);bx=p.x;by=p.y;trail.push({x:p.x,y:p.y,life:1});if(trail.length>12)trail.shift()});
+['pointerup','pointercancel'].forEach(ev=>cvs.addEventListener(ev,()=>down=false));
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key.toLowerCase();const st=26;
+ if(k==='arrowleft')bx=clamp(bx-st,0,W);else if(k==='arrowright')bx=clamp(bx+st,0,W);
+ else if(k==='arrowup')by=clamp(by-st,0,H);else if(k==='arrowdown')by=clamp(by+st,0,H);
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+reset();sync();paintMute();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

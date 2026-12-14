@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,'Courier New',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:radial-gradient(900px 560px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 40%,#ffc23310,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000022 3px 4px)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:14px;padding:12px 22px;transition:.25s;border-bottom:1px solid transparent}
+nav.scrolled{background:#060a13e8;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-weight:700;letter-spacing:2px;color:var(--green);text-decoration:none;font-size:15px;text-shadow:0 0 14px #8dff3a55}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{color:var(--dim);text-decoration:none;font-size:12px;letter-spacing:2px;padding:8px 12px;border-radius:8px;transition:.2s}
+.links a:hover{color:var(--ink);background:#14213a}
+.links a.on{color:var(--amber);background:#ffc23314;box-shadow:inset 0 0 0 1px #ffc23333}
+.btn{display:inline-block;font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:11px 18px;border-radius:9px;font-size:12px;letter-spacing:2px;text-decoration:none;transition:.18s}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 16px #8dff3a33;transform:translateY(-2px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 26px #8dff3a66}
+.btn.amber:hover{border-color:var(--amber);color:var(--amber);box-shadow:0 0 16px #ffc23333}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.hero{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:130px 22px 40px;display:grid;grid-template-columns:150px 1fr;gap:34px;align-items:center}
+.avatar{width:150px;height:150px;image-rendering:pixelated;border-radius:16px;border:1px solid var(--line);box-shadow:0 0 40px #8dff3a22;animation:rise .7s both}
+.eyebrow{color:var(--amber);font-size:11px;letter-spacing:4px;margin-bottom:14px}
+h1{font-size:clamp(34px,6vw,58px);letter-spacing:2px;line-height:1;background:linear-gradient(100deg,var(--amber) 5%,var(--pink) 55%,var(--cyan) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px #ffc23322)}
+.bio{color:var(--dim);font-size:13px;line-height:1.9;margin:18px 0 20px;max-width:600px}
+.bio b{color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-size:10px;letter-spacing:2px;color:var(--teal);border:1px solid #19e6c844;padding:6px 10px;border-radius:999px;background:#19e6c80d}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hero .col{animation:rise .7s .12s both}
+section{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:56px 22px;scroll-margin-top:70px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:28px}
+.sec-head .num{font-size:12px;color:var(--pink);letter-spacing:2px}
+h2{font-size:clamp(22px,4vw,32px);letter-spacing:3px}
+.sec-head .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.fact{border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#0c1322,#131a2e);padding:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.fact p{flex:1;min-width:220px;color:var(--ink);font-size:13px;line-height:1.7;transition:opacity .18s}
+.fact .k{font-size:10px;letter-spacing:2px;color:var(--amber);display:block;margin-bottom:6px}
+.timeline{position:relative;padding-left:28px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:28px}
+.tl{position:relative}
+.tl::before{content:"";position:absolute;left:-35px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}
+.tl:nth-child(2)::before{background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.tl:nth-child(3)::before{background:var(--pink);box-shadow:0 0 14px var(--pink)}
+.tl:nth-child(4)::before{background:var(--amber);box-shadow:0 0 14px var(--amber)}
+.tl .year{color:var(--amber);font-size:12px;letter-spacing:3px}
+.tl h3{font-size:16px;letter-spacing:2px;margin:6px 0}
+.tl p{color:var(--dim);font-size:13px;line-height:1.8;max-width:600px}
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.proj{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px;transition:.2s;position:relative}
+.proj:hover{transform:translateY(-3px);box-shadow:0 16px 40px #00000066,0 0 24px #8dff3a10}
+.badge{position:absolute;top:18px;right:18px;font-size:9px;letter-spacing:2px;padding:4px 8px;border-radius:99px}
+.badge.live{color:var(--green);border:1px solid #8dff3a55;background:#8dff3a12}
+.badge.wip{color:var(--amber);border:1px solid #ffc23355;background:#ffc23312}
+.badge.idea{color:var(--cyan);border:1px solid #33d6ff55;background:#33d6ff12}
+.badge.meta{color:var(--pink);border:1px solid #ff2e7e55;background:#ff2e7e12}
+.proj h3{letter-spacing:2px;font-size:17px;margin-bottom:10px}
+.proj p{color:var(--dim);font-size:12px;line-height:1.8;margin-bottom:14px}
+.proj a{color:var(--green);text-decoration:none;font-size:12px;letter-spacing:2px}
+.proj a:hover{text-shadow:0 0 12px var(--green)}
+.proj .score{color:var(--amber);font-size:12px;letter-spacing:2px;margin-bottom:12px}
+.progress{height:6px;background:#070d19;border-radius:99px;border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.progress i{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--amber),var(--pink));box-shadow:0 0 10px #ffc23366}
+.pct{font-size:10px;color:var(--amber);letter-spacing:2px}
+.duo{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:24px}
+.skill{margin-bottom:18px}
+.skill .top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:6px}
+.bar{height:8px;background:#070d19;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--teal));box-shadow:0 0 12px #8dff3a55;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.rv.in .bar i{width:var(--w)}
+.skill:nth-child(3) .bar i{background:linear-gradient(90deg,var(--cyan),#3a7bff)}
+.skill:nth-child(4) .bar i{background:linear-gradient(90deg,var(--pink),#ff7ab8)}
+.skill:nth-child(5) .bar i{background:linear-gradient(90deg,var(--amber),#ff8a3a)}
+.skill:nth-child(6) .bar i{background:linear-gradient(90deg,var(--teal),var(--green))}
+.now{list-style:none}
+.now li{font-size:12px;color:var(--dim);line-height:1.8;padding:8px 0;border-bottom:1px dashed var(--line)}
+.now li::before{content:"▸ ";color:var(--amber)}
+.now li b{color:var(--ink)}
+.contact{display:flex;gap:20px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;padding:28px;background:linear-gradient(120deg,#141b30,#0c1322);flex-wrap:wrap}
+.contact p{color:var(--dim);font-size:13px;line-height:1.8;max-width:420px}
+.contact p b{color:var(--ink)}
+footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:26px 22px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;max-width:1000px;margin:30px auto 0;color:#5f7396;font-size:11px;letter-spacing:1px}
+footer a{color:var(--dim);text-decoration:none}
+footer a:hover{color:var(--green)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:110px}.avatar{width:110px;height:110px}.projects,.duo{grid-template-columns:1fr}.links a:not(.keep){display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav">
+  <a class="logo" href="index.html">RO▮</a>
+  <div class="links">
+    <a href="index.html" class="keep">HOME</a>
+    <a href="game.html" class="keep">PLAY</a>
+    <a href="#projects">PROJECTS</a>
+    <a href="#top" class="on">ABOUT</a>
+  </div>
+  <a class="btn primary keep" href="game.html">▶ PLAY</a>
+</nav>
+<header class="hero" id="top">
+  <svg class="avatar" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Pixel-art avatar of rejonowy_otoczak">
+    <rect width="16" height="16" fill="#0c1322"/><rect x="3" y="0" width="10" height="1" fill="#ff2e7e"/>
+    <rect x="4" y="1" width="8" height="3" fill="#4a3220"/><rect x="4" y="4" width="8" height="5" fill="#ffcf9f"/>
+    <rect x="2" y="4" width="2" height="3" fill="#ff2e7e"/><rect x="12" y="4" width="2" height="3" fill="#ff2e7e"/>
+    <rect x="5" y="5" width="1" height="2" fill="#1a1a2e"/><rect x="10" y="5" width="1" height="2" fill="#1a1a2e"/>
+    <rect x="6" y="8" width="4" height="1" fill="#e07a5f"/><rect x="6" y="9" width="4" height="1" fill="#ffcf9f"/>
+    <rect x="3" y="10" width="10" height="5" fill="#8dff3a"/><rect x="7" y="10" width="2" height="5" fill="#19e6c8"/>
+    <rect x="3" y="14" width="10" height="1" fill="#5cb82a"/>
+  </svg>
+  <div class="col">
+    <div class="eyebrow">PLAYER 1 // PROFILEE LOADED</div>
+    <h1>ABOUT rejonowy_otoczak</h1>
+    <p class="bio">Cześć! I'm <b>rejonowy_otoczak</b> — a 16-year-old game developer from Kraków. I started remixing Scratch cats at 12, discovered that <b>canvas + JavaScript</b> means infinite power at 14, and haven't stopped shipping tiny games since. I care about <b>game feel</b>: the shake, the bleep, the one-more-run pull. Everything here is hand-coded with zero dependencies.</p>
+    <div class="chips"><span class="chip">AGE 16</span><span class="chip">KRAKÓW, PL</span><span class="chip">ENGINE: VANILLA JS</span><span class="chip">FUEL: PIEROGI</span></div>
+    <div class="row"><a class="btn" href="index.html">← BACK TO BASE</a><a class="btn primary" href="game.html">▶ PLAY SNAKE.EXE</a></div>
+  </div>
+</header>
+<main>
+<section>
+  <div class="fact rv">
+    <p><span class="k">DEV FACT #01</span><span id="factText">I debug with console.log and I'm not sorry.</span></p>
+    <button id="factBtn" class="btn amber">🎲 RANDOM FACT</button>
+  </div>
+</section>
+<section id="story">
+  <div class="sec-head rv"><span class="num">01</span><h2>THE STORY SO FAR</h2><span class="line"></span></div>
+  <div class="timeline">
+    <div class="tl rv"><div class="year">2021</div><h3>SCRATCH ERA</h3><p>Remixed a platformer cat until it could double-jump. Showed it to my class. Twelve people played it. I was hooked forever.</p></div>
+    <div class="tl rv"><div class="year">2023</div><h3>FIRST REAL CODE</h3><p>Wrote "Pong but angrier" in vanilla JS — 400 lines of if statements and one glorious bug where the ball achieved sentience. Fixed it. Mostly.</p></div>
+    <div class="tl rv"><div class="year">2025</div><h3>SNAKE.EXE SHIPS</h3><p>Rebuilt snake as a neon arcade cabinet: particles, chiptune bleeps, a local leaderboard. My sister holds the family turbo record. For now.</p></div>
+    <div class="tl rv"><div class="year">2026</div><h3>THE ARCADE GROWS</h3><p>Building BRICK.BAT, sketching DUNGEON.BIN, and open-sourcing my tiny tools. This portfolio is the save point.</p></div>
+  </div>
+</section>
+<section id="projects">
+  <div class="sec-head rv"><span class="num">02</span><h2>PROJECT LAB</h2><span class="line"></span></div>
+  <div class="projects">
+    <div class="proj rv"><span class="badge live">● LIVE</span><h3 style="color:var(--green)">SNAKE.EXE</h3><p>Neon snake with particle bursts, golden bonus stars, three speeds, chiptune audio and a persistent local leaderboard. Keyboard, swipe and D-pad ready.</p><div class="score">YOUR BEST: <span id="snakeBest">000000</span></div><a href="game.html">PLAY NOW →</a></div>
+    <div class="proj rv"><span class="badge wip">◐ WIP</span><h3 style="color:var(--amber)">BRICK.BAT</h3><p>Breakout with power-ups: multiball, sticky paddle, laser mode. Currently tuning the ball physics so it never gets boringly vertical.</p><div class="progress"><i></i></div><div class="pct">62% COMPLETE — ETA: SOON™</div></div>
+    <div class="proj rv"><span class="badge idea">◇ CONCEPT</span><h3 style="color:var(--cyan)">DUNGEON.BIN</h3><p>A tiny roguelike starring a brave semicolon exploring the Heap. Procedural rooms, permadeath, and loot that compiles. Design doc: 14 pages of pixel sketches.</p><div class="pct" style="color:var(--cyan)">STATUS: DREAMING IN ASCII</div></div>
+    <div class="proj rv"><span class="badge meta">◆ META</span><h3 style="color:var(--pink)">THIS SITE</h3><p>A hand-coded portfolio running on two tiny scripts and pure CSS glow. No frameworks were harmed. View the tools that power the arcade:</p><a href="scripts/utils.js">UTILS.JS ↗</a> · <a href="scripts/leaderboard.js">LEADERBOARD.JS ↗</a></div>
+  </div>
+</section>
+<section id="skills">
+  <div class="sec-head rv"><span class="num">03</span><h2>STATS &amp; SKILLS</h2><span class="line"></span></div>
+  <div class="duo">
+    <div class="card">
+      <div class="skill rv" style="--w:88%"><div class="top"><span>JAVASCRIPT</span><span>88</span></div><div class="bar"><i></i></div></div>
+      <div class="skill rv" style="--w:82%"><div class="top"><span>CANVAS &amp; ANIMATION</span><span>82</span></div><div class="bar"><i></i></div></div>
+      <div class="skill rv" style="--w:76%"><div class="top"><span>CSS ART DIRECTION</span><span>76</span></div><div class="bar"><i></i></div></div>
+      <div class="skill rv" style="--w:71%"><div class="top"><span>GAME FEEL &amp; JUICE</span><span>71</span></div><div class="bar"><i></i></div></div>
+      <div class="skill rv" style="--w:45%"><div class="top"><span>CHIPTUNE SOUND</span><span>45</span></div><div class="bar"><i></i></div></div>
+    </div>
+    <div class="card rv">
+      <div class="eyebrow" style="margin-bottom:12px">CURRENTLY</div>
+      <ul class="now">
+        <li><b>Learning</b> WebAudio synthesis beyond beeps</li>
+        <li><b>Playing</b> Celeste — studying its game feel</li>
+        <li><b>Building</b> BRICK.BAT power-up system</li>
+        <li><b>Saving for</b> a clicky mechanical keyboard</li>
+        <li><b>Believing</b> vanilla JS is a superpower</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="contact rv">
+    <p><b>Want to talk games, pixels or high scores?</b> I read every message — usually right after one more run of Snake.</p>
+    <div class="row"><a class="btn primary" href="mailto:hello@rejonowy_otoczak.dev">✉ SAY CZEŚĆ</a><a class="btn" href="index.html">← BACK TO BASE</a></div>
+  </div>
+</section>
+</main>
+<footer>
+  <span>© 2026 rejonowy_otoczak · KRAKÓW, PL</span>
+  <a href="index.html">HOME</a><a href="game.html">SNAKE.EXE</a><a href="scripts/utils.js">UTILS.JS</a><a href="scripts/leaderboard.js">LEADERBOARD.JS</a>
+</footer>
+<script src="scripts/utils.js"></script>
+<script src="scripts/leaderboard.js"></script>
+<script>
+'use strict';
+const U=window.Utils||{formatScore:n=>String(Math.max(0,n|0)).padStart(6,'0'),choice:l=>l[Math.floor(Math.random()*l.length)]};
+const LB=window.Leaderboard||{best:()=>0};
+const $=id=>document.getElementById(id);
+$('snakeBest').textContent=U.formatScore(LB.best());
+/* random dev facts */
+const facts=["I debug with console.log and I'm not sorry.","My first 'engine' was 400 lines of if statements.","I once fixed a bug by deleting the whole file. It worked.","Snake's turbo mode was calibrated on my little sister.","I name my bugs. The current one is Gerald.","I dream in requestAnimationFrame.","My high score is beatable. My sister's is not."];
+let lastFact=0;
+$('factBtn').onclick=()=>{let i;do{i=Math.floor(Math.random()*facts.length)}while(i===lastFact);lastFact=i;const el=$('factText');el.style.opacity=0;setTimeout(()=>{el.textContent=facts[i];el.style.opacity=1},180)};
+/* nav state */
+const nav=$('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
+/* scroll reveals (skill bars animate via .rv.in) */
+if('IntersectionObserver' in window){
+  const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.rv').forEach(el=>ro.observe(el));
+}else{document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'))}
+</script>
+</body>
+</html>

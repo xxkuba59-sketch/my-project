@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Podstawy prawa: źródła prawa, gałęzie, instancje i prawa konsumenta. Ścieżka sprawy, quiz i fiszki z paremii.">
+<title>Podstawy prawa — jak działa system</title>
+<style>
+:root{--bg:#0a1020;--bg2:#111a30;--panel:#131d35;--line:#26375f;--ink:#eaf0ff;--dim:#94a4c8;--acc:#d4af37;--acc2:#4f8cff;--ok:#4ade80;--bad:#f87171;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,'Segoe UI',Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 460px at 88% -10%,#d4af371a,transparent 62%),radial-gradient(620px 420px at -8% 106%,#4f8cff1a,transparent 60%)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:9px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;transition:.3s;border-bottom:1px solid transparent}
+nav.sc{background:#0a1020f2;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-family:var(--serif);font-size:19px;color:var(--acc);text-decoration:none;letter-spacing:1px}
+.links{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--dim);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:99px;transition:.2s}
+.links a:hover{color:var(--ink);background:#d4af371a}.links a.on{color:#0a1020;background:var(--acc)}
+.btn{display:inline-block;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;padding:12px 22px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 12px 30px #00000070}
+.btn.solid{background:linear-gradient(135deg,var(--acc),#b8912a);color:#0a1020;border:0;font-weight:700}
+.hero{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:130px 22px 44px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--acc2);font-weight:700;margin-bottom:12px}
+h1{font-family:var(--serif);font-size:clamp(38px,7vw,64px);line-height:1.06}
+h1 em{color:var(--acc)}
+.lead{color:var(--dim);font-size:17px;max-width:620px;margin:16px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-size:11px;letter-spacing:1px;color:var(--acc);border:1px solid #d4af3740;background:#d4af370f;padding:6px 12px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:52px 22px;scroll-margin-top:74px}
+.head{margin-bottom:22px}.head .eyebrow{margin-bottom:6px}
+h2{font-family:var(--serif);font-size:clamp(26px,4vw,36px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:.22s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 18px 40px #00000070}
+.card h3{font-family:var(--serif);font-size:19px;margin-bottom:8px;color:var(--acc)}.card p{color:var(--dim);font-size:14px}.card b{color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+label{font-size:11px;letter-spacing:2px;color:var(--dim);display:block;margin-bottom:6px}
+select{font:inherit;width:100%;max-width:340px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+select:focus{outline:none;border-color:var(--acc)}
+.steps{list-style:none;margin-top:18px;counter-reset:s}
+.steps li{position:relative;padding:12px 0 12px 46px;border-bottom:1px dashed var(--line);font-size:14px;color:var(--dim)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:50%;background:var(--bg2);border:1px solid var(--acc);color:var(--acc);display:grid;place-items:center;font-size:12px;font-weight:800}
+.steps li b{color:var(--ink)}
+.note{margin-top:14px;font-size:12px;color:var(--acc2)}
+.mount{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;min-height:120px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 22px;text-align:center;color:var(--dim);font-size:13px}
+footer a{color:var(--acc);text-decoration:none;margin:0 6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:700px){.links a:not(.keep){display:none}.hero{padding-top:112px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><a class="logo" href="#gora">IUS·pl</a><div class="links"><a href="#teoria">Theory</a><a href="#praktyka">Ścieżka sprawy</a><a href="#quiz">Quiz</a><a href="#fiszki" class="keep">Paremie</a></div></nav>
+<header class="hero" id="gora">
+  <div class="eyebrow">PRZEDMIOT 08 · SYSTEM PRAWNY</div>
+  <h1>Prawo bez<br><em>prawniczego żargonu</em></h1>
+  <p class="lead">Hierarchia źródeł prawa, podział na gałęzie, droga sprawy przez instancje i podstawowe prawa konsumenta — z przykładami i ćwiczeniami.</p>
+  <div class="chips"><span class="chip">KONSTYTUCJA</span><span class="chip">CYWILNE</span><span class="chip">KARNE</span><span class="chip">KONSUMENT</span></div>
+  <div class="row"><a class="btn solid" href="#praktyka">Prześledź drogę sprawy</a><a class="btn" href="#quiz">Take the quiz</a></div>
+</header>
+<main>
+<section id="teoria">
+  <div class="head rv"><div class="eyebrow">CZTERY FILARY</div><h2>Jak zbudowany jest system</h2></div>
+  <div class="grid">
+    <div class="card rv"><h3>Źródła prawa</h3><p>Kolejność: <b>Konstytucja</b> → umowy międzynarodowe ratyfikowane za zgodą ustawową → ustawy → rozporządzenia → akty prawa miejscowego.</p></div>
+    <div class="card rv"><h3>Gałęzie</h3><p><b>Cywilne</b> reguluje stosunki między równorzędnymi podmiotami, <b>karne</b> — czyny zabronione, <b>administracyjne</b> — relację obywatel–urząd.</p></div>
+    <div class="card rv"><h3>Instancje</h3><p>Sąd rejonowy → okręgowy → apelacyjny. Nadzwyczajne środki zaskarżenia, jak <b>kasacja</b>, trafiają do Sądu Najwyższego.</p></div>
+    <div class="card rv"><h3>Konsument</h3><p>Umowa zawarta na odległość: co do zasady <b>14 dni</b> na odstąpienie. Niezgodność towaru z umową: <b>2 lata</b> odpowiedzialności sprzedawcy.</p></div>
+  </div>
+</section>
+<section id="praktyka">
+  <div class="head rv"><div class="eyebrow">INTERAKTYWNY SCHEMAT</div><h2>Droga sprawy przez system</h2></div>
+  <div class="panel rv">
+    <label for="kind">Wybierz rodzaj sprawy</label>
+    <select id="kind"><option value="cywilna">Sprawa cywilna (np. zapłata za towar)</option><option value="karna">Sprawa karna (np. kradzież)</option><option value="admin">Sprawa administracyjna (np. decyzja urzędu)</option><option value="praca">Sprawa z prawa pracy (np. spór o wynagrodzenie)</option></select>
+    <ol class="steps" id="steps"></ol>
+    <div class="note">Schemat uproszczony, dydaktyczny — konkretne właściwości sądu i terminy zależą od sprawy.</div>
+  </div>
+</section>
+<section id="quiz">
+  <div class="head rv"><div class="eyebrow">TEST YOURSELF</div><h2>Quiz z podstaw prawa</h2></div>
+  <div class="mount rv" id="quizBox">Enable JavaScript to run the quiz.</div>
+</section>
+<section id="fiszki">
+  <div class="head rv"><div class="eyebrow">REVIEW</div><h2>Flashcards: paremie łacińskie</h2></div>
+  <div class="mount rv" id="fcBox">Enable JavaScript to run the flashcards.</div>
+</section>
+</main>
+<footer>Materiał edukacyjny, nie porada prawna · <a href="edu-filozofia.html">Filozofia</a><a href="edu-psychologia.html">Psychologia</a><a href="edu-technika.html">Technika</a></footer>
+<script src="scripts/quiz-engine.js"></script>
+<script src="scripts/flashcards.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const PATHS={
+cywilna:[['Pozew','Powód składa pozew do sądu właściwego rzeczowo i miejscowo; płaci opłatę.'],['Postępowanie','Wymiana pism, dowody, świadkowie, biegli; możliwe pojednanie i mediacja.'],['Wyrok I instancji','Sąd rejonowy lub okręgowy rozstrzyga sprawę.'],['Apelacja','Środek zaskarżenia do sądu drugiej instancji, zwykle 14 dni od doręczenia uzasadnienia.'],['Prawomocność i egzekucja','Niewykonany wyrok może trafić do komornika.']],
+karna:[['Postępowanie przygotowawcze','Policja lub prokuratura zbiera dowody; podejrzanemu przysługuje obrońca.'],['Akt oskarżenia','Prokurator kieruje sprawę do sądu.'],['Proces','Rozprawa, przesłuchania, dowody; obowiązuje domniemanie niewinności.'],['Wyrok','Sąd skazuje lub uniewinnia; in dubio pro reo — wątpliwości na korzyść oskarżonego.'],['Apelacja / kasacja','Kontrola wyroku przez sąd wyższej instancji, kasacja do Sądu Najwyższego.']],
+admin:[['Decyzja urzędu','Organ wydaje decyzję administracyjną na podstawie przepisów.'],['Odwołanie','Zwykle 14 dni na odwołanie do organu wyższego stopnia.'],['Skarga do WSA','Kontrola legalności decyzji przez wojewódzki sąd administracyjny.'],['Skarga kasacyjna','Do Naczelnego Sądu Administracyjnego, sporządzana przez profesjonalnego pełnomocnika.']],
+praca:[['Rozmowa i pismo','Pracownik wzywa pracodawcę do zapłaty lub korekty; warto zachować dokumenty.'],['Pozew do sądu pracy','Właściwy jest sąd rejonowy — sąd pracy; wiele spraw jest zwolnionych z opłat.'],['Rozprawa i wyrok','Sąd ocenia dowody: umowa, listy płac, ewidencja czasu pracy.'],['Apelacja','Kontrola wyroku w sądzie okręgowym lub apelacyjnym, zależnie od wartości sporu.']]};
+function showPath(){$('#steps').innerHTML=PATHS[$('#kind').value].map(s=>'<li><b>'+s[0]+'</b> — '+s[1]+'</li>').join('')}
+$('#kind').onchange=showPath;showPath();
+window.QuizEngine&&QuizEngine.create({mount:'#quizBox',storeKey:'edu.prawo.quiz',time:25,questions:[
+{q:'Który akt ma najwyższą moc w polskim systemie prawa?',a:['ustawa','Konstytucja','rozporządzenie','uchwała rady gminy'],c:1,why:'Konstytucja jest najwyższym prawem Rzeczypospolitej Polskiej.'},
+{q:'Pełnoletność w Polsce następuje z chwilą ukończenia:',a:['16 lat','17 lat','18 lat','21 lat'],c:2,why:'Co do zasady 18 lat; wyjątkiem jest m.in. małżeństwo kobiety za zezwoleniem sądu.'},
+{q:'„In dubio pro reo" oznacza:',a:['wątpliwości na korzyść oskarżonego','prawo nie działa wstecz','nieznajomość prawa szkodzi','umów należy dotrzymywać'],c:0,why:'Niedające się usunąć wątpliwości rozstrzyga się na korzyść oskarżonego.'},
+{q:'Ile dni ma konsument na odstąpienie od umowy zawartej na odległość?',a:['7','14','30','60'],c:1,why:'Co do zasady 14 dni, z wyjątkami określonymi w ustawie.'},
+{q:'Kto może wymierzyć karę za przestępstwo?',a:['policja','prokurator','sąd','rzecznik praw obywatelskich'],c:2,why:'Prawomocnie karę wymierza wyłącznie sąd.'},
+{q:'Prawo cywilne reguluje przede wszystkim:',a:['relacje urząd–obywatel','stosunki między równorzędnymi podmiotami','przestępstwa i kary','ustrój państwa'],c:1,why:'Umowy, własność, spadki, odpowiedzialność odszkodowawcza.'}]});
+window.Flashcards&&Flashcards.create({mount:'#fcBox',storeKey:'edu.prawo.fc',cards:[
+{f:'Lex retro non agit',b:'Prawo nie działa wstecz.',tag:'ZASADA'},
+{f:'Ignorantia iuris nocet',b:'Nieznajomość prawa szkodzi — nie usprawiedliwia naruszenia.',tag:'ZASADA'},
+{f:'In dubio pro reo',b:'Wątpliwości rozstrzyga się na korzyść oskarżonego.',tag:'KARNE'},
+{f:'Audiatur et altera pars',b:'Niech zostanie wysłuchana także druga strona.',tag:'PROCEDURA'},
+{f:'Pacta sunt servanda',b:'Umów należy dotrzymywać.',tag:'CYWILNE'},
+{f:'Nullum crimen sine lege',b:'Nie ma przestępstwa bez ustawy — czyn musi być zabroniony przez prawo.',tag:'KARNE'},
+{f:'Dura lex, sed lex',b:'Twarde prawo, ale prawo — obowiązuje, nawet gdy uciążliwe.',tag:'ZASADA'},
+{f:'Onus probandi',b:'Ciężar dowodu spoczywa na tym, kto twierdzi, nie na tym, kto przeczy.',tag:'PROCEDURA'}]});
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>20),{passive:true});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const ls=[...document.querySelectorAll('.links a')];const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+x.target.id))}),{rootMargin:'-45% 0px -50%'});document.querySelectorAll('section[id]').forEach(s=>so.observe(s));}
+else document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>

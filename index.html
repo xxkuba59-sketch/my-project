@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060a13">
+<meta name="description" content="rejonowy_otoczak — twórca gier przeglądarkowych. 74 gry arcade w czystym JavaScripcie i 20 stron edukacyjnych. Zero zależności, wszystko grywalne od razu.">
+<title>rejonowy_otoczak · Arcade and Education — 74 games, 20 lessons</title>
+<style>
+:root{--bg:#060a13;--bg2:#0a1120;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--violet:#b44dff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,'Courier New',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--mono);line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 620px at 12% -8%,#14335f77,transparent 62%),radial-gradient(760px 520px at 92% 12%,#ff2e7e18,transparent 60%),radial-gradient(820px 600px at 50% 108%,#19e6c815,transparent 62%)}
+body::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000024 3px 4px)}
+.grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 8s steps(8) infinite}
+@keyframes grain{0%,100%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-4%)}75%{transform:translate(-3%,-2%)}}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--green),var(--teal));border-radius:9px;border:3px solid var(--bg2)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--green))}
+nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;gap:14px;padding:12px 22px;transition:.28s;border-bottom:1px solid transparent}
+nav.sc{background:#060a13ea;border-color:var(--line);backdrop-filter:blur(12px)}
+.logo{font-weight:800;letter-spacing:3px;font-size:16px;color:var(--green);text-decoration:none;text-shadow:0 0 16px #8dff3a66}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--dim);text-decoration:none;font-size:12px;letter-spacing:2px;padding:8px 13px;border-radius:9px;transition:.2s}
+.links a:hover{color:var(--ink);background:#16233f}
+.links a.on{color:var(--green);background:#8dff3a14;box-shadow:inset 0 0 0 1px #8dff3a3d}
+.btn{display:inline-block;font:inherit;font-size:12px;font-weight:700;letter-spacing:2px;text-decoration:none;cursor:pointer;padding:11px 19px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:.18s}
+.btn:hover{transform:translateY(-2px);border-color:var(--green);color:var(--green);box-shadow:0 0 20px #8dff3a33}
+.btn.solid{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0}
+.btn.solid:hover{color:#04140a;box-shadow:0 0 28px #8dff3a66}
+.hero{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:128px 22px 62px;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;min-height:90vh}
+.orb{position:absolute;border-radius:50%;filter:blur(74px);opacity:.55;pointer-events:none;z-index:1}
+.orb.a{width:330px;height:330px;background:#8dff3a22;top:8%;left:-90px}.orb.b{width:300px;height:300px;background:#ff2e7e1f;bottom:4%;right:-70px}
+.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:4px;margin-bottom:14px}
+h1{font-size:clamp(46px,8.4vw,88px);line-height:.94;letter-spacing:2px;font-weight:800;background:linear-gradient(100deg,var(--green) 8%,var(--cyan) 46%,var(--pink) 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px #8dff3a30)}
+.lead{color:var(--dim);font-size:15px;line-height:1.85;margin:18px 0 20px;max-width:500px}.lead b{color:var(--ink)}
+.hstats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.hs{border:1px solid var(--line);background:#0c132288;border-radius:11px;padding:8px 13px;min-width:84px}
+.hs b{display:block;font-size:21px;color:var(--green);text-shadow:0 0 14px #8dff3a55}.hs span{font-size:9px;letter-spacing:2px;color:var(--dim)}
+.hs.c b{color:var(--cyan);text-shadow:0 0 14px #33d6ff55}.hs.p b{color:var(--pink);text-shadow:0 0 14px #ff2e7e55}
+.prog{height:7px;border:1px solid var(--line);border-radius:99px;background:#070d19;overflow:hidden;max-width:340px;margin-bottom:20px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan),var(--pink));transition:width .8s}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.cabinet{position:relative;z-index:2;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,#0d1526,#070d19);padding:15px;box-shadow:0 24px 64px #00000099,0 0 60px #19e6c814;transform:rotate(1.4deg);animation:rise .8s .3s both}
+.cab{display:flex;justify-content:space-between;font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:9px}
+.coin{color:var(--amber);animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.screen{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.cabinet canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+.stagger>*{animation:rise .7s both}.stagger>*:nth-child(2){animation-delay:.07s}.stagger>*:nth-child(3){animation-delay:.14s}.stagger>*:nth-child(4){animation-delay:.21s}.stagger>*:nth-child(5){animation-delay:.28s}.stagger>*:nth-child(6){animation-delay:.35s}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.marquee{position:relative;z-index:2;border-block:1px solid var(--line);background:#0c1322cc;overflow:hidden;white-space:nowrap;padding:11px 0}
+.track{display:inline-block;animation:scroll 26s linear infinite;font-size:12px;letter-spacing:3px;color:var(--dim)}
+.track span{padding-right:46px}.track b{color:var(--green)}.track i{color:var(--pink);font-style:normal}
+@keyframes scroll{to{transform:translateX(-50%)}}
+section{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:74px 22px;scroll-margin-top:72px}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+.sh .num{color:var(--pink);font-size:12px;letter-spacing:2px}
+h2{font-size:clamp(24px,4vw,36px);letter-spacing:3px}
+.sh .line{flex:1;height:1px;min-width:50px;background:linear-gradient(90deg,var(--line),transparent)}
+.sh .hint{font-size:11px;color:var(--dim);letter-spacing:1px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.search{position:relative;flex:1;min-width:220px}
+.search input{width:100%;font:inherit;font-size:13px;padding:12px 40px 12px 38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--green);box-shadow:0 0 18px #8dff3a2b}
+.search .mag{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:13px}
+.search .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--dim);cursor:pointer;font:inherit;font-size:15px;padding:4px 8px;border-radius:7px}
+.search .clr:hover{color:var(--pink);background:#ff2e7e14}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:11px;letter-spacing:1px;cursor:pointer;padding:9px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--dim);transition:.16s}
+.chip:hover{color:var(--ink);border-color:var(--cyan)}
+.chip.on{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border-color:transparent;font-weight:700}
+select{font:inherit;font-size:12px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+select:focus{outline:none;border-color:var(--cyan)}
+.count{font-size:11px;color:var(--dim);letter-spacing:1px;margin-left:auto}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px}
+.game{position:relative;display:flex;flex-direction:column;gap:9px;padding:20px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--ink);overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.game::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .25s;background:radial-gradient(340px 200px at var(--mx,50%) var(--my,0%),hsl(var(--h) 95% 60%/.16),transparent 70%)}
+.game:hover{transform:translateY(-5px);border-color:hsl(var(--h) 95% 62%);box-shadow:0 20px 46px #00000088,0 0 30px hsl(var(--h) 95% 60%/.18)}
+.game:hover::before{opacity:1}
+.gtop{display:flex;align-items:center;justify-content:space-between;position:relative}
+.ico{font-size:27px;filter:drop-shadow(0 0 12px hsl(var(--h) 95% 60%/.55))}
+.cat{font-size:9px;letter-spacing:2px;color:hsl(var(--h) 95% 68%);border:1px solid hsl(var(--h) 95% 60%/.4);background:hsl(var(--h) 95% 60%/.09);padding:4px 9px;border-radius:99px}
+.game h3{font-size:16px;letter-spacing:2px;position:relative}
+.game p{font-size:12px;color:var(--dim);line-height:1.7;position:relative;flex:1}
+.tags{display:flex;gap:5px;flex-wrap:wrap;position:relative}
+.tag{font-size:9px;letter-spacing:1px;color:var(--dim);border:1px dashed var(--line);padding:3px 7px;border-radius:6px}
+.gfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;border-top:1px dashed var(--line);padding-top:10px}
+.rec{font-size:10px;color:#5f7396;letter-spacing:1px}.rec.has{color:var(--amber);text-shadow:0 0 10px #ffc23355}
+.play{font-size:11px;font-weight:800;letter-spacing:2px;color:hsl(var(--h) 95% 68%)}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:40px 22px;text-align:center;color:var(--dim);font-size:13px}
+.empty.hidden{display:none}.empty b{color:var(--pink)}
+.edu{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px}
+.ec{position:relative;display:block;padding:17px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--ink);transition:.2s;overflow:hidden}
+.ec::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--d);opacity:.75}
+.ec:hover{transform:translateY(-4px);border-color:var(--d);box-shadow:0 16px 36px #00000077,0 0 24px color-mix(in srgb,var(--d) 22%,transparent)}
+.ec .ei{font-size:22px}.ec h3{font-size:14px;letter-spacing:1px;margin:7px 0 5px}.ec p{font-size:11px;color:var(--dim);line-height:1.65}
+.ec .dom{display:inline-block;margin-top:9px;font-size:9px;letter-spacing:2px;color:var(--d)}
+.about{display:flex;gap:26px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:18px;padding:28px;background:linear-gradient(120deg,#0c1322,#141b30)}
+.avatar{width:104px;height:104px;flex:none;image-rendering:pixelated;border-radius:14px;border:1px solid var(--line)}
+.about p{flex:1;min-width:240px;color:var(--dim);font-size:13px;line-height:1.85}.about p b{color:var(--ink)}
+footer{position:relative;z-index:2;border-top:1px solid var(--line);max-width:1120px;margin:0 auto;padding:26px 22px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:#5f7396;font-size:11px;letter-spacing:1px}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;padding-top:112px}.links a:not(.keep){display:none}.count{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<nav id="nav">
+  <a class="logo" href="#top">RO▮</a>
+  <div class="links">
+    <a href="#gry" data-sec="gry" class="on">ARCADE</a><a href="#edu" data-sec="edu">EDUCATION</a><a href="#o-mnie" data-sec="o-mnie">ABOUT ME</a><a href="about.html" class="keep">PROFILE ↗</a>
+  </div>
+  <a class="btn solid keep" href="game.html">▶ GRAJ</a>
+</nav>
+<header class="hero" id="top">
+  <div class="orb a"></div><div class="orb b"></div>
+  <div class="stagger">
+    <div class="eyebrow">PORTFOLIO // GAME DEV // KRAKÓW, PL</div>
+    <h1>rejonowy_otoczak</h1>
+    <p class="lead">Szesnastoletni twórca gier z Krakowa. Buduję <b>małe automaty arcade o wielkim charakterze</b>: czysty JavaScript, piksele na canvasie i chiptunowe brzęki. Bez silników. Bez frameworków. Bez litości.</p>
+    <div class="hstats">
+      <div class="hs"><b>20</b><span>GAMES</span></div><div class="hs c"><b>20</b><span>LESSONS</span></div><div class="hs p"><b>0</b><span>DEPENDENCIES</span></div><div class="hs"><b id="recN">0</b><span>TWOJE REKORDY</span></div>
+    </div>
+    <div class="prog" title="Zebrane rekordy w tej przeglądarce"><i id="progFill"></i></div>
+    <div class="row"><a class="btn solid" href="game.html">▶ ZAGRAJ W SNAKE</a><button class="btn" id="rand">🎲 RANDOM GAME</button><a class="btn" href="about.html">ABOUT ME →</a></div>
+  </div>
+  <div class="cabinet">
+    <div class="cab"><span>ATTRACT MODE</span><span class="coin">INSERT COIN ▮</span></div>
+    <div class="screen"><canvas id="attract" width="270" height="270" aria-label="Demo Snake grające samo"></canvas></div>
+    <div class="cab" style="margin:9px 0 0"><span>SNAKE.EXE</span><span>© 2026 RO</span></div>
+  </div>
+</header>
+<div class="marquee" aria-hidden="true"><div class="track">
+  <span>20 GAMES <b>★</b> 20 LESSONS <i>◆</i> PURE JAVASCRIPT <b>★</b> PIXELS WITH FEELING <i>◆</i> ZERO DEPENDENCIES <b>★</b> INSERT COIN <i>◆</i></span><span>20 GAMES <b>★</b> 20 LESSONS <i>◆</i> PURE JAVASCRIPT <b>★</b> PIXELS WITH FEELING <i>◆</i> ZERO DEPENDENCIES <b>★</b> INSERT COIN <i>◆</i></span>
+</div></div>
+<main>
+<section id="gry">
+  <div class="sh rv"><span class="num">01</span><h2>ARCADE</h2><span class="line"></span><span class="hint">press "/" to search</span></div>
+  <div class="toolbar rv">
+    <div class="search"><span class="mag">⌕</span><input id="q" type="search" placeholder="Szukaj gry: snake, tetris, refleks, polski…" aria-label="Szukaj gry"><button class="clr" id="clr" aria-label="Wyczyść wyszukiwanie">✕</button></div>
+    <select id="sort" aria-label="Sortowanie"><option value="def">Order: author</option><option value="az">Alphabetical</option><option value="rec">Best score first</option></select>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="chips rv" id="cats" style="margin-bottom:18px"></div>
+  <div class="games" id="games"></div>
+  <div class="empty hidden" id="empty">🕹️ <b>Brak wyników.</b> Żaden automat nie pasuje do tego zapytania.<br><br><button class="btn" id="reset">↻ Pokaż wszystkie gry</button></div>
+</section>
+<section id="edu">
+  <div class="sh rv"><span class="num">02</span><h2>EDUCATION</h2><span class="line"></span><span class="hint">20 tematów · quizy i fiszki</span></div>
+  <div class="chips rv" id="doms" style="margin-bottom:18px"></div>
+  <div class="edu" id="eduGrid"></div>
+</section>
+<section id="o-mnie">
+  <div class="sh rv"><span class="num">03</span><h2>ABOUT ME</h2><span class="line"></span></div>
+  <div class="about rv">
+    <svg class="avatar" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="Pikselowy portret rejonowy_otoczak">
+      <rect width="16" height="16" fill="#0c1322"/><rect x="3" y="0" width="10" height="1" fill="#ff2e7e"/><rect x="4" y="1" width="8" height="3" fill="#4a3220"/><rect x="4" y="4" width="8" height="5" fill="#ffcf9f"/>
+      <rect x="2" y="4" width="2" height="3" fill="#ff2e7e"/><rect x="12" y="4" width="2" height="3" fill="#ff2e7e"/><rect x="5" y="5" width="1" height="2" fill="#1a1a2e"/><rect x="10" y="5" width="1" height="2" fill="#1a1a2e"/>
+      <rect x="6" y="8" width="4" height="1" fill="#e07a5f"/><rect x="6" y="9" width="4" height="1" fill="#ffcf9f"/><rect x="3" y="10" width="10" height="5" fill="#8dff3a"/><rect x="7" y="10" width="2" height="5" fill="#19e6c8"/><rect x="3" y="14" width="10" height="1" fill="#5cb82a"/>
+    </svg>
+    <p><b>Człowiek za pikselami:</b> zaczynałem od Scratcha w wieku 12 lat, pierwszą grę w JS napisałem dwa lata później, dziś buduję automaty, które mają duszę — wstrząs ekranu, iskry przy trafieniu i ten uparty impuls „jeszcze jedna runda”. Wszystko tutaj jest pisane ręcznie, a Twoje rekordy zostają w tej przeglądarce.<br><br><b>74 gry · 20 lekcji · 0 zależności.</b> Reszta historii, pracownia projektów i plany na kolejne premiery czekają w profilu.</p>
+    <div class="row"><a class="btn solid" href="about.html">PEŁNY PROFILE →</a><a class="btn" href="game.html">▶ SNAKE.EXE</a></div>
+  </div>
+</section>
+</main>
+<footer><span>© <span id="yr"></span> rejonowy_otoczak · KRAKÓW</span><a href="about.html">ABOUT ME</a><a href="game.html">SNAKE</a><a href="#gry">ARCADE</a><a href="#edu">EDUCATION</a><span style="margin-left:auto;color:var(--teal)">RĘcznie KODOWANE · VANILLA JS · 0 DEPS</span></footer>
+<section style="position:relative;z-index:1;max-width:1100px;margin:40px auto;padding:20px"><h2 style="color:#8dff3a">More games (54)</h2><div><a href="racing.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">racing</a><a href="platformer.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">platformer</a><a href="tower.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">tower</a><a href="chess-puzzle.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">chess-puzzle</a><a href="sudoku.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">sudoku</a><a href="battleship.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">battleship</a><a href="golf.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">golf</a><a href="bowling.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">bowling</a><a href="darts.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">darts</a><a href="pool.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">pool</a><a href="fishing.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">fishing</a><a href="farm.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">farm</a><a href="defense.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">defense</a><a href="runner.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">runner</a><a href="snake2.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">snake2</a><a href="tetris2.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">tetris2</a><a href="breakout2.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">breakout2</a><a href="flappy2.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">flappy2</a><a href="pacman.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">pacman</a><a href="donkey.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">donkey</a><a href="space-race.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">space-race</a><a href="tank.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">tank</a><a href="soccer.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">soccer</a><a href="basketball.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">basketball</a><a href="tennis.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">tennis</a><a href="hockey.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">hockey</a><a href="boxing.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">boxing</a><a href="karate.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">karate</a><a href="ski.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">ski</a><a href="skate.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">skate</a><a href="wordle.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">wordle</a><a href="crossword.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">crossword</a><a href="sudoku2.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">sudoku2</a><a href="nonogram.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">nonogram</a><a href="sokoban.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">sokoban</a><a href="lights.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">lights</a><a href="sliding.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">sliding</a><a href="mahjong.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">mahjong</a><a href="city.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">city</a><a href="restaurant.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">restaurant</a><a href="zoo.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">zoo</a><a href="space-colony.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">space-colony</a><a href="dungeon.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">dungeon</a><a href="rpg.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">rpg</a><a href="cards.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">cards</a><a href="poker.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">poker</a><a href="color-match.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">color-match</a><a href="memory2.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">memory2</a><a href="piano.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">piano</a><a href="rhythm.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">rhythm</a><a href="balloon.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">balloon</a><a href="fruit.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">fruit</a><a href="bubbles.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">bubbles</a><a href="stacking.html" style="display:inline-block;margin:6px;padding:10px 14px;border:1px solid #22345a;border-radius:10px;color:#eaf6ff;text-decoration:none;background:#0c1322">stacking</a></div></section><p style="text-align:center;margin:20px"><a href="https://www.tiktok.com/@rejonowy.games" style="color:#ff2e7e;font-size:20px">TikTok: @rejonowy.games</a></p><p style="text-align:center;margin:16px"><a href="https://github.com/xxkuba59-sketch/my-project" style="color:#ffd60a;font-size:20px">⭐ Star this project on GitHub</a></p><p style="text-align:center;margin:16px"><a href="neon-survivor.html" style="color:#0ff;font-size:24px">▶ NEW: NEON SURVIVOR</a></p><p style="text-align:center;margin:16px"><a href="metropolia/" style="color:#ffd60a;font-size:24px">▶ METROPOLIA 3D — OPEN CITY</a></p><p style="text-align:center;margin:16px"><a href="neon-orbita.html" style="color:#f0f;font-size:24px">▶ NEON ORBITA</a></p><script>
+'use strict';
+const $=s=>document.querySelector(s);
+const CATS={zrec:'ZRĘCZNOŚCIOWE',log:'LOGICZNE',pam:'PAMIĘĆ',ref:'REFLEKS',slow:'SŁOWNE / QUIZ',idle:'IDLE'};
+const GAMES=[
+{f:'game.html',n:'SNAKE.EXE',i:'🐍',c:'zrec',h:96,k:'rejonowy_otoczak.arcade.leaderboard.v1',t:['klasyk','combo','3 poziomy'],d:'Neonowy wąż: jabłka, złote gwiazdy i prędkość, która nie przestaje rosnąć.'},
+{f:'breakout.html',n:'BRICK.BAT',i:'🧱',c:'zrec',h:22,k:'rejonowy_otoczak.brick.best',t:['piłka','3 życia'],d:'Rozbij świecący mur. Każdy poziom odbudowuje go twardszym i szybszym.'},
+{f:'memory.html',n:'MEMORY.DAT',i:'🃏',c:'pam',h:160,k:'rejonowy_otoczak.memory.best',t:['8 par','90 sekund'],d:'Odkryj wszystkie pary, zanim bufor czasu się wyczerpie. Serie dają bonus.'},
+{f:'flappy.html',n:'FLAPPY.BIN',i:'🐤',c:'zrec',h:45,k:'rejonowy_otoczak.flappy.best',t:['1 przycisk','synthwave'],d:'Jedno tapnięcie, jedna luka i nieskończone miasto w tle. Im dalej, tym szybciej.'},
+{f:'tetris.html',n:'TETRIS.SYS',i:'🧩',c:'log',h:280,k:'rejonowy_otoczak.tetris.best',t:['7 klocków','widmo'],d:'Klasyczne tetromino, podgląd następnego klocka i twarde lądowanie spacją.'},
+{f:'blockblast.html',n:'BLAST.ROM',i:'💥',c:'log',h:325,k:'rejonowy_otoczak.blast.best',t:['8×8','combo'],d:'Wstawiaj kształty na planszę i wysadzaj pełne rzędy oraz kolumny.'},
+{f:'pong.html',n:'PONG.ARC',i:'🏓',c:'zrec',h:190,k:'rejonowy_otoczak.pong.wins',u:' wygranych',t:['vs CPU','do 7'],d:'Pierwszy do siódemki. Piłka przyspiesza, a komputer coraz lepiej czyta Twoje zagrania.'},
+{f:'minesweeper.html',n:'MINES.GRD',i:'💣',c:'log',h:52,k:'rejonowy_otoczak.mines.best',t:['9×9','10 min'],d:'Saper w neonie. Pierwsze kliknięcie zawsze bezpieczne, flagi pod prawym przyciskiem.'},
+{f:'2048.html',n:'2048.NUM',i:'🔢',c:'log',h:265,k:'rejonowy_otoczak.2048.best',t:['scalanie','swipe'],d:'Przesuwaj i łącz kafelki, aż pojawi się legendarna 2048 — a potem graj dalej.'},
+{f:'simon.html',n:'SIMON.SEQ',i:'🎵',c:'pam',h:130,k:'rejonowy_otoczak.simon.best',t:['sekwencje','dźwięk'],d:'Zapamiętaj i powtórz neonową sekwencję. Każda runda dokłada jeden kolor.'},
+{f:'whack.html',n:'WHACK.HAM',i:'🔨',c:'ref',h:100,k:'rejonowy_otoczak.whack.best',t:['30 sekund','9 nor'],d:'Złote chomiki płacone potrójnie. Im mniej czasu, tym szybciej znikają.'},
+{f:'reaction.html',n:'REACT.MS',i:'⚡',c:'ref',h:186,k:'rejonowy_otoczak.react.best',u:' ms',low:1,t:['5 rund','milisekundy'],d:'Czekaj na zieleń i kliknij. Zbyt szybki klik kosztuje 999 ms kary.'},
+{f:'typing.html',n:'TYPER.TXT',i:'⌨️',c:'slow',h:172,k:'rejonowy_otoczak.type.best',t:['polskie znaki','WPM'],d:'60 sekund polskich słów z ą, ć, ę, ł, ż. Sprawdź tempo i celność.'},
+{f:'asteroids.html',n:'ASTEROIDS.SHP',i:'🚀',c:'zrec',h:200,k:'rejonowy_otoczak.astro.best',t:['fizyka','fale'],d:'Obrót, ciąg i strzał. Duże skały rozpadają się na szybsze odłamki.'},
+{f:'invaders.html',n:'INVADERS.ARC',i:'👾',c:'zrec',h:110,k:'rejonowy_otoczak.inv.best',t:['5 rzędów','fale'],d:'Najeźdźcy schodzą w dół i przyspieszają, gdy ubywa im szeregów.'},
+{f:'frogger.html',n:'FROGGER.RIV',i:'🐸',c:'zrec',h:140,k:'rejonowy_otoczak.frog.best',t:['pasy','kłody'],d:'Przebiegnij neonową obwodnicę i przepłyń rzekę, skacząc po kłodach.'},
+{f:'hangman.html',n:'HANGMAN.WRD',i:'🔤',c:'slow',h:335,k:'rejonowy_otoczak.hang.best',t:['polskie hasła','6 szans'],d:'Wisielec z kategoriami i pełnym polskim alfabetem. Ile haseł obronisz?'},
+{f:'quiz.html',n:'QUIZ.PL',i:'❓',c:'slow',h:48,k:'rejonowy_otoczak.quiz.best',t:['15 pytań','bonus czasu'],d:'Wiedza ogólna po polsku. Szybka poprawna odpowiedź płaci najwięcej.'},
+{f:'clicker.html',n:'PIEROG.EXE',i:'🥟',c:'idle',h:38,k:'rejonowy_otoczak.pierog.best',u:' s',low:1,t:['idle','10 000'],d:'Klikaj, kupuj babcie i portale. Cel: ulepić 10 000 pierogów jak najszybciej.'},
+{f:'maze.html',n:'MAZE.LAB',i:'🌀',c:'log',h:300,k:'rejonowy_otoczak.maze.best',t:['generator','60 s'],d:'Nowy labirynt co poziom. Znajdź portal, zanim skończy się czas.'}];
+const DOMS={scisle:['ŚCISŁE','#33d6ff'],przyr:['PRZYRODNICZE','#8dff3a'],hum:['HUMANISTYCZNE','#ffc233'],spol:['SPOŁECZNE','#ff2e7e'],art:['ARTYSTYCZNE','#b44dff']};
+const EDU=[
+['matematyka','📐','Matematyka','Liczby, funkcje i dowody — fundament wszystkiego.','scisle'],['fizyka','⚛️','Fizyka','Ruch, energia i prawa rządzące wszechświatem.','scisle'],
+['chemia','🧪','Chemia','Atomy, wiązania i reakcje w praktyce.','przyr'],['biologia','🧬','Biologia','Komórka, genetyka i życie w każdej skali.','przyr'],
+['historia','🏛️','Historia','Epoki, wydarzenia i łańcuchy przyczyn oraz skutków.','hum'],['geografia','🗺️','Geografia','Mapy, klimat i krajobrazy świata.','przyr'],
+['angielski','🇬🇧','Angielski','Słownictwo, czasy i swobodna komunikacja.','hum'],['informatyka','💻','Informatyka','Algorytmy, dane i wnętrze komputera.','scisle'],
+['astronomia','🔭','Astronomia','Planety, gwiazdy i prawdziwa skala kosmosu.','przyr'],['ekonomia','📈','Ekonomia','Popyt, podaż i decyzje w gospodarce.','spol'],
+['polski','📖','Język polski','Ortografia, fleksja i środki stylistyczne.','hum'],['muzyka','🎹','Teoria muzyki','Interwały, skale i grająca klawiatura.','art'],
+['sztuka','🎨','Historia sztuki','Epoki od antyku po kubizm na osi czasu.','art'],['sport','🏃','Sport i zdrowie','Strefy tętna, regeneracja i odżywianie.','przyr'],
+['ekologia','🌍','Ekologia','Ślad węglowy, odpady i ekosystemy.','przyr'],['psychologia','🧠','Psychologia','Pamięć, uwaga i błędy poznawcze.','spol'],
+['filozofia','🤔','Filozofia','Etyka, logika i wielkie pytania.','hum'],['prawo','⚖️','Podstawy prawa','Źródła prawa, instancje i konsument.','spol'],
+['medycyna','🩺','Medycyna','Ciało, pierwsza pomoc i profilaktyka.','przyr'],['technika','⚙️','Technika','Maszyny proste, prawo Ohma i wynalazki.','scisle']];
+const rec=k=>{try{const v=localStorage.getItem(k);if(v==null)return null;if(v[0]==='['){const a=JSON.parse(v);return a.length?Math.max(...a.map(e=>+e.score||0)):null}const n=+v;return isFinite(n)&&n>0?n:null}catch(e){return null}};
+const nf=n=>n.toLocaleString('pl-PL');
+let q='',cat='all',sort='def',dom='all',io=null;
+const observe=()=>{const els=document.querySelectorAll('.rv:not(.in)');if(io)els.forEach(e=>io.observe(e));else els.forEach(e=>e.classList.add('in'))};
+const card=g=>{const r=rec(g.k);return `<a class="game rv" href="${g.f}" style="--h:${g.h}"><div class="gtop"><span class="ico">${g.i}</span><span class="cat">${CATS[g.c]}</span></div><h3>${g.n}</h3><p>${g.d}</p><div class="tags">${g.t.map(t=>'<span class="tag">'+t+'</span>').join('')}</div><div class="gfoot"><span class="rec${r!=null?' has':''}">${r!=null?'🏆 '+nf(r)+(g.u||''):'· brak rekordu'}</span><span class="play">GRAJ ▶</span></div></a>`};
+function paintGames(){
+ let list=GAMES.filter(g=>(cat==='all'||g.c===cat)&&(!q||(g.n+' '+g.d+' '+g.f+' '+g.t.join(' ')).toLowerCase().includes(q)));
+ if(sort==='az')list.sort((a,b)=>a.n.localeCompare(b.n,'pl'));
+ if(sort==='rec')list.sort((a,b)=>(rec(b.k)!=null)-(rec(a.k)!=null));
+ $('#games').innerHTML=list.map(card).join('');
+ $('#empty').classList.toggle('hidden',list.length>0);
+ $('#count').textContent=list.length+' / '+GAMES.length+' GAMES';
+ observe();return list;
+}
+function paintEdu(){
+ $('#eduGrid').innerHTML=EDU.filter(e=>dom==='all'||e[4]===dom).map(e=>`<a class="ec rv" href="edu-${e[0]}.html" style="--d:${DOMS[e[4]][1]}"><div class="ei">${e[1]}</div><h3>${e[2]}</h3><p>${e[3]}</p><span class="dom">${DOMS[e[4]][0]} ↗</span></a>`).join('');
+ observe();
+}
+$('#cats').innerHTML='<button class="chip on" data-c="all">WSZYSTKIE (20)</button>'+Object.keys(CATS).map(c=>`<button class="chip" data-c="${c}">${CATS[c]} (${GAMES.filter(g=>g.c===c).length})</button>`).join('');
+$('#doms').innerHTML='<button class="chip on" data-d="all">WSZYSTKIE (20)</button>'+Object.keys(DOMS).map(d=>`<button class="chip" data-d="${d}">${DOMS[d][0]}</button>`).join('');
+$('#cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;[...$('#cats').children].forEach(x=>x.classList.toggle('on',x===b));paintGames()};
+$('#doms').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;dom=b.dataset.d;[...$('#doms').children].forEach(x=>x.classList.toggle('on',x===b));paintEdu()};
+$('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();paintGames()};
+$('#clr').onclick=()=>{$('#q').value='';q='';paintGames();$('#q').focus()};
+$('#sort').onchange=e=>{sort=e.target.value;paintGames()};
+$('#reset').onclick=()=>{q='';cat='all';$('#q').value='';[...$('#cats').children].forEach((x,i)=>x.classList.toggle('on',i===0));paintGames()};
+$('#rand').onclick=()=>{const l=paintGames();const pool=l.length?l:GAMES;location.href=pool[Math.floor(Math.random()*pool.length)].f};
+$('#games').addEventListener('pointermove',e=>{const c=e.target.closest('.game');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');c.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')});
+addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(e.target.tagName)){e.preventDefault();$('#q').focus()}else if(e.key==='Escape'&&document.activeElement===$('#q')){$('#clr').click()}});
+const got=GAMES.filter(g=>rec(g.k)!=null).length;
+$('#recN').textContent=got;$('#progFill').style.width=(got/GAMES.length*100)+'%';$('#yr').textContent=new Date().getFullYear();
+if('IntersectionObserver'in window){
+ io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.08});
+ const ls=[...document.querySelectorAll('.links a[data-sec]')];
+ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.dataset.sec===x.target.id))}),{rootMargin:'-42% 0px -52%'});
+ const so=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.dataset.sec===x.target.id))}),{rootMargin:'-42% 0px -52%'});
+ document.querySelectorAll('section[id]').forEach(s=>so.observe(s));
+}
+paintGames();paintEdu();observe();
+const nav=$('#nav'),oa=document.querySelector('.orb.a'),ob=document.querySelector('.orb.b');
+addEventListener('scroll',()=>{const y=scrollY;nav.classList.toggle('sc',y>26);oa.style.transform='translateY('+y*.12+'px)';ob.style.transform='translateY('+y*-.08+'px)'},{passive:true});
+const cv=$('#attract'),cx=cv.getContext('2d'),N=15,C=18;let s,d,f,acc=0,pt=0;
+const reset=()=>{s=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];d={x:1,y:0};f={x:11,y:7}};reset();
+function stepAI(){const o=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].filter(v=>!(v.x===-d.x&&v.y===-d.y));
+ const safe=o.filter(v=>{const a=s[0].x+v.x,b=s[0].y+v.y;return a>=0&&b>=0&&a<N&&b<N&&!s.some(p=>p.x===a&&p.y===b)});
+ const pool=(safe.length?safe:o).slice().sort((a,b)=>(Math.abs(s[0].x+a.x-f.x)+Math.abs(s[0].y+a.y-f.y))-(Math.abs(s[0].x+b.x-f.x)+Math.abs(s[0].y+b.y-f.y)));
+ d=Math.random()<.86?pool[0]:pool[Math.floor(Math.random()*pool.length)];
+ const h={x:s[0].x+d.x,y:s[0].y+d.y};
+ if(h.x<0||h.y<0||h.x>=N||h.y>=N||s.some(p=>p.x===h.x&&p.y===h.y)){reset();return}
+ s.unshift(h);if(h.x===f.x&&h.y===f.y){do{f={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(s.some(p=>p.x===f.x&&p.y===f.y));if(s.length>16)s.pop()}else s.pop()}
+function loop(t){requestAnimationFrame(loop);acc+=Math.min(60,t-(pt||t));pt=t;while(acc>=125){acc-=125;stepAI()}
+ cx.fillStyle='#070d19';cx.fillRect(0,0,270,270);cx.strokeStyle='rgba(141,255,58,.06)';cx.lineWidth=1;cx.beginPath();
+ for(let i=1;i<N;i++){const p=i*C;cx.moveTo(p,0);cx.lineTo(p,270);cx.moveTo(0,p);cx.lineTo(270,p)}cx.stroke();
+ const pu=1+Math.sin(t/200)*.15;cx.fillStyle='#ff2e7e';cx.shadowColor='#ff2e7e';cx.shadowBlur=10;cx.beginPath();cx.arc(f.x*C+9,f.y*C+9,6*pu,0,7);cx.fill();cx.shadowBlur=0;
+ s.forEach((p,i)=>{cx.fillStyle=i?'hsl('+(96+i*4)+',88%,'+Math.max(30,56-i*1.5)+'%)':'#b8ff64';cx.fillRect(p.x*C+2,p.y*C+2,C-4,C-4)})}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

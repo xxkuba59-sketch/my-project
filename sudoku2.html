@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUDOKU.HARD · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#ff2e7e16,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(440px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;background:var(--line);border:2px solid var(--cyan);border-radius:6px;overflow:hidden}
+.cell{aspect-ratio:1;background:#0a1122;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,4.4vw,22px);font-weight:700;cursor:pointer;color:var(--cyan);transition:.1s;border:none;font-family:var(--mono)}
+.cell.given{color:var(--ink);background:#101a30}
+.cell.sel{background:#16324d;box-shadow:inset 0 0 0 2px var(--cyan)}
+.cell.peer{background:#0d1a2e}
+.cell.same{background:#12283e}
+.cell.wrong{color:var(--pink);background:#2a0f1d}
+.cell.br{border-right:2px solid var(--cyan)}
+.cell.bb{border-bottom:2px solid var(--cyan)}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pad button{padding:13px 0;font-size:17px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--green);cursor:pointer;font-family:var(--mono);font-weight:700}
+.pad button:active{background:#152441}
+.msg{text-align:center;font-size:12px;min-height:20px;color:var(--amber)}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e4;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:300px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>SUDOKU.HARD</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">TIME</span><span class="v cy" id="time">0</span></div>
+<div class="stat"><span class="k">BŁĘDY</span><span class="v pk" id="errors">0/3</span></div>
+<div class="stat"><span class="k">POINTS</span><span class="v" id="score">000000</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+</div>
+<section class="stage"><div class="grid" id="grid"></div>
+<div class="msg" id="msg"></div>
+<div class="pad" id="pad"></div>
+<div id="readyOv" class="overlay"><h2>SUDOKU.HARD</h2><p>Poziom trudny: tylko 26 podanych cyfr. Trzy błędy kończą grę. Wypełnij siatkę tak, by każda cyfra 1-9 pojawiła się raz w każdym wierszu, kolumnie i bloku 3×3.</p><button id="startBtn" class="btn primary">▶ START</button><p class="hint">KLAWISZE 1-9 WPISUJĄ · STRZAŁKI PORUSZAJĄ · BACKSPACE CZYŚCI</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">ROZWIĄZANO!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ NOWA PLANSZA</button></div>
+</section>
+<p class="hint">CYFRY LICZĄ SIĘ ×3 PUNKTÓW ZA KAŻDĄ POPRAWNĄ · BŁĄD KOSZTUJE</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null,timer=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),place:()=>note(620,860,.05,'triangle',.1),bad:()=>note(200,90,.28,'sawtooth',.16),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)},lose:()=>note(280,45,.7,'sawtooth',.2)};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+function cands(g,i){const x=i%9,y=(i/9)|0,u=new Set();for(let k=0;k<9;k++){u.add(g[y*9+k]);u.add(g[k*9+x])}
+ const bx=(x/3|0)*3,by=(y/3|0)*3;for(let a=0;a<3;a++)for(let b=0;b<3;b++)u.add(g[(by+a)*9+bx+b]);
+ const o=[];for(let v=1;v<=9;v++)if(!u.has(v))o.push(v);return o}
+function fill(g){const i=g.indexOf(0);if(i<0)return true;const c=cands(g,i);
+ for(let k=c.length-1;k>0;k--){const j=(Math.random()*(k+1))|0;[c[k],c[j]]=[c[j],c[k]]}
+ for(const v of c){g[i]=v;if(fill(g))return true;g[i]=0}return false}
+function count(g,lim){const i=g.indexOf(0);if(i<0)return 1;let n=0;for(const v of cands(g,i)){g[i]=v;n+=count(g,lim-n);g[i]=0;if(n>=lim)break}return n}
+function gen(target){const full=Array(81).fill(0);fill(full);const sol=full.slice(),puz=full.slice();
+ const order=[...Array(81).keys()];for(let k=80;k>0;k--){const j=(Math.random()*(k+1))|0;[order[k],order[j]]=[order[j],order[k]]}
+ let given=81;for(const i of order){if(given<=target)break;const v=puz[i];puz[i]=0;if(count(puz.slice(),2)!==1)puz[i]=v;else given--}
+ return{puz,sol}}
+let best=+store.get('kuba.sudoku2.best','0')||0;
+let puz,sol,val,given,sel=40,state='ready',errors=0,score=0,elapsed=0;
+function buildGrid(){const g=$('grid');g.innerHTML='';for(let i=0;i<81;i++){const b=document.createElement('button');b.type='button';b.dataset.i=i;
+ b.className='cell'+((i%9===2||i%9===5)?' br':'')+((i/9|0)===2||(i/9|0)===5?' bb':'');
+ b.onclick=()=>{if(state!=='play')return;if(given[i]){sel=i;render();return}sel=i;render();sfx.click()};g.appendChild(b)}
+ const p=$('pad');p.innerHTML='';for(let n=1;n<=9;n++){const b=document.createElement('button');b.textContent=n;b.onclick=()=>put(n);p.appendChild(b)}
+ const c=document.createElement('button');c.textContent='⌫';c.onclick=()=>put(0);p.appendChild(c)}
+function render(){const cells=$('grid').children,sx=sel%9,sy=(sel/9)|0,sv=val[sel];
+ for(let i=0;i<81;i++){const b=cells[i],x=i%9,y=(i/9)|0,v=val[i];
+  b.className='cell'+((i%9===2||i%9===5)?' br':'')+((i/9|0)===2||(i/9|0)===5?' bb':'')+(given[i]?' given':'');
+  if(i===sel)b.classList.add('sel');
+  else if((x===sx||y===sy||((x/3|0)===(sx/3|0)&&(y/3|0)===(sy/3|0))))b.classList.add('peer');
+  if(v&&v===sv&&i!==sel)b.classList.add('same');
+  if(!given[i]&&v&&v!==sol[i])b.classList.add('wrong');
+  b.textContent=v||''}
+ $('errors').textContent=errors+'/3';$('time').textContent=elapsed;$('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score))}
+function put(n){if(state!=='play'||given[sel])return;
+ if(n===0){val[sel]=0;render();return}
+ val[sel]=n;
+ if(n===sol[sel]){score+=30;sfx.place();render();if(val.every((v,i)=>v===sol[i]))win()}
+ else{errors++;score=Math.max(0,score-10);sfx.bad();render();if(errors>=3)lose()}}
+function win(){state='over';clearInterval(timer);score+=Math.max(0,600-elapsed)*2;sfx.win();
+ if(score>best){best=score;store.set('kuba.sudoku2.best',String(best))}
+ $('overTitle').textContent='ROZWIĄZANO!';$('overTitle').classList.remove('dead');
+ $('finalLine').innerHTML='TIME '+elapsed+'s · BŁĘDY '+errors+'<br>POINTS <b style="color:var(--green)">'+fmt(score)+'</b><br>BEST '+fmt(best);render();setTimeout(()=>show(overOv),500)}
+function lose(){state='over';clearInterval(timer);sfx.lose();
+ $('overTitle').textContent='TRZY BŁĘDY';$('overTitle').classList.add('dead');
+ $('finalLine').innerHTML='PLANSZA BYŁA BLISKO…<br>POINTS <b style="color:var(--green)">'+fmt(score)+'</b><br>BEST '+fmt(best);render();setTimeout(()=>show(overOv),500)}
+function start(){const g=gen(26);puz=g.puz;sol=g.sol;val=puz.slice();given=puz.map(v=>v>0);sel=val.indexOf(0)>=0?val.indexOf(0):40;
+ errors=0;score=0;elapsed=0;state='play';hide(readyOv);hide(overOv);clearInterval(timer);
+ timer=setInterval(()=>{if(state==='play'){elapsed++;render()}},1000);render()}
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key,x=sel%9,y=(sel/9)|0;
+ if(k==='ArrowLeft'){e.preventDefault();sel=y*9+clamp(x-1,0,8);render()}
+ else if(k==='ArrowRight'){e.preventDefault();sel=y*9+clamp(x+1,0,8);render()}
+ else if(k==='ArrowUp'){e.preventDefault();sel=clamp(y-1,0,8)*9+x;render()}
+ else if(k==='ArrowDown'){e.preventDefault();sel=clamp(y+1,0,8)*9+x;render()}
+ else if(k>='1'&&k<='9'){e.preventDefault();put(+k)}
+ else if(k==='Backspace'||k==='Delete'||k==='0'){e.preventDefault();put(0)}
+ else if(k.toLowerCase()==='r')start()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+buildGrid();render();$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUDOKU.GRD · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#33d6ff14,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}.brand:hover{text-shadow:0 0 12px var(--green)}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 14px #8dff3a33;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 24px #8dff3a66}
+.btn.pink:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px #ff2e7e33}
+.wrap{width:min(460px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:18px;font-weight:700;color:var(--green);text-shadow:0 0 12px #8dff3a55}
+.v.best{color:var(--amber);text-shadow:0 0 12px #ffc23355}.v.cy{color:var(--cyan);text-shadow:0 0 12px #33d6ff55}
+select{font:inherit;font-size:12px;width:100%;background:#070d19;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;cursor:pointer}
+select:focus{outline:none;border-color:var(--cyan)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:10px;box-shadow:0 0 44px #33d6ff12,inset 0 0 60px #00000088}
+.stage.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;touch-action:manipulation}
+.c{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(15px,4.4vw,22px);font-weight:700;border-radius:5px;background:#0a1122;border:1px solid #16233f;color:var(--cyan);cursor:pointer;transition:.1s;padding:0;font-family:var(--mono)}
+.c.given{color:var(--ink);background:#101a30}
+.c.peer{background:#0e1830}
+.c.same{background:#1a2a4d;color:var(--amber)}
+.c.sel{box-shadow:inset 0 0 0 2px var(--green),0 0 14px #8dff3a44}
+.c.wrong{color:var(--pink);background:#2a0f1d;border-color:#ff2e7e55}
+.c.b3{border-right:2px solid var(--line)}.c.b6{border-bottom:2px solid var(--line)}
+.c.flash{animation:fl .45s}@keyframes fl{50%{background:#1c4a17;color:#8dff3a}}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pad button{font-family:var(--mono);font-size:17px;font-weight:700;padding:12px 0;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--green);cursor:pointer;touch-action:manipulation}
+.pad button:hover{border-color:var(--green);box-shadow:0 0 12px #8dff3a33}
+.pad button:active{background:#152441}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e2;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink);text-shadow:0 0 20px #ff2e7e88}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:330px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+@media(max-width:430px){.title{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>SUDOKU.GRD</b> v1.0<span class="cursor">▮</span></span><button id="muteBtn" class="btn" aria-pressed="false">🔊 SOUND ON</button></header>
+<main class="wrap">
+  <div class="hud">
+    <div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+    <div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+    <div class="stat"><span class="k">ERRORS</span><span class="v cy" id="err">0/3</span></div>
+    <div class="stat"><span class="k">TIME</span><span class="v cy" id="time">0</span></div>
+    <div class="stat"><span class="k">LEVEL</span><select id="diff" aria-label="Difficulty"><option value="easy">EASY</option><option value="normal" selected>NORMAL</option><option value="hard">HARD</option></select></div>
+    <button id="pauseBtn" class="btn" aria-label="Pause">⏸</button>
+    <button id="restartBtn" class="btn pink" aria-label="New puzzle">↻</button>
+  </div>
+  <section class="stage" id="stage" aria-label="Sudoku grid">
+    <div class="grid" id="grid"></div>
+    <div id="readyOv" class="overlay"><h2>SUDOKU.GRD</h2><p>Every puzzle is generated with a unique solution. Fill all 81 cells; three wrong digits end the run. Harder levels pay a bigger multiplier, hints cost 100 points.</p><button id="startBtn" class="btn primary">▶ PRESS START</button><p class="hint">TAP A CELL THEN A NUMBER · ARROWS + 1-9 · BACKSPACE ERASES · H HINT · N NEW · P PAUSE</p></div>
+    <div id="pauseOv" class="overlay hidden"><h2>PAUSED</h2><p>The clock is frozen.</p><button id="resumeBtn" class="btn primary">▶ RESUME</button></div>
+    <div id="overOv" class="overlay hidden"><h2 id="overTitle" class="dead">THREE ERRORS</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ NEW PUZZLE</button></div>
+  </section>
+  <div class="pad" id="pad"></div>
+  <p class="hint">GREEN FRAME = SELECTED · AMBER = SAME DIGIT · HINT FILLS ONE CELL FOR −100 POINTS</p>
+</main>
+<footer><span>© 2026 REJONOWY_OTOCZAK</span><a href="index.html">HOME</a><a href="game.html">SNAKE</a><a href="minesweeper.html">MINES</a><a href="about.html">ABOUT</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),pauseOv=$('pauseOv'),overOv=$('overOv'),grid=$('grid'),stage=$('stage');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),place:()=>note(620,860,.06,'triangle',.12),bad:()=>note(200,90,.28,'sawtooth',.16),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)},over:()=>note(300,45,.7,'sawtooth',.2)};
+function paintMute(){$('muteBtn').textContent=muted?'🔇 SOUND OFF':'🔊 SOUND ON';$('muteBtn').setAttribute('aria-pressed',String(muted))}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const DIFF={easy:{g:42,m:1},normal:{g:33,m:2},hard:{g:26,m:3}};
+function cands(g,i){const x=i%9,y=(i/9)|0,used=new Set();
+ for(let k=0;k<9;k++){used.add(g[y*9+k]);used.add(g[k*9+x])}
+ const bx=(x/3|0)*3,by=(y/3|0)*3;for(let a=0;a<3;a++)for(let b=0;b<3;b++)used.add(g[(by+a)*9+bx+b]);
+ const out=[];for(let v=1;v<=9;v++)if(!used.has(v))out.push(v);return out}
+function fill(g){const i=g.indexOf(0);if(i<0)return true;const c=cands(g,i);
+ for(let k=c.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[c[k],c[j]]=[c[j],c[k]]}
+ for(const v of c){g[i]=v;if(fill(g))return true;g[i]=0}return false}
+function count(g,lim){const i=g.indexOf(0);if(i<0)return 1;let n=0;
+ for(const v of cands(g,i)){g[i]=v;n+=count(g,lim-n);g[i]=0;if(n>=lim)break}return n}
+function generate(target){const full=Array(81).fill(0);fill(full);const sol=full.slice(),puz=full.slice();
+ const order=[...Array(81).keys()];for(let k=80;k>0;k--){const j=Math.random()*(k+1)|0;[order[k],order[j]]=[order[j],order[k]]}
+ let given=81;for(const i of order){if(given<=target)break;const v=puz[i];puz[i]=0;
+  if(count(puz.slice(),2)!==1)puz[i]=v;else given--}
+ return{puz,sol}}
+let best=+store.get('kuba.sudoku.best','0')||0;
+let state='ready',puz=[],sol=[],val=[],given=[],sel=40,score=0,errors=0,elapsed=0,diff='normal',gen=0,overTimer=null;
+for(let i=0;i<81;i++){const b=document.createElement('button');b.type='button';b.className='c';b.dataset.i=i;grid.appendChild(b)}
+const cells=grid.children;
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'<button data-n="0">⌫</button>';
+function render(){const sx=sel%9,sy=(sel/9)|0,sv=val[sel];
+ for(let i=0;i<81;i++){const x=i%9,y=(i/9)|0,c=cells[i],v=val[i];
+  c.className='c'+(given[i]?' given':'')+((x===sx||y===sy||((x/3|0)===(sx/3|0)&&(y/3|0)===(sy/3|0)))&&i!==sel?' peer':'')+(v&&v===sv&&i!==sel?' same':'')+(i===sel?' sel':'')+(!given[i]&&v&&v!==sol[i]?' wrong':'')+(x===2||x===5?' b3':'')+(y===2||y===5?' b6':'');
+  c.textContent=v||''}
+ $('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));$('err').textContent=errors+'/3';$('time').textContent=Math.floor(elapsed)}
+function shake(){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
+function newGame(){gen++;clearTimeout(overTimer);diff=$('diff').value;const g=generate(DIFF[diff].g);
+ puz=g.puz;sol=g.sol;val=puz.slice();given=puz.map(v=>v>0);sel=val.indexOf(0)>=0?val.indexOf(0):40;score=0;errors=0;elapsed=0;render()}
+function start(){newGame();state='play';hide(readyOv);hide(pauseOv);hide(overOv);$('pauseBtn').textContent='⏸';sfx.click()}
+function pause(){if(state!=='play')return;state='pause';show(pauseOv);$('pauseBtn').textContent='▶';sfx.click()}
+function resume(){if(state!=='pause')return;state='play';hide(pauseOv);$('pauseBtn').textContent='⏸'}
+function end(win){state='over';win?sfx.win():sfx.over();if(win)score+=Math.max(0,900-Math.floor(elapsed))*DIFF[diff].m;
+ const pb=best;if(score>best){best=score;store.set('kuba.sudoku.best',String(best))}
+ $('overTitle').textContent=win?'SOLVED!':'THREE ERRORS';$('overTitle').classList.toggle('dead',!win);
+ $('finalLine').innerHTML='SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>'+diff.toUpperCase()+' · TIME '+Math.floor(elapsed)+'s · BEST '+fmt(best);
+ render();const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},600)}
+function put(n){if(state!=='play'||given[sel])return;
+ if(n===0){val[sel]=0;render();sfx.click();return}
+ val[sel]=n;
+ if(n===sol[sel]){score+=50*DIFF[diff].m;sfx.place();cells[sel].classList.add('flash');setTimeout(()=>cells[sel].classList.remove('flash'),450);
+  if(val.every((v,i)=>v===sol[i])){render();end(true);return}
+  const next=val.findIndex((v,i)=>!v);if(next>=0)sel=next}
+ else{errors++;score=Math.max(0,score-25);sfx.bad();shake();if(errors>=3){render();end(false);return}}
+ render()}
+function hint(){if(state!=='play')return;let i=sel;if(given[i]||val[i]===sol[i]){i=val.findIndex((v,k)=>v!==sol[k]);if(i<0)return}
+ sel=i;val[i]=sol[i];given[i]=true;score=Math.max(0,score-100);sfx.place();
+ if(val.every((v,k)=>v===sol[k])){render();end(true);return}render()}
+grid.addEventListener('click',e=>{const c=e.target.closest('.c');if(!c||state!=='play')return;sel=+c.dataset.i;render();sfx.click()});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)put(+b.dataset.n)});
+addEventListener('keydown',e=>{const k=e.key,x=sel%9,y=(sel/9)|0;
+ if(k==='ArrowLeft'){e.preventDefault();sel=y*9+clamp(x-1,0,8);render()}
+ else if(k==='ArrowRight'){e.preventDefault();sel=y*9+clamp(x+1,0,8);render()}
+ else if(k==='ArrowUp'){e.preventDefault();sel=clamp(y-1,0,8)*9+x;render()}
+ else if(k==='ArrowDown'){e.preventDefault();sel=clamp(y+1,0,8)*9+x;render()}
+ else if(k>='1'&&k<='9'){e.preventDefault();put(+k)}
+ else if(k==='Backspace'||k==='Delete'||k==='0'){e.preventDefault();put(0)}
+ else if(k.toLowerCase()==='h')hint();
+ else if(k.toLowerCase()==='n')start();
+ else if(k.toLowerCase()==='r')start();
+ else if(k.toLowerCase()==='p'){state==='play'?pause():state==='pause'&&resume()}
+ else if(k.toLowerCase()==='m')$('muteBtn').click();
+ else if(k==='Enter'&&state!=='play'){e.preventDefault();state==='pause'?resume():start()}});
+setInterval(()=>{if(state==='play'){elapsed+=1;render()}},1000);
+$('diff').onchange=()=>{if(state==='play'||state==='pause')start()};
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('resumeBtn').onclick=resume;$('restartBtn').onclick=start;
+$('pauseBtn').onclick=()=>{state==='play'?pause():state==='pause'?resume():start()};
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+pauseOv.addEventListener('click',e=>{if(e.target.id!=='resumeBtn')resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+newGame();paintMute();
+</script>
+</body>
+</html>

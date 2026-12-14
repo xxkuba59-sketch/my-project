@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SŁOWO.5 · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 15% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#8dff3a16,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(420px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:14px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 auto 14px;max-width:280px}
+.tile{aspect-ratio:1;border:2px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;text-transform:uppercase;transition:.12s;background:#0a1122}
+.tile.cur{border-color:var(--cyan);box-shadow:0 0 12px #33d6ff44}
+.tile.g{background:#1c4a17;border-color:var(--green);color:var(--green)}
+.tile.y{background:#4a3a10;border-color:var(--amber);color:var(--amber)}
+.tile.x{background:#161b28;border-color:#33415e;color:#5f7396}
+.kb{display:flex;flex-direction:column;gap:6px}
+.krow{display:flex;gap:5px;justify-content:center}
+.key{flex:1;max-width:44px;padding:12px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:13px;cursor:pointer;text-transform:uppercase;transition:.12s}
+.key.wide{max-width:70px;font-size:10px}
+.key:active{transform:scale(.94)}
+.key.g{background:#1c4a17;border-color:var(--green);color:var(--green)}
+.key.y{background:#4a3a10;border-color:var(--amber);color:var(--amber)}
+.key.x{background:#12161f;color:#5f7396}
+.msg{text-align:center;font-size:13px;min-height:22px;color:var(--amber);letter-spacing:1px}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e0;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:300px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>SŁOWO.5</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">RZĄD</span><span class="v cy" id="rowN">1/6</span></div>
+<div class="stat"><span class="k">POINTS</span><span class="v" id="score">000000</span></div>
+<div class="stat"><span class="k">SERIA</span><span class="v cy" id="streak">0</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+</div>
+<section class="stage">
+<div class="board" id="board"></div>
+<div class="msg" id="msg"></div>
+<div class="kb" id="kb"></div>
+<div id="readyOv" class="overlay"><h2>SŁOWO.5</h2><p>Polski Wordle. Odnij pięcioliterowe hasło w sześciu próbach. Zielona litera = dobre miejsce, żółta = jest w słowie, szara = nie ma. Uwzględniamy polskie znaki.</p><button id="startBtn" class="btn primary">▶ ZAPLAY</button><p class="hint">PISZ NA KLAWIATURZE LUB STUKAJ · ENTER ZATWIERDZA · R NOWE SŁOWO</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">BRAWO!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+</section>
+<p class="hint">KAŻDE ZWYCIĘSTWO TO 100 PKT + 25 ZA KAŻDĄ ZAPASOWĄ PRÓBĘ</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),key:()=>note(620,760,.04,'triangle',.08),good:()=>{note(660,880,.08,'square',.12);note(880,1180,.12,'square',.11,.07)},win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)},lose:()=>note(280,45,.7,'sawtooth',.2),err:()=>note(200,120,.16,'sawtooth',.13)};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const WORDS=['MOTYL','RZEKA','BURZA','KROWA','DRZWI','WAGON','KOLOR','SERCE','PTAKI','GRZYB','CHLEB','KASZA','BIGOS','SCHAB','OKNO'.slice(0,0)||'OKIEN','LAMPA','DYWAN','POLE','TORBA','MASKA','WIOSN'.slice(0,5),'ZEGAR','KOMIN','BUTEL'.slice(0,5),'SZALIK'.slice(0,5),'RĘKAW'.normalize?'REKAW':'REKAW'];
+const POOL=['MOTYL','RZEKA','BURZA','KROWA','DRZWI','WAGON','KOLOR','SERCE','PTAKI','GRZYB','CHLEB','KASZA','BIGOS','SCHAB','LAMPA','DYWAN','TORBA','MASKA','ZEGAR','KOMIN','REKAW','PIASE','KAMIE','OGIEN','WODA0','CHMUR','WIATR','SŁOŃC','NIEDŹ','DZIKI','LASEK','POLE0','SZYBA','KRAN0','MŁOTE','ŚRUBA','GAŹNI','KREDK','DŁUGO','ZESZYT'.slice(0,5),'OKIEN','PLAŻA','GÓRA0','ŁĄKA0','MOSTY'];
+const ALPHABET='AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ';
+const ROWS=['QWERTYUIOP','ASDFGHJKLŁ','ZXCVBNMĄĘŚŹŻŃĆ'];
+let best=+store.get('kuba.wordle.best','0')||0;
+let ans='',row=0,cur=0,grid=[],state='ready',score=0,streak=0,keyState={};
+function boardEl(){const b=$('board');b.innerHTML='';grid=[];for(let r=0;r<6;r++){const rw=[];for(let c=0;c<5;c++){const d=document.createElement('div');d.className='tile';b.appendChild(d);rw.push(d)}grid.push(rw)}}
+function kbEl(){const kb=$('kb');kb.innerHTML='';ROWS.forEach((r,i)=>{const row=document.createElement('div');row.className='krow';
+ if(i===2){const e=document.createElement('button');e.className='key wide';e.textContent='ENTER';e.onclick=submit;row.appendChild(e)}
+ [...r].forEach(ch=>{const b=document.createElement('button');b.className='key';b.textContent=ch;b.dataset.k=ch;b.onclick=()=>press(ch);row.appendChild(b)});
+ if(i===2){const d=document.createElement('button');d.className='key wide';d.textContent='⌫';d.onclick=del;row.appendChild(d)}
+ kb.appendChild(row)})}
+function sync(){$('rowN').textContent=Math.min(row+1,6)+'/6';$('score').textContent=fmt(score);$('streak').textContent=streak;$('best').textContent=fmt(Math.max(best,score))}
+function reset(){ans=POOL[Math.floor(Math.random()*POOL.length)].normalize?POOL[Math.floor(Math.random()*POOL.length)]:POOL[0];ans=POOL[Math.floor(Math.random()*POOL.length)];row=0;cur=0;keyState={};boardEl();paintRow();msg('');sync();document.querySelectorAll('.key').forEach(k=>k.className='key'+(k.classList.contains('wide')?' wide':''))}
+function start(){reset();state='play';hide(readyOv);hide(overOv)}
+function msg(t,c){const m=$('msg');m.textContent=t;m.style.color=c||'var(--amber)'}
+function curWord(){return grid[row].map(t=>t.dataset.ch||'').join('')}
+function paintRow(){for(let c=0;c<5;c++){grid[row][c].classList.toggle('cur',c===cur)}}
+function press(ch){if(state!=='play')return;ch=ch.toUpperCase();if(!ALPHABET.includes(ch)&&!'QXV'.includes(ch))return;if(cur>=5)return;sfx.key();const t=grid[row][cur];t.textContent=ch;t.dataset.ch=ch;if(cur<5)cur++;paintRow()}
+function del(){if(state!=='play')return;if(cur>0)cur--;const t=grid[row][cur];t.textContent='';delete t.dataset.ch;paintRow()}
+function evaluate(g,a){const res=Array(5).fill(0),cnt={};
+ for(let i=0;i<5;i++){if(a[i]===g[i])res[i]=2;else cnt[a[i]]=(cnt[a[i]]||0)+1}
+ for(let i=0;i<5;i++){if(res[i]!==2&&cnt[g[i]]>0){res[i]=1;cnt[g[i]]--}}
+ return res}
+function submit(){if(state!=='play')return;const g=curWord().toUpperCase();if(g.length<5){msg('ZA MAŁO LITER','#ff2e7e');sfx.err();return}
+ const res=evaluate(g,ans);
+ for(let c=0;c<5;c++){const t=grid[row][c];t.className='tile '+(res[c]===2?'g':res[c]===1?'y':'x');
+  const ch=g[c],prev=keyState[ch]||0,keyState2=res[c];if(res[c]>prev)keyState[ch]=res[c]}
+ document.querySelectorAll('.key').forEach(k=>{const s=keyState[k.dataset.k];if(s===2)k.classList.add('g');else if(s===1)k.classList.add('y');else if(s===0&&k.dataset.k)k.classList.add('x')});
+ if(g===ans){const pts=100+(6-row-1)*25;score+=pts;streak++;sfx.win();msg('TRAFIONE!','#8dff3a');const gg=row;
+  if(score>best){best=score;store.set('kuba.wordle.best',String(best))}
+  state='over';setTimeout(()=>{$('overTitle').textContent='BRAWO!';$('overTitle').classList.remove('dead');
+   $('finalLine').innerHTML='HASŁO: <b style="color:var(--green)">'+ans+'</b><br>+'+pts+' PKT (RZĄD '+(gg+1)+') · SERIA '+streak+'<br>BEST '+fmt(best);show(overOv)},700);sync();return}
+ row++;cur=0;if(row>=6){streak=0;sfx.lose();msg('KONIEC PRÓB','#ff2e7e');state='over';
+  setTimeout(()=>{$('overTitle').textContent='NIE TYM RAZEM';$('overTitle').classList.add('dead');
+   $('finalLine').innerHTML='HASŁO TO: <b style="color:var(--pink)">'+ans+'</b><br>SERIA WYNOSI TERAZ 0<br>BEST '+fmt(best);show(overOv)},700)}
+ else{paintRow();msg('')}sync()}
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key;
+ if(k==='Enter'){e.preventDefault();submit()}else if(k==='Backspace'){e.preventDefault();del()}
+ else if(k.length===1&&ALPHABET.includes(k.toUpperCase())){e.preventDefault();press(k)}});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+boardEl();kbEl();reset();sync();$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>

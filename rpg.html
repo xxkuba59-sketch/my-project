@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPG.ARENA · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#ff2e7e18,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.wrap{width:min(520px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:16px}
+.arena{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.fighter{text-align:center;font-size:40px;flex-shrink:0}
+.fighter .nm{font-size:11px;color:var(--dim);letter-spacing:1px}
+.fighter.me .nm{color:var(--green)}.fighter.foe .nm{color:var(--pink)}
+.fighter.hit{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.bars{flex:1;min-width:150px;display:flex;flex-direction:column;gap:8px}
+.hb{position:relative;height:18px;border-radius:99px;background:#04070d;border:1px solid var(--line);overflow:hidden}
+.hb i{position:absolute;inset:0;width:100%;transition:width .25s}
+.hb.hp i{background:linear-gradient(90deg,var(--green),var(--teal))}
+.hb.mp i{background:linear-gradient(90deg,var(--cyan),#3a7bff)}
+.hb.ehp i{background:linear-gradient(90deg,var(--pink),var(--amber))}
+.hb span{position:relative;z-index:2;font-size:10px;color:var(--ink);position:absolute;left:8px;top:2px;text-shadow:0 0 4px #000}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.acts .btn{padding:13px 8px;font-size:12px;text-align:left}
+.acts .btn small{display:block;color:var(--dim);font-size:9px;margin-top:2px}
+.log{border-top:1px dashed var(--line);margin-top:14px;padding-top:10px;font-size:11px;color:var(--dim);height:84px;overflow-y:auto;line-height:1.6}
+.log .me{color:var(--green)}.log .foe{color:var(--pink)}.log .gold{color:var(--amber)}
+.overlay{position:absolute;inset:8px;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e4;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:320px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px;margin-top:10px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>RPG.ARENA</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">WAVE</span><span class="v cy" id="wave">1</span></div>
+<div class="stat"><span class="k">LEVEL</span><span class="v" id="lvl">1</span></div>
+<div class="stat"><span class="k">ZŁOTO</span><span class="v best" id="gold">0</span></div>
+<div class="stat"><span class="k">SCORE</span><span class="v" id="score">0</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">0</span></div>
+</div>
+<section class="stage">
+<div class="arena">
+<div class="fighter me" id="me">🧝<div class="nm">HEROS</div></div>
+<div class="bars">
+<div class="hb hp"><i id="php"></i><span id="phpt"></span></div>
+<div class="hb mp"><i id="pmp"></i><span id="pmpt"></span></div>
+<div class="hb ehp"><i id="ehp"></i><span id="ehpt"></span></div>
+</div>
+<div class="fighter foe" id="foe">👺<div class="nm" id="fname">GOBLIN</div></div>
+</div>
+<div class="acts">
+<button class="btn" id="a1">⚔ 1 · ATAK<small>obrażenia +ATK</small></button>
+<button class="btn" id="a2">💥 2 · MOC 8MP<small>2× obrażenia</small></button>
+<button class="btn" id="a3">💚 3 · LECZ 10MP<small>+35% max HP</small></button>
+<button class="btn" id="a4">🛡 4 · OBRONA<small>połowa dmg, +6 MP</small></button>
+</div>
+<div class="log" id="log"></div>
+<div id="readyOv" class="overlay"><h2>RPG.ARENA</h2><p>Fale coraz silniejszych wrogów atakują arenę. Wybieraj akcje mądrze: atakuj, używaj mocy, lecz się lub broń. Po każdej fali zdobywasz złoto i poziomy. Jak długo przetrwasz?</p><button id="startBtn" class="btn primary">▶ WALCZ</button><p class="hint">KLAWISZE 1-4 LUB PRZYCISKI · ŚMIERĆ = GAME OVER</p></div>
+<div id="overOv" class="overlay hidden"><h2 class="dead">POLEGŁEŚ</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ REWANŻ</button></div>
+</section>
+<p class="hint">CO 3 FALE WRÓG JEST ELITARNY (×2 HP) · LEVEL W GÓRĘ = PEŁNE LECZENIE</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),hit:()=>note(420,180,.09,'square',.13),crit:()=>note(600,140,.14,'sawtooth',.15),hurt:()=>note(220,80,.14,'sawtooth',.14),heal:()=>note(500,900,.15,'triangle',.13),shield:()=>note(300,420,.1,'triangle',.11),lvl:()=>{note(523,784,.1,'square',.13);note(784,1046,.15,'square',.12,.09)},die:()=>note(260,40,.8,'sawtooth',.2)};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const NAMES=['SZCZUR','GOBLIN','ORC','WILK','MROK','TROLL','DEMON','SMOK'];
+const EMO=['🐀','👺','👹','🐺','🌑','🧌','😈','🐉'];
+let best=+store.get('kuba.rpg.best','0')||0;
+let state='ready',hp,maxHp,mp,maxMp,atk,def,wave,lvl,gold,kills,foeHp,foeMax,foeAtk,guard,busy;
+function score(){return wave*100+gold+kills*15}
+function rnd(n){return Math.floor(Math.random()*n)}
+function log(t,c){const d=document.createElement('div');if(c)d.className=c;d.textContent=t;$('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight}
+function spawnFoe(){const elite=wave%3===0;const i=Math.min(NAMES.length-1,(wave/1.5)|0);
+ foeMax=Math.floor((18+wave*9)*(elite?2:1));foeHp=foeMax;foeAtk=5+wave*2+(elite?3:0);
+ $('fname').textContent=(elite?'⭐ ':'')+NAMES[i];$('foe').textContent=EMO[i];
+ const nm=document.createElement('div');nm.className='nm';nm.id='fname';nm.textContent=(elite?'⭐ ':'')+NAMES[i];$('foe').innerHTML='';$('foe').appendChild(document.createTextNode(EMO[i]));$('foe').appendChild(nm);
+ log('WAVE '+wave+': '+NAMES[i]+(elite?' (ELITARNY)':''),'foe');render()}
+function render(){$('php').style.width=Math.max(0,hp/maxHp*100)+'%';$('phpt').textContent='HP '+Math.max(0,hp)+'/'+maxHp;
+ $('pmp').style.width=Math.max(0,mp/maxMp*100)+'%';$('pmpt').textContent='MP '+Math.max(0,mp)+'/'+maxMp;
+ $('ehp').style.width=Math.max(0,foeHp/foeMax*100)+'%';$('ehpt').textContent='WRÓG '+Math.max(0,foeHp);
+ $('wave').textContent=wave;$('lvl').textContent=lvl;$('gold').textContent=gold;$('score').textContent=score();$('best').textContent=Math.max(best,score());
+ $('a2').disabled=mp<8||busy;$('a3').disabled=mp<10||busy;$('a1').disabled=busy;$('a4').disabled=busy}
+function flash(id){const el=$(id);el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}
+function act(a){if(state!=='play'||busy)return;busy=true;let msg='';
+ if(a===1){const d=atk+rnd(4);foeHp-=d;sfx.hit();flash('foe');msg='⚔ Trafiasz za '+d}
+ else if(a===2&&mp>=8){mp-=8;const d=atk*2+rnd(5);foeHp-=d;sfx.crit();flash('foe');msg='💥 MOC za '+d}
+ else if(a===3&&mp>=10){mp-=10;const h=Math.floor(maxHp*.35);hp=Math.min(maxHp,hp+h);sfx.heal();flash('me');msg='💚 Leczysz '+h}
+ else if(a===4){guard=true;mp=Math.min(maxMp,mp+6);sfx.shield();msg='🛡 Obrona (+6 MP)'}
+ else{busy=false;return}
+ log(msg,'me');render();
+ if(foeHp<=0){setTimeout(winFight,420);return}
+ setTimeout(enemyTurn,520)}
+function enemyTurn(){if(state!=='play')return;let d=foeAtk+rnd(4)-def;if(d<1)d=1;
+ if(guard){d=Math.ceil(d/2);guard=false}
+ hp-=d;sfx.hurt();flash('me');log('WRÓG trafia za '+d,'foe');render();
+ if(hp<=0){hp=0;render();gameOver();return}
+ busy=false;render()}
+function winFight(){kills++;const g=12+wave*5+rnd(10);gold+=g;sfx.lvl();log('ZWYCIĘSTWO! +'+g+' złota','gold');
+ const xpNeed=2+wave;
+ if(kills>=xpNeed&&kills%3===0){lvl++;maxHp+=12;maxMp+=6;atk+=3;def+=1;hp=maxHp;mp=maxMp;sfx.lvl();log('⭐ LEVEL '+lvl+'! Pełne leczenie','gold')}
+ wave++;busy=false;spawnFoe()}
+function gameOver(){state='over';sfx.die();const sc=score();if(sc>best){best=sc;store.set('kuba.rpg.best',String(sc))}
+ $('finalLine').innerHTML='WAVE '+wave+' · LEVEL '+lvl+' · ZABICI '+kills+'<br>ZŁOTO <b style="color:var(--amber)">'+gold+'</b> · SCORE <b style="color:var(--green)">'+sc+'</b><br>BEST '+best;
+ render();setTimeout(()=>show(overOv),500)}
+function start(){maxHp=100;hp=100;maxMp=40;mp=40;atk=12;def=3;wave=1;lvl=1;gold=0;kills=0;guard=false;busy=false;
+ $('log').innerHTML='';state='play';hide(readyOv);hide(overOv);log('Arena czeka. Walcz!','gold');spawnFoe()}
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key;
+ if(k>='1'&&k<='4'){e.preventDefault();act(+k)}else if(k.toLowerCase()==='r')start()});
+$('a1').onclick=()=>act(1);$('a2').onclick=()=>act(2);$('a3').onclick=()=>act(3);$('a4').onclick=()=>act(4);
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+hp=100;maxHp=100;mp=40;maxMp=40;wave=1;lvl=1;gold=0;kills=0;foeHp=1;foeMax=1;render();state='ready';$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>

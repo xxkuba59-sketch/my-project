@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIXEL.LOGIC · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#33d6ff18,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.on{border-color:var(--cyan);color:var(--cyan)}
+.wrap{width:min(480px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:14px}
+.board{display:grid;gap:2px;justify-content:center}
+.clue{display:flex;align-items:center;justify-content:flex-end;font-size:10px;color:var(--cyan);padding:0 3px;letter-spacing:1px}
+.clue.row{justify-content:flex-end}
+.cell{width:30px;height:30px;border:1px solid var(--line);border-radius:4px;background:#0a1122;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--dim);transition:.1s}
+.cell.fill{background:var(--green);border-color:var(--green);box-shadow:0 0 8px #8dff3a55}
+.cell.mark{color:var(--pink)}
+.cell.sel{outline:2px solid var(--cyan)}
+.cell.thick-r{border-right:2px solid var(--cyan)}
+.cell.thick-b{border-bottom:2px solid var(--cyan)}
+.modes{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.msg{text-align:center;font-size:12px;min-height:20px;color:var(--amber);margin-top:10px}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e4;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--cyan);text-shadow:0 0 20px #33d6ff88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:320px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(max-width:430px){.cell{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>PIXEL.LOGIC</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">RUCHY</span><span class="v cy" id="moves">0</span></div>
+<div class="stat"><span class="k">POSTĘP</span><span class="v" id="prog">0%</span></div>
+<div class="stat"><span class="k">TIME</span><span class="v cy" id="time">0</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+</div>
+<section class="stage">
+<div class="modes"><button class="btn on" id="fillBtn">■ MALUJ</button><button class="btn" id="markBtn">✕ ZNACZ</button><button class="btn" id="checkBtn">✓ SPRAWDŹ</button></div>
+<div class="board" id="board"></div>
+<div class="msg" id="msg"></div>
+<div id="readyOv" class="overlay"><h2>PIXEL.LOGIC</h2><p>Nonogram 10×10. Liczby przy wierszach i kolumnach mówią, ile ciągłych pól trzeba zamalować. Użyj ✕, by oznaczyć pewne puste pola. Odkryj ukryty obrazek!</p><button id="startBtn" class="btn primary">▶ START</button><p class="hint">SPACJA / TAP MALUJE · X ZNACZY PUSTE · STRZAŁKI PORUSZAJĄ · ENTER SPRAWDZA</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">OBRAZEK GOTOWY!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ NOWY OBRAZEK</button></div>
+</section>
+<p class="hint">LICZBY TO BLOKI ZAMALOWANYCH PÓL — MIĘDZY BLOKAMI MUSI BYĆ MIN. JEDNO PUSTE</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null,timer=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),fill:()=>note(620,860,.05,'triangle',.1),mark:()=>note(400,300,.05,'square',.08),bad:()=>note(200,90,.25,'sawtooth',.15),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.35,'triangle',.16,.3)}};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const N=10,PUZ=["..##..##..",".########.","##########","##########",".########.","..######..","...####...","....##....","..........",".........."];
+const sol=PUZ.map(r=>[...r].map(c=>c==='#'?1:0));
+function runs(line){const o=[];let c=0;for(const v of line){if(v)c++;else if(c){o.push(c);c=0}}if(c)o.push(c);return o.length?o:[0]}
+const rowClues=sol.map(runs);
+const colClues=[];for(let c=0;c<N;c++){const col=sol.map(r=>r[c]);colClues.push(runs(col))}
+let best=+store.get('kuba.nonogram.best','0')||0;
+let grid,sel={r:0,c:0},mode='fill',state='ready',moves=0,elapsed=0,maxCol,maxRow;
+function build(){$('board').style.gridTemplateColumns='auto repeat('+N+',1fr)';const b=$('board');b.innerHTML='';
+ maxRow=Math.max(...rowClues.map(c=>c.length));maxCol=Math.max(...colClues.map(c=>c.length));
+ const corner=document.createElement('div');corner.style.width=(maxRow*12+16)+'px';b.appendChild(corner);
+ for(let c=0;c<N;c++){const d=document.createElement('div');d.className='clue';d.style.flexDirection='column';d.innerHTML=colClues[c].join('<br>');b.appendChild(d)}
+ for(let r=0;r<N;r++){const rc=document.createElement('div');rc.className='clue row';rc.style.width=(maxRow*12+16)+'px';rc.textContent=rowClues[r].join(' ');b.appendChild(rc);
+  for(let c=0;c<N;c++){const cell=document.createElement('div');cell.className='cell'+((c===4)?' thick-r':'')+((r===4)?' thick-b':'');cell.dataset.r=r;cell.dataset.c=c;
+   cell.onclick=()=>{sel={r,c};toggle();};cell.oncontextmenu=e=>{e.preventDefault();sel={r,c};toggle(true)};b.appendChild(cell)}}}
+function render(){const cells=$('board').querySelectorAll('.cell');cells.forEach(cell=>{const r=+cell.dataset.r,c=+cell.dataset.c,v=grid[r][c];
+ cell.className='cell'+((c===4)?' thick-r':'')+((r===4)?' thick-b':'')+(v===1?' fill':v===2?' mark':'')+(sel.r===r&&sel.c===c?' sel':'');
+ cell.textContent=v===2?'✕':''});
+ let done=0,total=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(sol[r][c]){total++;if(grid[r][c]===1)done++}}
+ $('prog').textContent=Math.round(done/total*100)+'%';$('moves').textContent=moves;$('time').textContent=elapsed;$('best').textContent=fmt(best)}
+function toggle(mark){if(state!=='play')return;const{r,c}=sel;const force=mark?2:(mode==='fill'?1:2);
+ grid[r][c]=grid[r][c]===force?0:force;moves++;force?sfx.fill():sfx.mark();render();checkWin()}
+function checkWin(){for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(sol[r][c]&&grid[r][c]!==1)return;if(!sol[r][c]&&grid[r][c]===1)return}
+ state='over';clearInterval(timer);sfx.win();const sc=Math.max(100,1000-moves*2-elapsed*2+500);
+ if(sc>best){best=sc;store.set('kuba.nonogram.best',String(best))}
+ $('overTitle').textContent='OBRAZEK GOTOWY!';$('overTitle').classList.remove('dead');
+ $('finalLine').innerHTML='SERCE ODKRYTE W '+moves+' RUCHACH I '+elapsed+'s<br>POINTS <b style="color:var(--green)">'+fmt(sc)+'</b><br>BEST '+fmt(best);
+ render();setTimeout(()=>show(overOv),500)}
+function check(){if(state!=='play')return;let bad=0;for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(grid[r][c]===1&&!sol[r][c]){bad++;grid[r][c]=0}}
+ if(bad){moves+=bad;sfx.bad();$('msg').textContent='USUNIĘTO '+bad+' BŁĘDNYCH PÓL';$('msg').style.color='var(--pink)';render()}
+ else{$('msg').textContent='WSZYSTKO DOBRZE!';$('msg').style.color='var(--green)';sfx.click()}
+ setTimeout(()=>{$('msg').textContent=''},1500)}
+function start(){grid=Array.from({length:N},()=>Array(N).fill(0));sel={r:0,c:0};mode='fill';moves=0;elapsed=0;state='play';
+ hide(readyOv);hide(overOv);$('fillBtn').classList.add('on');$('markBtn').classList.remove('on');$('msg').textContent='';
+ clearInterval(timer);timer=setInterval(()=>{if(state==='play'){elapsed++;render()}},1000);render()}
+$('fillBtn').onclick=()=>{mode='fill';$('fillBtn').classList.add('on');$('markBtn').classList.remove('on');sfx.click()};
+$('markBtn').onclick=()=>{mode='mark';$('markBtn').classList.add('on');$('fillBtn').classList.remove('on');sfx.click()};
+$('checkBtn').onclick=check;
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key;
+ if(k==='ArrowUp'){e.preventDefault();sel.r=clampN(sel.r-1);render()}else if(k==='ArrowDown'){e.preventDefault();sel.r=clampN(sel.r+1);render()}
+ else if(k==='ArrowLeft'){e.preventDefault();sel.c=clampN(sel.c-1);render()}else if(k==='ArrowRight'){e.preventDefault();sel.c=clampN(sel.c+1);render()}
+ else if(k===' '){e.preventDefault();toggle()}else if(k.toLowerCase()==='x'){e.preventDefault();toggle(true)}
+ else if(k==='Enter'){e.preventDefault();check()}else if(k.toLowerCase()==='m'){mode=mode==='fill'?'mark':'fill';$('fillBtn').classList.toggle('on',mode==='fill');$('markBtn').classList.toggle('on',mode==='mark')}});
+function clampN(v){return Math.max(0,Math.min(N-1,v))}
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+build();grid=Array.from({length:N},()=>Array(N).fill(0));render();$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>

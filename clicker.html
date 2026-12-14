@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIEROG.EXE · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#ffc23314,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.brand:hover{text-shadow:0 0 12px var(--green)}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}
+.title b{color:var(--ink)}.cursor{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 14px #8dff3a33;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 24px #8dff3a66}
+.btn.pink:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px #ff2e7e33}
+.wrap{width:min(560px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:62px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green);text-shadow:0 0 12px #8dff3a55}
+.v.best{color:var(--amber);text-shadow:0 0 12px #ffc23355}.v.cy{color:var(--cyan);text-shadow:0 0 12px #33d6ff55}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:20px 16px;box-shadow:0 0 44px #ffc23312,inset 0 0 60px #00000088;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cookie{width:190px;height:190px;border-radius:50%;border:3px solid var(--amber);background:radial-gradient(circle at 40% 35%,#2a2410,#141007 75%);font-size:96px;cursor:pointer;transition:transform .08s;box-shadow:0 0 44px #ffc23333,inset 0 0 30px #000000aa;display:flex;align-items:center;justify-content:center;touch-action:manipulation;line-height:1}
+.cookie:active,.cookie.squish{transform:scale(.92)}
+.cookie:hover{box-shadow:0 0 60px #ffc23355,inset 0 0 30px #000000aa}
+.goal{font-size:10px;letter-spacing:2px;color:var(--dim)}
+.goal b{color:var(--amber)}
+.gbar{width:100%;height:8px;border:1px solid var(--line);border-radius:99px;background:#070d19;overflow:hidden}
+.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--pink));transition:width .2s}
+.shop{display:flex;flex-direction:column;gap:8px;width:100%}
+.item{font-family:var(--mono);display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;color:var(--ink);cursor:pointer;transition:.15s;text-align:left;touch-action:manipulation}
+.item:hover:not(:disabled){border-color:var(--amber);transform:translateX(3px)}
+.item:disabled{opacity:.45;cursor:default}
+.item .ic{font-size:24px}
+.item .nm{font-weight:700;font-size:13px}
+.item .ds{font-size:10px;color:var(--dim);display:block}
+.item .cost{margin-left:auto;color:var(--amber);font-weight:800;font-size:13px;white-space:nowrap}
+.item .own{color:var(--cyan);font-size:12px;font-weight:800;min-width:26px;text-align:right}
+.pop{position:absolute;z-index:6;font-weight:800;font-size:16px;color:var(--amber);text-shadow:0 0 10px #ffc23388;animation:rise .8s forwards;pointer-events:none}
+@keyframes rise{to{transform:translateY(-44px);opacity:0}}
+.crumb{position:absolute;z-index:5;width:6px;height:6px;border-radius:2px;background:var(--amber);pointer-events:none;animation:crumb .6s forwards}
+@keyframes crumb{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.overlay{position:absolute;inset:8px;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e0;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5vw,30px);letter-spacing:4px;color:var(--amber);text-shadow:0 0 20px #ffc23388}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:360px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+@media(max-width:430px){.title{display:none}.cookie{width:160px;height:160px;font-size:80px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a>
+  <span class="title"><b>PIEROG.EXE</b> v1.0<span class="cursor">▮</span></span>
+  <button id="muteBtn" class="btn" aria-pressed="false">🔊 DŹWIĘK</button>
+</header>
+<main class="wrap">
+  <div class="hud">
+    <div class="stat"><span class="k">PIEROGI</span><span class="v" id="bank">0</span></div>
+    <div class="stat"><span class="k">NA SEKUNDĘ</span><span class="v cy" id="cps">0</span></div>
+    <div class="stat"><span class="k">SUMA</span><span class="v best" id="total">0</span></div>
+    <div class="stat"><span class="k">BEST TIMEU</span><span class="v best" id="best">—</span></div>
+    <button id="restartBtn" class="btn pink" aria-label="Restart">↻</button>
+  </div>
+  <section class="stage" id="stage" aria-label="Klikacz pierogów">
+    <div class="goal">CEL: <b>10 000</b> PIEROGÓW ŁĄCZNIE · TIME: <b id="clock">0 s</b></div>
+    <div class="gbar"><i id="gfill"></i></div>
+    <button class="cookie" id="cookie" aria-label="Kliknij pieroga">🥟</button>
+    <div class="goal">KLIK = <b id="power">1</b> PIERÓG · SPACJA TEŻ KLIKA</div>
+    <div class="shop" id="shop"></div>
+    <div id="readyOv" class="overlay">
+      <h2>PIEROG.EXE</h2>
+      <p>Klikaj pieroga, kupuj babcie, roboty i portale, a produkcja ruszy sama. Cel: ulep łącznie 10 000 pierogów jak najszybciej. Twój najlepszy czas zapisuje się w przeglądarce.</p>
+      <button id="startBtn" class="btn primary">▶ LEPIMY!</button>
+      <p class="hint">KLIK / SPACJA · KLAWISZE 1-5 KUPUJĄ · R OD NOWA</p>
+    </div>
+    <div id="overOv" class="overlay hidden"><h2>META! 🏆</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ LEPIJ OD NOWA</button></div>
+  </section>
+  <p class="hint">CENY ROSNĄ PO KAŻDYM ZAKUPIE · BABCI NIE DA SIĘ PRZELICYTOWAĆ</p>
+</main>
+<footer><span>© 2026 REJONOWY_OTOCZAK</span><a href="index.html">HOME</a><a href="game.html">SNAKE</a><a href="quiz.html">QUIZ</a><a href="about.html">ABOUT</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const pl=n=>Math.floor(n).toLocaleString('pl-PL');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=el=>el.classList.remove('hidden'),hide=el=>el.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv'),stage=$('stage'),cookie=$('cookie'),shop=$('shop');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(700,500,.05,'triangle',.12),pop:()=>note(500+Math.random()*200,900,.06,'triangle',.12),buy:()=>{note(523,659,.07,'square',.13);note(659,784,.09,'square',.13,.07)},deny:()=>note(180,120,.12,'sawtooth',.1),win:()=>{note(523,523,.1,'triangle',.16);note(659,659,.1,'triangle',.16,.1);note(784,784,.1,'triangle',.16,.2);note(1046,1046,.35,'triangle',.17,.3)},start:()=>{note(440,660,.1,'triangle',.13);note(660,990,.15,'triangle',.13,.09)}};
+function paintMute(){$('muteBtn').textContent=muted?'🔇 CISZA':'🔊 DŹWIĘK';$('muteBtn').setAttribute('aria-pressed',String(muted))}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const GOAL=10000;
+const ITEMS=[
+{ic:'🥄',nm:'Łyżka mocy',ds:'+1 do każdego kliknięcia',cost:50,growth:1.7,rate:0,click:1},
+{ic:'👵',nm:'Babcia',ds:'+1 pieróg/s',cost:15,growth:1.15,rate:1},
+{ic:'🤖',nm:'Robot kuchenny',ds:'+5 pierogów/s',cost:100,growth:1.15,rate:5},
+{ic:'🏭',nm:'Fabryka pierogów',ds:'+25 pierogów/s',cost:600,growth:1.15,rate:25},
+{ic:'🌀',nm:'Portal do pierogowni',ds:'+120 pierogów/s',cost:4000,growth:1.15,rate:120}];
+let bestTime=+store.get('kuba.pierog.best','0')||0;
+let state='ready',bank=0,total=0,power=1,elapsed=0,owned=[0,0,0,0,0];
+ITEMS.forEach((it,i)=>{const b=document.createElement('button');b.className='item';b.innerHTML='<span class="ic">'+it.ic+'</span><span><span class="nm">'+(i+1)+'. '+it.nm+'</span><span class="ds">'+it.ds+'</span></span><span class="cost"></span><span class="own"></span>';b.onclick=()=>buy(i);shop.appendChild(b)});
+const cps=()=>ITEMS.reduce((s,it,i)=>s+it.rate*owned[i],0);
+const cost=i=>Math.ceil(ITEMS[i].cost*Math.pow(ITEMS[i].growth,owned[i]));
+function sync(){$('bank').textContent=pl(bank);$('cps').textContent=pl(cps());$('total').textContent=pl(total);$('power').textContent=power;$('clock').textContent=Math.floor(elapsed)+' s';$('best').textContent=bestTime?bestTime+' s':'—';$('gfill').style.width=Math.min(100,total/GOAL*100)+'%';
+ [...shop.children].forEach((b,i)=>{b.disabled=state!=='play'||bank<cost(i);b.querySelector('.cost').textContent=pl(cost(i))+' 🥟';b.querySelector('.own').textContent='×'+owned[i]})}
+function pop(txt,x,y){const p=document.createElement('span');p.className='pop';p.textContent=txt;p.style.left=(x||stage.clientWidth/2-20)+'px';p.style.top=(y||90)+'px';stage.appendChild(p);setTimeout(()=>p.remove(),850)}
+function crumbs(x,y){for(let i=0;i<5;i++){const c=document.createElement('span');c.className='crumb';c.style.left=x+'px';c.style.top=y+'px';c.style.setProperty('--dx',(Math.random()*90-45)+'px');c.style.setProperty('--dy',(Math.random()*-70-10)+'px');stage.appendChild(c);setTimeout(()=>c.remove(),650)}}
+function doClick(x,y){if(state!=='play')return;bank+=power;total+=power;sfx.pop();cookie.classList.remove('squish');void cookie.offsetWidth;cookie.classList.add('squish');
+ const r=stage.getBoundingClientRect();pop('+'+power,x!==undefined?x-r.left-10:undefined,y!==undefined?y-r.top-20:undefined);crumbs(x!==undefined?x-r.left:r.width/2,y!==undefined?y-r.top:130);check();sync()}
+function buy(i){if(state!=='play')return;const c=cost(i);if(bank<c){sfx.deny();return}bank-=c;owned[i]++;if(ITEMS[i].click)power+=ITEMS[i].click;sfx.buy();pop(ITEMS[i].ic+' '+ITEMS[i].nm+'!');sync()}
+function check(){if(state==='play'&&total>=GOAL){state='over';const t=Math.ceil(elapsed);sfx.win();
+ const pb=bestTime;if(!bestTime||t<bestTime){bestTime=t;store.set('kuba.pierog.best',String(bestTime))}
+ $('finalLine').innerHTML='10 000 PIEROGÓW ULEPIONYCH!<br>TIME: <b style="color:var(--green)">'+t+' s</b>'+((!pb||t<pb)?' · <b style="color:var(--amber)">NOWY BEST!</b>':'')+'<br>PRODUKCJA: '+pl(cps())+'/s · BEST TIMEU: '+bestTime+' s';
+ sync();setTimeout(()=>{if(state==='over')show(overOv)},700)}}
+function start(){bank=0;total=0;power=1;elapsed=0;owned=[0,0,0,0,0];state='play';stage.querySelectorAll('.pop,.crumb').forEach(e=>e.remove());hide(readyOv);hide(overOv);sfx.start();sync()}
+cookie.addEventListener('pointerdown',e=>{e.preventDefault();doClick(e.clientX,e.clientY)});
+addEventListener('keydown',e=>{const k=e.key;
+ if(k===' '||k==='Enter'){e.preventDefault();if(e.repeat)return;state==='play'?doClick():start()}
+ else if(k>='1'&&k<='5')buy(+k-1);
+ else if(k.toLowerCase()==='r')start();else if(k.toLowerCase()==='m')$('muteBtn').click()});
+setInterval(()=>{if(state!=='play')return;const gain=cps()/10;bank+=gain;total+=gain;elapsed+=.1;check();sync()},100);
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+sync();paintMute();
+</script>
+</body>
+</html>

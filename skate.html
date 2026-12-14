@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKATE.STREET · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#ff2e7e16,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(540px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#070d19}
+.pad{display:flex;gap:10px;justify-content:center}
+.pad button{flex:1;max-width:160px;padding:16px 0;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--green);cursor:pointer;touch-action:none;font-family:var(--mono)}
+.pad button:active{background:#152441;box-shadow:0 0 16px #8dff3a44}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:340px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>SKATE.STREET</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="pauseBtn" class="btn">⏸</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+<div class="stat"><span class="k">TRICKS</span><span class="v cy" id="tricks">0</span></div>
+<div class="stat"><span class="k">LIVES</span><span class="v pk" id="lives">♥♥♥</span></div>
+</div>
+<section class="stage"><canvas id="game" width="480" height="300"></canvas>
+<div id="readyOv" class="overlay"><h2>SKATE.STREET</h2><p>Roll forever. Ollie over the ledges and rails, then hit TRICK mid-air while over them to score style. Land while still spinning and you eat concrete. Three bails and the session is over.</p><button id="startBtn" class="btn primary">▶ PUSH OFF</button><p class="hint">SPACE / ↑ OLLIE · X / ↓ TRICK · BUTTONS OR TAP LEFT / RIGHT · P PAUSE</p></div>
+<div id="pauseOv" class="overlay hidden"><h2>PAUSED</h2><button id="resumeBtn" class="btn primary">▶ RESUME</button></div>
+<div id="overOv" class="overlay hidden"><h2 class="dead">SESSION OVER</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ SKATE AGAIN</button></div>
+</section>
+<div class="pad"><button id="pJ">⤒ OLLIE</button><button id="pT">✦ TRICK</button></div>
+<p class="hint">TRICK SPINS FOR 0.35s — TIME IT SO YOU LAND AFTER THE SPIN</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),pauseOv=$('pauseOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),ollie:()=>note(360,720,.1,'triangle',.13),trick:()=>{note(660,990,.07,'square',.12);note(990,1320,.1,'square',.11,.06)},land:()=>note(240,180,.06,'triangle',.1),bail:()=>note(220,50,.5,'sawtooth',.2),over:()=>note(260,40,.7,'sawtooth',.2),start:()=>{note(440,660,.1,'triangle',.13);note(660,990,.14,'triangle',.12,.09)}};
+function paintMute(){$('muteBtn').textContent=muted?'🔇':'🔊'}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const W=480,H=300,GY=250,PX=110,cvs=$('game'),ctx=cvs.getContext('2d');
+function fit(){const d=Math.min(2,devicePixelRatio||1);cvs.width=W*d;cvs.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+let best=+store.get('kuba.skate.best','0')||0;
+let state='ready',score=0,tricks=0,lives=3,dist=0,spd=4.2,sk={y:GY,vy:0,ground:true,spin:0,trickUsed:false},obs=[],spawn=0,parts=[],pops=[],shake=0,inv=0,last=0,gen=0,overTimer=null;
+function sync(){$('score').textContent=fmt(score);$('best').textContent=fmt(Math.max(best,score));$('tricks').textContent=tricks;$('lives').textContent=lives>0?'♥'.repeat(lives):'—'}
+function reset(){gen++;clearTimeout(overTimer);score=0;tricks=0;lives=3;dist=0;spd=4.2;sk={y:GY,vy:0,ground:true,spin:0,trickUsed:false};obs=[];spawn=300;parts=[];pops=[];shake=0;inv=0;sync()}
+function start(){reset();state='play';hide(readyOv);hide(pauseOv);hide(overOv);$('pauseBtn').textContent='⏸';sfx.start()}
+function pause(){if(state!=='play')return;state='pause';show(pauseOv);$('pauseBtn').textContent='▶';sfx.click()}
+function resume(){if(state!=='pause')return;state='play';hide(pauseOv);$('pauseBtn').textContent='⏸';last=performance.now()}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*3;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col:c})}if(parts.length>200)parts.splice(0,parts.length-200)}
+function pop(x,y,t,c){pops.push({x,y,t,c,life:1})}
+function ollie(){if(state!=='play'||!sk.ground)return;sk.vy=-10.6;sk.ground=false;sk.trickUsed=false;sfx.ollie();burst(PX,GY,'#33d6ff',6)}
+function doTrick(){if(state!=='play'||sk.ground||sk.trickUsed)return;sk.trickUsed=true;sk.spin=350;sfx.trick()}
+function bail(msg){lives--;inv=1600;shake=13;sfx.bail();burst(PX,sk.y-10,'#ff2e7e',24);pop(PX,sk.y-40,msg||'BAIL!','#ff2e7e');
+ obs=obs.filter(o=>o.x>PX+80||o.x<PX-80);sync();if(lives<=0)gameOver();else{sk.y=GY;sk.vy=0;sk.ground=true;sk.spin=0}}
+function gameOver(){state='over';sfx.over();const pb=best;if(score>best){best=score;store.set('kuba.skate.best',String(best))}
+ $('finalLine').innerHTML='SCORE <b style="color:var(--green)">'+fmt(score)+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>TRICKS '+tricks+' · DISTANCE '+Math.floor(dist/10)+'m<br>BEST '+fmt(best);sync();
+ const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},600)}
+function step(k,dt){
+ spd=Math.min(9,4.2+dist/2200);dist+=spd*k;score=Math.floor(dist/10)+tricks*150;
+ if(inv>0)inv-=dt;
+ sk.vy+=.6*k;sk.y+=sk.vy*k;
+ let surface=GY,onOb=null;
+ for(const o of obs){o.x-=spd*k;
+  if(PX+12>o.x&&PX-12<o.x+o.w){const top=GY-o.h;if(sk.y>=top-1&&sk.y<=top+14&&sk.vy>=0)surface=Math.min(surface,top),onOb=o}}
+ if(sk.y>=surface){if(!sk.ground){sfx.land();burst(PX,surface,'#8dff3a',5);
+   if(sk.spin>0){bail('LANDED SPINNING!')}else{}}
+  sk.y=surface;sk.vy=0;sk.ground=true;sk.spin=Math.max(0,sk.spin-dt*2)}
+ else sk.ground=false;
+ if(sk.spin>0){sk.spin-=dt;if(sk.spin<=0){sk.spin=0;
+  if(onOb){tricks++;pop(PX,sk.y-44,'TRICK +150','#ffc233');burst(PX,sk.y,'#ffc233',14);sync()}}}
+ if(inv<=0)for(const o of obs){const top=GY-o.h;
+  if(PX+10>o.x&&PX-10<o.x+6&&sk.y>top+4){bail();break}}
+ spawn-=spd*k;
+ if(spawn<=0){spawn=300+Math.random()*300-dist/40;
+  obs.push(Math.random()<.5?{x:W+20,w:90,h:26,t:'rail'}:{x:W+20,w:60,h:38,t:'box'})}
+ obs=obs.filter(o=>o.x>-140);
+ sync()}
+function drawSkater(t){ctx.save();ctx.translate(PX,sk.y-12);
+ if(sk.spin>0)ctx.rotate((350-sk.spin)/350*6.283);
+ if(!(inv>0&&(t/90|0)%2)){ctx.strokeStyle='#8dff3a';ctx.lineWidth=3;ctx.shadowColor='#8dff3a';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(0,-16,5,0,6.283);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(0,2);ctx.moveTo(0,-8);ctx.lineTo(-8,-2);ctx.moveTo(0,-8);ctx.lineTo(8,-3);ctx.moveTo(0,2);ctx.lineTo(-6,10);ctx.moveTo(0,2);ctx.lineTo(6,10);ctx.stroke();
+  ctx.strokeStyle='#33d6ff';ctx.beginPath();ctx.moveTo(-10,12);ctx.lineTo(10,12);ctx.stroke();
+  ctx.fillStyle='#33d6ff';ctx.beginPath();ctx.arc(-7,14,2.5,0,6.283);ctx.arc(7,14,2.5,0,6.283);ctx.fill();ctx.shadowBlur=0}
+ ctx.restore()}
+function draw(t){ctx.save();ctx.clearRect(0,0,W,H);
+ if(shake>.3){shake*=.86;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0f22');g.addColorStop(1,'#171230');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+ ctx.fillStyle='#0d1430';for(let i=0;i<14;i++){const h=40+((i*53)%80),x=((i*70-dist*.3)%(W+140)+(W+140))%(W+140)-70;ctx.fillRect(x,GY-h,44,h);
+  ctx.fillStyle='#33d6ff22';for(let j=0;j<3;j++)ctx.fillRect(x+8,GY-h+10+j*16,6,6);ctx.fillStyle='#0d1430'}
+ ctx.fillStyle='#10131f';ctx.fillRect(-20,GY,W+40,H-GY+20);
+ ctx.strokeStyle='#ff2e7e';ctx.lineWidth=2;ctx.shadowColor='#ff2e7e';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,GY);ctx.lineTo(W,GY);ctx.stroke();ctx.shadowBlur=0;
+ ctx.strokeStyle='#ff2e7e33';ctx.lineWidth=3;ctx.beginPath();for(let x=-40;x<W+40;x+=40){const gx=x-dist%40;ctx.moveTo(gx,GY+10);ctx.lineTo(gx+16,H)}ctx.stroke();
+ for(const o of obs){const top=GY-o.h;
+  if(o.t==='rail'){ctx.strokeStyle='#ffc233';ctx.lineWidth=3;ctx.shadowColor='#ffc233';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(o.x,top);ctx.lineTo(o.x+o.w,top);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(o.x+6,top);ctx.lineTo(o.x+6,GY);ctx.moveTo(o.x+o.w-6,top);ctx.lineTo(o.x+o.w-6,GY);ctx.stroke();ctx.shadowBlur=0}
+  else{ctx.fillStyle='#1b2140';ctx.fillRect(o.x,top,o.w,o.h);ctx.strokeStyle='#33d6ff';ctx.lineWidth=2;ctx.shadowColor='#33d6ff';ctx.shadowBlur=8;ctx.strokeRect(o.x,top,o.w,o.h);ctx.shadowBlur=0}}
+ drawSkater(t);
+ parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.life-=.03;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.fillRect(p.x-2,p.y-2,4,4)}ctx.globalAlpha=1;
+ pops=pops.filter(p=>p.life>0);ctx.font='bold 14px monospace';ctx.textAlign='center';for(const p of pops){p.y-=.6;p.life-=.02;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillText(p.t,p.x,p.y)}ctx.globalAlpha=1;ctx.textAlign='left';
+ ctx.fillStyle='rgba(234,246,255,.55)';ctx.font='bold 12px monospace';ctx.fillText(Math.floor(dist/10)+'m',12,22);
+ ctx.strokeStyle=state==='over'?'#ff2e7e':'rgba(141,255,58,.35)';ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);ctx.restore()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(50,t-(last||t));last=t;if(state==='play')step(clamp(dt/16.667,.2,2.2),dt);draw(t)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k===' '||k==='arrowup'||k==='w'){e.preventDefault();if(e.repeat)return;state==='play'?ollie():state==='pause'?resume():start()}
+ else if(k==='x'||k==='arrowdown'||k==='s'){e.preventDefault();doTrick()}
+ else if(k==='p'){state==='play'?pause():state==='pause'&&resume()}
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click()});
+cvs.addEventListener('pointerdown',e=>{e.preventDefault();const r=cvs.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W;
+ if(state==='play'){x<W/2?ollie():doTrick()}else state==='pause'?resume():start()});
+$('pJ').addEventListener('pointerdown',e=>{e.preventDefault();state==='play'?ollie():state==='pause'?resume():start()});
+$('pT').addEventListener('pointerdown',e=>{e.preventDefault();doTrick()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('resumeBtn').onclick=resume;$('restartBtn').onclick=start;
+$('pauseBtn').onclick=()=>{state==='play'?pause():state==='pause'?resume():start()};
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+pauseOv.addEventListener('click',e=>{if(e.target.id!=='resumeBtn')resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+reset();paintMute();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

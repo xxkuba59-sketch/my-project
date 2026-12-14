@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ekologia: obieg węgla, bioróżnorodność, odpady i OZE. Kalkulator śladu węglowego i quiz.">
+<title>Ekologia — zrozum swój wpływ</title>
+<style>
+:root{--bg:#f2f7f2;--bg2:#e5efe6;--panel:#fff;--line:#d3e3d6;--ink:#12251a;--dim:#5f7a68;--acc:#1f8a4c;--acc2:#0e7490;--ok:#1f8a4c;--bad:#c2410c;--sans:system-ui,'Segoe UI',Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 460px at 88% -10%,#1f8a4c14,transparent 62%),radial-gradient(620px 420px at -8% 106%,#0e749014,transparent 60%)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:9px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;transition:.3s;border-bottom:1px solid transparent}
+nav.sc{background:#f2f7f2f2;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-size:18px;font-weight:800;color:var(--ink);text-decoration:none}.logo b{color:var(--acc)}
+.links{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--dim);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:99px;transition:.2s}
+.links a:hover{color:var(--ink);background:#1f8a4c12}.links a.on{color:#fff;background:var(--acc)}
+.btn{display:inline-block;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;padding:12px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 10px 26px #12251a12}
+.btn.solid{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0}
+.hero{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:130px 22px 44px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--acc2);font-weight:700;margin-bottom:12px}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;font-weight:800;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--dim);font-size:17px;max-width:620px;margin:16px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-size:11px;letter-spacing:1px;color:var(--acc);border:1px solid #1f8a4c40;background:#1f8a4c0d;padding:6px 12px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:52px 22px;scroll-margin-top:74px}
+.head{margin-bottom:22px}.head .eyebrow{margin-bottom:6px}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:22px;transition:.22s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 16px 36px #12251a12}
+.card h3{font-size:18px;margin-bottom:8px;color:var(--acc)}.card p{color:var(--dim);font-size:14px}.card b{color:var(--ink)}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:24px}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+label{font-size:11px;letter-spacing:1px;color:var(--dim);display:block;margin-bottom:6px;font-weight:700}
+input{font:inherit;width:100%;padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus{outline:none;border-color:var(--acc)}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:13px}
+.bar .nm{width:130px;flex:none;color:var(--dim)}
+.bar .track{flex:1;height:22px;background:var(--bg2);border-radius:8px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:11px;font-weight:800;font-family:var(--mono)}
+.total{margin-top:14px;font-size:15px}.total b{font-size:26px;color:var(--acc);font-family:var(--mono)}
+.tip{margin-top:8px;font-size:13px;color:var(--acc2)}
+.mount{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:22px;min-height:120px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 22px;text-align:center;color:var(--dim);font-size:13px}
+footer a{color:var(--acc);text-decoration:none;margin:0 6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:700px){.links a:not(.keep){display:none}.hero{padding-top:112px}.bar .nm{width:96px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><a class="logo" href="#gora">eko<b>logia</b></a><div class="links"><a href="#teoria">Theory</a><a href="#praktyka">Ślad węglowy</a><a href="#quiz" class="keep">Quiz</a></div></nav>
+<header class="hero" id="gora">
+  <div class="eyebrow">PRZEDMIOT 05 · ŚRODOWISKO</div>
+  <h1>Zrozum swój<br><em>ślad na Ziemi</em></h1>
+  <p class="lead">Obieg węgla, bioróżnorodność, hierarchia odpadów i energia odnawialna — plus kalkulator, który pokazuje, gdzie naprawdę leży Twój wpływ.</p>
+  <div class="chips"><span class="chip">KLIMAT</span><span class="chip">ODPADY</span><span class="chip">OZE</span><span class="chip">BIORÓŻNORODNOŚĆ</span></div>
+  <div class="row"><a class="btn solid" href="#praktyka">Policz ślad węglowy</a><a class="btn" href="#quiz">Take the quiz</a></div>
+</header>
+<main>
+<section id="teoria">
+  <div class="head rv"><div class="eyebrow">CZTERY SYSTEMY</div><h2>Jak działa planeta</h2></div>
+  <div class="grid">
+    <div class="card rv"><h3>Obieg węgla</h3><p>Rośliny wiążą CO₂ w fotosyntezie, lasy i oceany są <b>pochłaniaczami</b>. Spalanie paliw kopalnych przenosi węgiel z ziemi do atmosfery.</p></div>
+    <div class="card rv"><h3>Bioróżnorodność</h3><p>Różnorodność gatunków i siedlisk daje <b>odporność</b> ekosystemu: zapylanie, oczyszczanie wody, żyzność gleby.</p></div>
+    <div class="card rv"><h3>Hierarchia odpadów</h3><p>Kolejność ma znaczenie: <b>zapobiegaj → użyj ponownie → recykling → odzysk energii → składowanie</b>.</p></div>
+    <div class="card rv"><h3>E energia OZE</h3><p>Wiatr, słońce, woda i geotermia nie spalają paliwa. Kluczowe są też <b>efektywność</b> i magazynowanie energii.</p></div>
+  </div>
+</section>
+<section id="praktyka">
+  <div class="head rv"><div class="eyebrow">KALKULATOR SZACUNKOWY</div><h2>Roczny ślad węglowy — cztery źródła</h2></div>
+  <div class="panel rv">
+    <div class="inputs">
+      <div><label for="km">SAMOCHÓD (KM / ROK)</label><input id="km" type="number" min="0" max="60000" value="8000"></div>
+      <div><label for="kwh">PRĄD (KWH / MIESIĄC)</label><input id="kwh" type="number" min="0" max="3000" value="180"></div>
+      <div><label for="meat">DNI Z MIĘSEM / TYDZIEŃ</label><input id="meat" type="number" min="0" max="7" value="4"></div>
+      <div><label for="fly">LOTY SAMOLOTEM / ROK</label><input id="fly" type="number" min="0" max="20" value="1"></div>
+    </div>
+    <div id="bars"></div>
+    <div class="total">Razem szacunkowo: <b id="total">0</b> ton CO₂ / rok</div>
+    <div class="tip" id="tip"></div>
+  </div>
+</section>
+<section id="quiz">
+  <div class="head rv"><div class="eyebrow">TEST YOURSELF</div><h2>Quiz ekologiczny</h2></div>
+  <div class="mount rv" id="quizBox">Enable JavaScript to run the quiz.</div>
+</section>
+</main>
+<footer>Wartości szacunkowe,仅供 edukacyjnie · <a href="edu-technika.html">Technika</a><a href="edu-sport.html">Sport</a><a href="edu-prawo.html">Prawo</a></footer>
+<script src="scripts/quiz-engine.js"></script>
+<script src="scripts/flashcards.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const F={car:0.17,kwh:0.72,meat:2.6,fly:250};
+function calc(){
+ const km=Math.max(0,+$('#km').value||0),kwh=Math.max(0,+$('#kwh').value||0),meat=Math.min(7,Math.max(0,+$('#meat').value||0)),fly=Math.max(0,+$('#fly').value||0);
+ const parts=[['Samochód',km*F.car],['Prąd',kwh*12*F.kwh],['Dieta mięsna',meat*52*F.meat],['Loty',fly*F.fly]];
+ const total=parts.reduce((s,p)=>s+p[1],0),max=Math.max(1,...parts.map(p=>p[1]));
+ $('#bars').innerHTML=parts.map(p=>'<div class="bar"><span class="nm">'+p[0]+'</span><div class="track"><div class="fill" style="width:'+(p[1]/max*100)+'%">'+(p[1]/1000).toFixed(2)+' t</div></div></div>').join('');
+ $('#total').textContent=(total/1000).toFixed(2);
+ const big=parts.slice().sort((a,b)=>b[1]-a[1])[0];
+ $('#tip').textContent=total?'Największy udział: '+big[0]+'. To tu zmiana da najszybszy efekt — współczynniki są uśrednione i służą wyłącznie celom edukacyjnym.':'Ustaw wartości powyżej, aby zobaczyć szacunek.';
+}
+['km','kwh','meat','fly'].forEach(id=>$('#'+id).oninput=calc);calc();
+window.QuizEngine&&QuizEngine.create({mount:'#quizBox',storeKey:'edu.eko.quiz',time:25,questions:[
+{q:'Do którego pojemnika trafia papier?',a:['żółtego','niebieskiego','zielonego','brązowego'],c:1,why:'Niebieski — papier; żółty — metale i tworzywa; zielony — szkło; brązowy — bio.'},
+{q:'Który gaz jest głównym antropogenicznym gazem cieplarnianym?',a:['tlen','dwutlenek węgla','azot','hel'],c:1,why:'CO₂ ze spalania paliw kopalnych odpowiada za największą część wymuszenia radiacyjnego.'},
+{q:'Co jest pierwsze w hierarchii postępowania z odpadami?',a:['recykling','spalanie','zapobieganie powstawaniu','składowanie'],c:2,why:'Najlepszy odpad to ten, który nie powstał.'},
+{q:'Które źródło jest odnawialne?',a:['węgiel kamienny','gaz ziemny','wiatr','ropa naftowa'],c:2,why:'Energia wiatru odnawia się w skali dni, paliwa kopalne — milionów lat.'},
+{q:'Kompostowanie odpadów bio:',a:['zwiększa ilość odpadów zmieszanych','zmniejsza masę odpadów i wzbogaca glebę','jest szkodliwe dla gleby','wymaga plastiku'],c:1,why:'Kompost wraca do obiegu materii jako próchnica.'},
+{q:'Bioróżnorodność oznacza:',a:['liczbę ludzi na Ziemi','różnorodność gatunków, genów i ekosystemów','ilość lasów w Europie','liczbę parków narodowych'],c:1,why:'To trzy poziomy różnorodności biologicznej, kluczowe dla stabilności ekosystemów.'}]});
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>20),{passive:true});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const ls=[...document.querySelectorAll('.links a')];const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+x.target.id))}),{rootMargin:'-45% 0px -50%'});document.querySelectorAll('section[id]').forEach(s=>so.observe(s));}
+else document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>

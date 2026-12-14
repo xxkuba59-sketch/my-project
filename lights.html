@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIGHTS.OUT · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#b44dff18,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(440px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.cell{width:56px;height:56px;border-radius:12px;border:2px solid var(--line);background:#0a1122;cursor:pointer;transition:.18s;box-shadow:inset 0 0 14px #000}
+.cell.on{background:radial-gradient(circle at 50% 40%,#dfffe0,#8dff3a 70%);border-color:var(--green);box-shadow:0 0 24px #8dff3a88,inset 0 0 10px #fff5}
+.cell.sel{outline:2px solid var(--cyan);outline-offset:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.msg{text-align:center;font-size:12px;min-height:20px;color:var(--amber)}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e4;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:300px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>LIGHTS.OUT</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">LEVEL</span><span class="v cy" id="lvl">1</span></div>
+<div class="stat"><span class="k">RUCHY</span><span class="v" id="moves">0</span></div>
+<div class="stat"><span class="k">PAR</span><span class="v cy" id="par">0</span></div>
+<div class="stat"><span class="k">POINTS</span><span class="v best" id="score">000000</span></div>
+</div>
+<section class="stage">
+<div class="grid" id="grid"></div>
+<div class="msg" id="msg"></div>
+<div class="row"><button class="btn" id="hintBtn">💡 PODPOWIEDŹ (−50)</button><button class="btn pink" id="reshuffle">🎲 WYMIESZAJ</button></div>
+<div id="readyOv" class="overlay"><h2>LIGHTS.OUT</h2><p>Zgaś wszystkie neonowe lampki. Kliknięcie pola przełącza je wraz z sąsiadami (krzyż). Poziomy rosną — coraz więcej świateł do zgaszenia w limicie par.</p><button id="startBtn" class="btn primary">▶ START</button><p class="hint">STRZAŁKI + SPACJA LUB DOTYK · KAŻDY LEVEL JEST ROZWIĄZYWALNY</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">CIEMNOŚĆ!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ OD NOWA</button></div>
+</section>
+<p class="hint">PODPOWIEDŹ PODŚWIETLA POLE, KTÓRE WARTO KLIKNĄĆ</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),tog:()=>note(500,700,.06,'triangle',.11),off:()=>note(700,400,.07,'triangle',.1),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)},lvl:()=>{note(440,660,.1,'square',.13);note(660,880,.14,'square',.12,.1)}};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const N=5;
+let state='ready',lights,solPresses,moves,par,lvl=1,score=0,sel={r:2,c:2},hintIdx=null;
+function buildGrid(){const g=$('grid');g.innerHTML='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=document.createElement('div');d.className='cell';d.dataset.i=r*N+c;d.onclick=()=>{sel={r,c};press(r,c)};g.appendChild(d)}}
+function scramble(n){lights=Array(N*N).fill(0);solPresses=[];const used=new Set();let k=0,guard=0;
+ while(k<n&&guard<500){guard++;const i=(Math.random()*N*N)|0;if(used.has(i))continue;used.add(i);apply(i,true);solPresses.push(i);k++}
+ par=n}
+function apply(i,init){const r=(i/N)|0,c=i%N;const flip=[i];if(r>0)flip.push(i-N);if(r<N-1)flip.push(i+N);if(c>0)flip.push(i-1);if(c<N-1)flip.push(i+1);
+ flip.forEach(f=>lights[f]^=1);if(!init)sfx.tog()}
+function render(){const cells=$('grid').children;for(let i=0;i<N*N;i++){const r=(i/N)|0,c=i%N;
+ cells[i].className='cell'+(lights[i]?' on':'')+(sel.r===r&&sel.c===c?' sel':'')+(hintIdx===i?' sel':'')}
+ $('lvl').textContent=lvl;$('moves').textContent=moves;$('par').textContent=par;$('score').textContent=fmt(score)}
+function press(r,c){if(state!=='play')return;const i=r*N+c;apply(i);moves++;hintIdx=null;render();
+ if(lights.every(v=>!v)){const pts=Math.max(50,300-(moves-par)*15)+lvl*50;score+=pts;sfx.win();
+  $('msg').textContent='ZGASZONE! +'+pts+' PKT';$('msg').style.color='var(--green)';state='trans';
+  setTimeout(()=>{lvl++;moves=0;scramble(Math.min(2+lvl,9));state='play';sfx.lvl();$('msg').textContent='LEVEL '+lvl;$('msg').style.color='var(--amber)';render()},1100)}}
+function hint(){if(state!=='play')return;const remaining=solPresses.filter(i=>needPress(i));
+ const i=remaining.length?remaining[0]:solPresses[0];hintIdx=i;score=Math.max(0,score-50);sfx.click();render();$('msg').textContent='PODPOWIEDŹ: PODŚWIETLONE POLE (−50)';$('msg').style.color='var(--cyan)'}
+function needPress(i){const r=(i/N)|0,c=i%N;const sim=lights.slice();const flip=[i];if(r>0)flip.push(i-N);if(r<N-1)flip.push(i+N);if(c>0)flip.push(i-1);if(c<N-1)flip.push(i+1);
+ flip.forEach(f=>sim[f]^=1);const on=sim.filter(v=>v).length,now=lights.filter(v=>v).length;return on<now}
+function start(){lvl=1;score=0;moves=0;state='play';hide(readyOv);hide(overOv);$('msg').textContent='LEVEL 1';$('msg').style.color='var(--amber)';scramble(3);render()}
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key;
+ if(k==='ArrowUp'){e.preventDefault();sel.r=Math.max(0,sel.r-1);render()}else if(k==='ArrowDown'){e.preventDefault();sel.r=Math.min(N-1,sel.r+1);render()}
+ else if(k==='ArrowLeft'){e.preventDefault();sel.c=Math.max(0,sel.c-1);render()}else if(k==='ArrowRight'){e.preventDefault();sel.c=Math.min(N-1,sel.c+1);render()}
+ else if(k===' '){e.preventDefault();press(sel.r,sel.c)}else if(k.toLowerCase()==='r')start()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+$('hintBtn').onclick=hint;$('reshuffle').onclick=()=>{if(state==='play'){moves=0;scramble(par);render();sfx.click()}};
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+buildGrid();scramble(3);state='ready';render();$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>

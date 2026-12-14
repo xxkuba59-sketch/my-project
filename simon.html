@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIMON.SEQ · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 50% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at 110% 110%,#ff2e7e14,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.brand:hover{text-shadow:0 0 12px var(--green)}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}
+.title b{color:var(--ink)}.cursor{color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:12px;letter-spacing:1px;transition:.15s;touch-action:manipulation}
+.btn:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 14px #8dff3a33;transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.primary:hover{color:#04140a;box-shadow:0 0 24px #8dff3a66}
+.btn.pink:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px #ff2e7e33}
+.wrap{width:min(440px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:62px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:18px;font-weight:700;color:var(--green);text-shadow:0 0 12px #8dff3a55}
+.v.best{color:var(--amber);text-shadow:0 0 12px #ffc23355}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:12px;box-shadow:0 0 44px #19e6c814,inset 0 0 60px #00000088}
+.stage.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translate(-5px,2px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,-2px)}}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+.pad{aspect-ratio:1;border-radius:18px;border:2px solid var(--c);background:var(--c);opacity:.32;cursor:pointer;transition:opacity .09s,box-shadow .09s,transform .09s;touch-action:manipulation;position:relative}
+.pad:active{transform:scale(.97)}
+.pad.lit{opacity:1;box-shadow:0 0 44px var(--c),inset 0 0 30px #ffffff44}
+.pad .key{position:absolute;top:10px;left:12px;font-family:var(--mono);font-weight:800;font-size:13px;color:#04140a;background:#ffffff55;border-radius:6px;padding:2px 7px}
+.p0{--c:#8dff3a}.p1{--c:#ff2e7e}.p2{--c:#33d6ff}.p3{--c:#ffc233}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:118px;height:118px;border-radius:50%;background:#060a13;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;box-shadow:0 0 30px #000000aa}
+.core .rn{font-size:30px;font-weight:800;color:var(--green);text-shadow:0 0 14px #8dff3a66}
+.core .st{font-size:9px;letter-spacing:2px;color:var(--dim)}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(22px,6vw,32px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink);text-shadow:0 0 20px #ff2e7e88}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:320px}
+.hint{font-size:10px;letter-spacing:1px;color:#5f7396;text-align:center;line-height:1.8}
+footer{padding:8px 16px 20px;color:#5f7396;font-size:10px;letter-spacing:1px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--green)}
+@media(max-width:430px){.title{display:none}.core{width:96px;height:96px}.core .rn{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a>
+  <span class="title"><b>SIMON.SEQ</b> v1.0<span class="cursor">▮</span></span>
+  <button id="muteBtn" class="btn" aria-pressed="false">🔊 SOUND ON</button>
+</header>
+<main class="wrap">
+  <div class="hud">
+    <div class="stat"><span class="k">SCORE</span><span class="v" id="score">0</span></div>
+    <div class="stat"><span class="k">BEST</span><span class="v best" id="best">0</span></div>
+    <button id="restartBtn" class="btn pink" aria-label="Restart">↻</button>
+  </div>
+  <section class="stage" id="stage" aria-label="Simon pads">
+    <div class="pads">
+      <button class="pad p0" data-p="0" aria-label="Green pad"><span class="key">1</span></button>
+      <button class="pad p1" data-p="1" aria-label="Pink pad"><span class="key">2</span></button>
+      <button class="pad p2" data-p="2" aria-label="Cyan pad"><span class="key">3</span></button>
+      <button class="pad p3" data-p="3" aria-label="Amber pad"><span class="key">4</span></button>
+      <div class="core"><span class="rn" id="round">0</span><span class="st" id="status">READY</span></div>
+    </div>
+    <div id="readyOv" class="overlay">
+      <h2>SIMON.SEQ</h2>
+      <p>Watch the neon sequence, then repeat it. One new color every round, faster and faster. One mistake ends the run.</p>
+      <button id="startBtn" class="btn primary">▶ PRESS START</button>
+      <p class="hint">TAP PADS · KEYS 1-4 OR Q W A S · R RESTART · M MUTE</p>
+    </div>
+    <div id="overOv" class="overlay hidden"><h2 class="dead">WRONG PAD!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+  </section>
+  <p class="hint">MEMORIZE THE ORDER · SOUND HELPS — EACH COLOR HAS ITS OWN TONE</p>
+</main>
+<footer><span>© 2026 REJONOWY_OTOCZAK</span><a href="index.html">HOME</a><a href="game.html">SNAKE</a><a href="memory.html">MEMORY</a><a href="about.html">ABOUT</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=el=>el.classList.remove('hidden'),hide=el=>el.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv'),stage=$('stage');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const FREQ=[330,392,523,659];
+const sfx={click:()=>note(900,700,.05,'square',.1),pad:i=>note(FREQ[i],FREQ[i],.28,'triangle',.2),err:()=>note(180,60,.55,'sawtooth',.22),good:()=>note(880,1100,.08,'triangle',.1),start:()=>{note(440,660,.1,'triangle',.13);note(660,990,.15,'triangle',.13,.09)}};
+function paintMute(){$('muteBtn').textContent=muted?'🔇 SOUND OFF':'🔊 SOUND ON';$('muteBtn').setAttribute('aria-pressed',String(muted))}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+let best=+store.get('kuba.simon.best','0')||0;
+let state='ready',seq=[],userIdx=0,accepting=false,score=0,gen=0,overTimer=null;
+const pads=[...document.querySelectorAll('.pad')];
+function sync(){$('score').textContent=score;$('best').textContent=Math.max(best,score);$('round').textContent=seq.length}
+function status(t){$('status').textContent=t}
+function flash(i,dur){pads[i].classList.add('lit');sfx.pad(i);const g=gen;setTimeout(()=>{if(g===gen)pads[i].classList.remove('lit')},dur)}
+function reset(){gen++;clearTimeout(overTimer);seq=[];userIdx=0;accepting=false;score=0;pads.forEach(p=>p.classList.remove('lit'));status('READY');sync()}
+function start(){reset();state='play';hide(readyOv);hide(overOv);sfx.start();const g=gen;setTimeout(()=>{if(g===gen)nextRound()},600)}
+function nextRound(){if(state!=='play')return;seq.push(Math.floor(Math.random()*4));sync();accepting=false;status('WATCH');
+ const dur=Math.max(170,430-seq.length*18),gap=dur+130,g=gen;
+ seq.forEach((p,i)=>{setTimeout(()=>{if(g!==gen||state!=='play')return;flash(p,dur)},600+i*gap)});
+ setTimeout(()=>{if(g!==gen||state!=='play')return;accepting=true;userIdx=0;status('YOUR TURN')},600+seq.length*gap+150)}
+function shake(){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
+function fail(){accepting=false;state='over';status('MISS');sfx.err();shake();
+ const pb=best;if(score>best){best=score;store.set('kuba.simon.best',String(best))}
+ $('finalLine').innerHTML='YOU REPEATED <b style="color:var(--green)">'+score+'</b> ROUND'+(score===1?'':'S')+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>BEST '+best;
+ sync();const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},650)}
+function press(i){if(state!=='play'||!accepting)return;flash(i,180);
+ if(i===seq[userIdx]){userIdx++;
+  if(userIdx===seq.length){accepting=false;score=seq.length;sync();sfx.good();status('NICE!');const g=gen;setTimeout(()=>{if(g===gen&&state==='play')nextRound()},700)}}
+ else fail()}
+pads.forEach(p=>p.addEventListener('pointerdown',e=>{e.preventDefault();press(+p.dataset.p)}));
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();const map={'1':0,'2':1,'3':2,'4':3,q:0,w:1,a:2,s:3};
+ if(k in map){e.preventDefault();if(!e.repeat)press(map[k])}
+ else if(k==='r')start();
+ else if(k==='m')$('muteBtn').click();
+ else if(k===' '||k==='enter'){if(state!=='play'){e.preventDefault();start()}}});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')start()});
+reset();paintMute();
+</script>
+</body>
+</html>

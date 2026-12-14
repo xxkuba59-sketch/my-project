@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Historia sztuki: epoki od starożytności do modernizmu. Interaktywna oś czasu, quiz i fiszki.">
+<title>Historia sztuki — oś epok</title>
+<style>
+:root{--bg:#14100c;--bg2:#1c1712;--panel:#221b14;--line:#3b2f22;--ink:#f6ece0;--dim:#b5a28b;--acc:#d4a24e;--acc2:#c0562f;--ok:#7fb069;--bad:#e05252;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,'Segoe UI',Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 460px at 88% -10%,#d4a24e1f,transparent 62%),radial-gradient(620px 420px at -8% 106%,#c0562f1c,transparent 60%)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:9px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;transition:.3s;border-bottom:1px solid transparent}
+nav.sc{background:#14100cf2;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-family:var(--serif);font-size:19px;color:var(--acc);text-decoration:none;letter-spacing:1px}
+.links{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--dim);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:99px;transition:.2s}
+.links a:hover{color:var(--ink);background:#d4a24e1a}.links a.on{color:#14100c;background:var(--acc)}
+.btn{display:inline-block;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;padding:12px 22px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 12px 30px #00000070}
+.btn.solid{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#14100c;border:0;font-weight:700}
+.hero{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:130px 22px 44px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--acc2);font-weight:700;margin-bottom:12px}
+h1{font-family:var(--serif);font-size:clamp(38px,7vw,64px);line-height:1.06}
+h1 em{color:var(--acc)}
+.lead{color:var(--dim);font-size:17px;max-width:620px;margin:16px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-size:11px;letter-spacing:1px;color:var(--acc);border:1px solid #d4a24e40;background:#d4a24e0f;padding:6px 12px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:52px 22px;scroll-margin-top:74px}
+.head{margin-bottom:22px}.head .eyebrow{margin-bottom:6px}
+h2{font-family:var(--serif);font-size:clamp(26px,4vw,36px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transition:.22s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 18px 40px #00000070}
+.card h3{font-family:var(--serif);font-size:19px;margin-bottom:8px;color:var(--acc)}.card p{color:var(--dim);font-size:14px}.card b{color:var(--ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.epoch{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:center;margin-bottom:18px}
+.art{height:180px;border-radius:14px;border:1px solid var(--line);transition:background .5s}
+.epoch h3{font-family:var(--serif);font-size:26px;color:var(--acc)}
+.epoch .yrs{font-size:12px;letter-spacing:2px;color:var(--acc2);margin-bottom:8px}
+.epoch p{color:var(--dim);font-size:14px;margin-bottom:8px}
+.epoch .work{font-size:13px;color:var(--ink);font-style:italic}
+input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:6px;letter-spacing:1px}
+.mount{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;min-height:120px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 22px;text-align:center;color:var(--dim);font-size:13px}
+footer a{color:var(--acc);text-decoration:none;margin:0 6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:700px){.links a:not(.keep){display:none}.hero{padding-top:112px}.epoch{grid-template-columns:1fr}.art{height:150px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><a class="logo" href="#gora">ARS·hist</a><div class="links"><a href="#teoria">Theory</a><a href="#praktyka">Oś epok</a><a href="#quiz">Quiz</a><a href="#fiszki" class="keep">Flashcards</a></div></nav>
+<header class="hero" id="gora">
+  <div class="eyebrow">PRZEDMIOT 03 · HISTORIA SZTUKI</div>
+  <h1>Siedem epok,<br><em>jedna oś czasu</em></h1>
+  <p class="lead">Od harmonii starożytności po rozbitą formę kubizmu. Przesuwaj suwak i obserwuj, jak zmienia się styl, temat i sposób patrzenia na człowieka.</p>
+  <div class="chips"><span class="chip">STAROŻYTNOŚĆ</span><span class="chip">RENESANS</span><span class="chip">BAROK</span><span class="chip">MODERNIZM</span></div>
+  <div class="row"><a class="btn solid" href="#praktyka">Przesuń oś czasu</a><a class="btn" href="#quiz">Rozpoznaj epokę</a></div>
+</header>
+<main>
+<section id="teoria">
+  <div class="head rv"><div class="eyebrow">JAK CZYTAĆ DZIEŁO</div><h2>Cztery klucze do analizy</h2></div>
+  <div class="grid">
+    <div class="card rv"><h3>Kompozycja</h3><p>Układ elementów: <b>symetria</b> daje spokój, <b>przekątna</b> ruch, <b>piramida</b> stabilność — jak w „Dawidzie" Michała Anioła.</p></div>
+    <div class="card rv"><h3>Światło</h3><p>Renesans rozprowadza je równomiernie, barokowy <b>chiaroscuro</b> tnie scenę kontrastem — Caravaggio buduje nim dramat.</p></div>
+    <div class="card rv"><h3>Kolor</h3><p>Impresjoniści kładą plamy barwne obok siebie, zamiast mieszać na palecie — oko widza miesza je samo.</p></div>
+    <div class="card rv"><h3>Temat</h3><p>Średniowiecze: sacrum. Renesans: człowiek. Romantyzm: uczucie i natura. Modernizm: sama forma i pytanie o sztukę.</p></div>
+  </div>
+</section>
+<section id="praktyka">
+  <div class="head rv"><div class="eyebrow">INTERAKTYWNA OŚ</div><h2>Przesuń suwak przez epoki</h2></div>
+  <div class="panel rv">
+    <div class="epoch"><div class="art" id="art"></div><div><div class="yrs" id="yrs"></div><h3 id="name"></h3><p id="desc"></p><div class="work" id="work"></div></div></div>
+    <input type="range" id="slider" min="0" max="6" value="2" aria-label="Wybór epoki">
+    <div class="ticks"><span>STAROŻ.</span><span>ŚREDN.</span><span>RENES.</span><span>BAROK</span><span>ROMANT.</span><span>IMPRES.</span><span>MODERN.</span></div>
+  </div>
+</section>
+<section id="quiz">
+  <div class="head rv"><div class="eyebrow">TEST YOURSELF</div><h2>Quiz z historii sztuki</h2></div>
+  <div class="mount rv" id="quizBox">Enable JavaScript to run the quiz.</div>
+</section>
+<section id="fiszki">
+  <div class="head rv"><div class="eyebrow">REVIEW</div><h2>Flashcards: pojęcia i dzieła</h2></div>
+  <div class="mount rv" id="fcBox">Enable JavaScript to run the flashcards.</div>
+</section>
+</main>
+<footer>Materiał edukacyjny · <a href="edu-filozofia.html">Filozofia</a><a href="edu-polski.html">Polski</a><a href="edu-muzyka.html">Muzyka</a></footer>
+<script src="scripts/quiz-engine.js"></script>
+<script src="scripts/flashcards.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const EPOCHS=[
+{n:'Starożytność',y:'VIII w. p.n.e. – V w. n.e.',d:'Idealne proporcje, kanon ciała, porządek kolumn: dorycka, jońska, koryncka. Sztuka służy wspólnocie i bogom.',w:'Partenon w Atenach · Dyskobol Myrona',bg:'linear-gradient(160deg,#e8dcc0,#b9a67e 55%,#7d6a45)'},
+{n:'Średniowiecze',y:'V – XV w.',d:'Symbol zamiast realizmu, złote tła, hieratyzm. Romańskie masywne łuki, gotyckie strzeliste sklepienia i witraże.',w:'Katedra w Chartres · ikony bizantyjskie',bg:'linear-gradient(160deg,#2b3a6b,#7b2d3a 60%,#d4a24e)'},
+{n:'Renesans',y:'XV – XVI w.',d:'Powrót do antyku, perspektywa linearna, człowiek w centrum. Anatomia i geometria podporządkowane harmonii.',w:'Leonardo da Vinci „Mona Lisa" · Michał Anioł „Dawid"',bg:'linear-gradient(160deg,#c9a227,#7a8b5a 50%,#3f5d52)'},
+{n:'Barok',y:'XVII – pocz. XVIII w.',d:'Ruch, teatralność, silne światłocienie. Sztuka ma poruszać widza i przekonywać — stąd monumentalne ołtarze.',w:'Caravaggio „Powołanie św. Mateusza" · Bernini',bg:'radial-gradient(circle at 30% 25%,#f0c469,#7a2f16 45%,#140d08)'},
+{n:'Romantyzm',y:'koniec XVIII – poł. XIX w.',d:'Uczucie, indywidualizm, potęga natury i dramat historii. Mgła, ruiny, samotny wędrowiec.',w:'C.D. Friedrich „Wędrowiec nad morzem mgły"',bg:'linear-gradient(180deg,#5c6b8a,#93a3b8 45%,#2f3a4a)'},
+{n:'Impresjonizm',y:'1860–1890',d:'Chwila, światło i plener. Widoczny pędzel, barwy dzielone, codzienne tematy zamiast wielkich narracji.',w:'Claude Monet „Impresja, wschód słońca"',bg:'linear-gradient(150deg,#f4a261,#e9c46a 40%,#6aa9c9)'},
+{n:'Modernizm / kubizm',y:'XX w.',d:'Rozbicie formy na geometryczne płaszczyzny, wiele punktów widzenia naraz. Sztuka pyta o własne reguły.',w:'Pablo Picasso „Panny z Awinionu" · „Guernica"',bg:'linear-gradient(135deg,#8d99ae 0 33%,#2b2d42 33% 66%,#c0562f 66%)'}];
+function showEpoch(){const e=EPOCHS[+$('#slider').value];$('#name').textContent=e.n;$('#yrs').textContent=e.y;$('#desc').textContent=e.d;$('#work').textContent=e.w;$('#art').style.background=e.bg}
+$('#slider').oninput=showEpoch;showEpoch();
+window.QuizEngine&&QuizEngine.create({mount:'#quizBox',storeKey:'edu.sztuka.quiz',time:25,questions:[
+{q:'Kto namalował „Mona Lisę"?',a:['Michał Anioł','Leonardo da Vinci','Rafael Santi','Botticelli'],c:1,why:'Leonardo da Vinci, ok. 1503–1519, dziś w Luwrze.'},
+{q:'Chiaroscuro to:',a:['malowanie na mokrym tynku','silny kontrast światła i cienia','technika mozaiki','perspektywa powietrzna'],c:1,why:'Światłocień — mistrzem tej techniki był Caravaggio.'},
+{q:'Która epoka stawia człowieka w centrum świata?',a:['średniowiecze','renesans','romantyzm','barok'],c:1,why:'Humanizm renesansowy — „człowiek miarą wszechrzeczy".'},
+{q:'„Impresja, wschód słońca" to dzieło:',a:['Maneta','Moneta','Degasa','Renoira'],c:1,why:'Claude Monet, 1872 — obraz dał nazwę całemu nurtowi.'},
+{q:'Fresk to malarstwo:',a:['na płótnie olejne','na mokrym tynku','na desce temperą','na szkle'],c:1,why:'Fresk wykonuje się pigmentami na świeżym, wilgotnym tynku.'},
+{q:'Kubizm rozkłada przedmiot na:',a:['plamy światła','geometryczne płaszczyzny','drobne kropki','falujące linie'],c:1,why:'Kubizm pokazuje wiele perspektyw jednocześnie w formie brył.'}]});
+window.Flashcards&&Flashcards.create({mount:'#fcBox',storeKey:'edu.sztuka.fc',cards:[
+{f:'Kontrapposto',b:'Sposób ustawienia postaci: ciężar na jednej nodze, biodra i barki skręcone przeciwnie.',tag:'RZEŹBA'},
+{f:'Perspektywa linearna',b:'Konstrukcja głębi na płaszczyźnie za pomocą linii zbiegających się w punkcie na horyzoncie.',tag:'RENESANS'},
+{f:'Chiaroscuro',b:'Silny kontrast światła i cienia budujący dramatyzm sceny.',tag:'BAROK'},
+{f:'Pointylizm',b:'Technika drobnych kropek czystej barwy, mieszanych optycznie przez oko widza.',tag:'NEOIMPRESJONIZM'},
+{f:'Secesja',b:'Art nouveau: falista linia, motywy roślinne, dekoracyjność (ok. 1890–1910).',tag:'MODERNIZM'},
+{f:'Gotyk',b:'Strzeliste łuki, sklepienia krzyżowo-żebrowe, witraże i przypory.',tag:'ŚREDNIOWIECZE'},
+{f:'Impresjonizm',b:'Nurt chwytający ulotne światło i chwilę, malowany w plenerze.',tag:'XIX WIEK'},
+{f:'Guernica',b:'Antywojenny obraz Picassa z 1937 r., monochromatyczny, kubistyczno-ekspresyjny.',tag:'XX WIEK'}]});
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>20),{passive:true});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const ls=[...document.querySelectorAll('.links a')];const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+x.target.id))}),{rootMargin:'-45% 0px -50%'});document.querySelectorAll('section[id]').forEach(s=>so.observe(s));}
+else document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Język polski: ortografia, fleksja, środki stylistyczne i składnia. Interaktywna odmiana, quiz i fiszki.">
+<title>Język polski — praktyczny przewodnik</title>
+<style>
+:root{--bg:#f7f2e8;--bg2:#efe6d6;--panel:#fffdf7;--line:#e3d7c1;--ink:#231c13;--dim:#7c6b55;--acc:#c0392b;--acc2:#b8860b;--ok:#2f7d4f;--bad:#c0392b;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,'Segoe UI',Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(700px 420px at 88% -8%,#c0392b14,transparent 60%),radial-gradient(620px 420px at -8% 105%,#b8860b14,transparent 60%)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:9px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;transition:.3s;border-bottom:1px solid transparent}
+nav.sc{background:#f7f2e8f2;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink);text-decoration:none}.logo b{color:var(--acc)}
+.links{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--dim);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:99px;transition:.2s}
+.links a:hover{color:var(--ink);background:#c0392b12}.links a.on{color:#fff;background:var(--acc)}
+.btn{display:inline-block;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;padding:12px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 10px 26px #231c1314}
+.btn.solid{background:linear-gradient(135deg,var(--acc),#8e2b20);color:#fff;border:0}
+.hero{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:132px 22px 48px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--acc2);font-weight:700;margin-bottom:12px}
+h1{font-family:var(--serif);font-size:clamp(38px,7vw,64px);line-height:1.06;font-weight:700}
+h1 em{color:var(--acc)}
+.lead{color:var(--dim);font-size:17px;max-width:620px;margin:16px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-size:11px;letter-spacing:1px;color:var(--acc2);border:1px solid #b8860b40;background:#b8860b0f;padding:6px 12px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:52px 22px;scroll-margin-top:74px}
+.head{margin-bottom:22px}.head .eyebrow{margin-bottom:6px}
+h2{font-family:var(--serif);font-size:clamp(26px,4vw,36px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:22px;transition:.22s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 16px 36px #231c1312}
+.card h3{font-family:var(--serif);font-size:19px;margin-bottom:8px}.card p{color:var(--dim);font-size:14px}.card b{color:var(--acc)}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:24px}
+label{font-size:12px;letter-spacing:1px;color:var(--dim);display:block;margin-bottom:6px}
+select,input{font:inherit;width:100%;max-width:280px;padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+select:focus,input:focus{outline:none;border-color:var(--acc)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px dashed var(--line)}
+th{color:var(--acc2);font-size:11px;letter-spacing:2px}td:first-child{color:var(--dim)}td b{color:var(--acc)}
+.mount{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:22px;min-height:120px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 22px;text-align:center;color:var(--dim);font-size:13px}
+footer a{color:var(--acc);text-decoration:none;margin:0 6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:700px){.links a:not(.keep){display:none}.hero{padding-top:112px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><a class="logo" href="#gora">polski<b>.</b></a><div class="links"><a href="#teoria">Theory</a><a href="#praktyka">Odmiana</a><a href="#quiz">Quiz</a><a href="#fiszki" class="keep">Flashcards</a></div></nav>
+<header class="hero" id="gora">
+  <div class="eyebrow">PRZEDMIOT 01 · JĘZYK OJCZYSTY</div>
+  <h1>Język polski<br><em>bez tajemnic</em></h1>
+  <p class="lead">Ortografia, siedem przypadków, środki stylistyczne i składnia — zebrane w jednym miejscu, z ćwiczeniami, które sprawdzają wiedzę od razu.</p>
+  <div class="chips"><span class="chip">ORTOGRAFIA</span><span class="chip">FLEKSJA</span><span class="chip">STYLISTYKA</span><span class="chip">SKŁADNIA</span></div>
+  <div class="row"><a class="btn solid" href="#quiz">Sprawdź się w quizie</a><a class="btn" href="#praktyka">Odmień rzeczownik</a></div>
+</header>
+<main>
+<section id="teoria">
+  <div class="head rv"><div class="eyebrow">FUNDAMENTY</div><h2>Cztery filary poprawnej polszczyzny</h2></div>
+  <div class="grid">
+    <div class="card rv"><h3>Ortografia</h3><p><b>rz</b> piszemy po spółgłoskach p, b, t, d, k, g, ch, j, w (prz, brz, trz) oraz gdy wymienia się na r: <i>morze → morski</i>. <b>ó</b> wymienia się na o, e, a: <i>wóz → wozy</i>.</p></div>
+    <div class="card rv"><h3>Fleksja</h3><p>Rzeczownik odmienia się przez <b>7 przypadków</b> i 2 liczby. Przymiotnik zgadza się z rzeczownikiem w rodzaju, liczbie i przypadku.</p></div>
+    <div class="card rv"><h3>Środki stylistyczne</h3><p><b>Metafora</b> przenosi znaczenie, <b>epitet</b> określa, <b>anafora</b> powtarza początek wersu, <b>oksymoron</b> łączy sprzeczności.</p></div>
+    <div class="card rv"><h3>Składnia</h3><p>Zdanie pojedyncze ma jedno orzeczenie. Złożone <b>współrzędnie</b> łączy zdania równorzędne, <b>podrzędnie</b> — nadrzędne z podrzędnym.</p></div>
+  </div>
+</section>
+<section id="praktyka">
+  <div class="head rv"><div class="eyebrow">ĆWICZENIE NA ŻYWO</div><h2>Deklinator: odmiana przez przypadki</h2></div>
+  <div class="panel rv">
+    <label for="word">Wybierz rzeczownik</label>
+    <select id="word"><option value="książka">książka (rodzaj żeński)</option><option value="chłopiec">chłopiec (męskoosobowy)</option><option value="okno">okno (nijaki)</option></select>
+    <table><thead><tr><th>PRZYPADEK</th><th>PYLANIE</th><th>LICZBA POJEDYNCZA</th><th>LICZBA MNOGA</th></tr></thead><tbody id="tbody"></tbody></table>
+  </div>
+</section>
+<section id="quiz">
+  <div class="head rv"><div class="eyebrow">TEST YOURSELF</div><h2>Quiz z języka polskiego</h2></div>
+  <div class="mount rv" id="quizBox">Enable JavaScript to run the quiz.</div>
+</section>
+<section id="fiszki">
+  <div class="head rv"><div class="eyebrow">REVIEW ROZŁOŻONE W TIMEIE</div><h2>Flashcards: środki stylistyczne</h2></div>
+  <div class="mount rv" id="fcBox">Enable JavaScript to run the flashcards.</div>
+</section>
+</main>
+<footer>Materiał edukacyjny · <a href="edu-filozofia.html">Filozofia</a><a href="edu-sztuka.html">Sztuka</a><a href="edu-psychologia.html">Psychologia</a></footer>
+<script src="scripts/quiz-engine.js"></script>
+<script src="scripts/flashcards.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const CASES=[['Mianownik','kto? co?'],['Dopełniacz','kogo? czego?'],['Celownik','komu? czemu?'],['Bierink','kogo? co?'],['Narzędnik','z kim? z czym?'],['Miejscownik','o kim? o czym?'],['Wołacz','o!']];
+const WORDS={książka:[['książka','książki'],['książki','książek'],['książce','książkom'],['książkę','książki'],['książką','książkami'],['książce','książkach'],['książko','książki']],
+chłopiec:[['chłopiec','chłopcy'],['chłopca','chłopców'],['chłopcu','chłopcom'],['chłopca','chłopców'],['chłopcem','chłopcami'],['chłopcu','chłopcach'],['chłopcze','chłopcy']],
+okno:[['okno','okna'],['okna','okien'],['oknu','oknom'],['okno','okna'],['oknem','oknami'],['oknie','oknach'],['okno','okna']]};
+function decline(){const w=WORDS[$('#word').value];$('#tbody').innerHTML=CASES.map((c,i)=>'<tr><td>'+c[0]+'</td><td>'+c[1]+'</td><td><b>'+w[i][0]+'</b></td><td>'+w[i][1]+'</td></tr>').join('')}
+$('#word').onchange=decline;decline();
+window.QuizEngine&&QuizEngine.create({mount:'#quizBox',storeKey:'edu.polski.quiz',time:25,questions:[
+{q:'Ile przypadków ma polski rzeczownik?',a:['5','6','7','8'],c:2,why:'Mianownik, dopełniacz, celownik, biernik, narzędnik, miejscownik i wołacz.'},
+{q:'Która forma jest poprawna?',a:['wziąść','wziąć','wziąńść','wzionść'],c:1,why:'Poprawna forma bezokolicznika to „wziąć" — bez „ś" na końcu.'},
+{q:'„Srebrny księżyc" to przykład:',a:['metafory','epitetu','anafory','oksymoronu'],c:1,why:'Epitet to określenie rzeczownika wyrażone najczęściej przymiotnikiem.'},
+{q:'Na którą sylabę pada akcent w większości polskich wyrazów?',a:['pierwszą','ostatnią','przedostatnią','trzecią od końca'],c:2,why:'Akcent paroksytoniczny — na przedostatnią sylabę, np. ko-LE-ga.'},
+{q:'„Ciemna jasność" to:',a:['oksymoron','onomatopeja','apostrofa','porównanie'],c:0,why:'Oksymoron zestawia wyrazy o sprzecznych znaczeniach.'},
+{q:'Zdanie „Kiedy wzeszło słońce, ruszyliśmy w drogę" jest:',a:['pojedyncze','złożone współrzędnie','złożone podrzędnie','równoważnikiem'],c:2,why:'Zdanie okolicznikowe czasu jest podrzędne wobec zdania nadrzędnego.'}]});
+window.Flashcards&&Flashcards.create({mount:'#fcBox',storeKey:'edu.polski.fc',cards:[
+{f:'Metafora (przenośnia)',b:'Nietypowe zestawienie wyrazów, które tworzy nowe znaczenie: „morze gwiazd".',tag:'STYLISTYKA'},
+{f:'Epitet',b:'Określenie rzeczownika, zwykle przymiotnik: „szklana cisza".',tag:'STYLISTYKA'},
+{f:'Anafora',b:'Powtórzenie tego samego słowa lub zwrotu na początku kolejnych wersów.',tag:'STYLISTYKA'},
+{f:'Oksymoron',b:'Zestawienie wyrazów o sprzecznych znaczeniach: „gorący lód".',tag:'STYLISTYKA'},
+{f:'Onomatopeja',b:'Wyraz dźwiękonaśladowczy naśladujący odgłos: „szum", „brzęk".',tag:'STYLISTYKA'},
+{f:'Personifikacja',b:'Nadanie cech ludzkich zjawiskom lub przedmiotom: „wiatr śpiewa".',tag:'STYLISTYKA'},
+{f:'Hiperbola',b:'Celowe wyolbrzymienie: „tysiąc razy ci mówiłem".',tag:'STYLISTYKA'},
+{f:'Apostrofa',b:'Bezpośredni, uroczysty zwrot do osoby, zjawiska lub przedmiotu.',tag:'STYLISTYKA'}]});
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>20),{passive:true});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const ls=[...document.querySelectorAll('.links a')];new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+x.target.id))}),{rootMargin:'-45% 0px -50%'}).observe&&document.querySelectorAll('section[id],header[id]').forEach(s=>{});}
+document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>

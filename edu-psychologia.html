@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Podstawy psychologii: pamięć, uwaga, emocje i błędy poznawcze. Test Stroopa, quiz i fiszki.">
+<title>Podstawy psychologii — jak działa umysł</title>
+<style>
+:root{--bg:#faf7fb;--bg2:#f0e9f4;--panel:#fff;--line:#e6dcea;--ink:#2c2135;--dim:#7d6f88;--acc:#7c3aed;--acc2:#db2777;--ok:#0f9d58;--bad:#db2777;--sans:system-ui,'Segoe UI',Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(720px 460px at 88% -10%,#7c3aed14,transparent 62%),radial-gradient(620px 420px at -8% 106%,#db277712,transparent 60%)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:9px;border:3px solid var(--bg2)}::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 22px;transition:.3s;border-bottom:1px solid transparent}
+nav.sc{background:#faf7fbf2;border-color:var(--line);backdrop-filter:blur(10px)}
+.logo{font-size:18px;font-weight:800;color:var(--ink);text-decoration:none}.logo b{color:var(--acc)}
+.links{display:flex;gap:3px;margin-left:auto;flex-wrap:wrap}
+.links a{color:var(--dim);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:99px;transition:.2s}
+.links a:hover{color:var(--ink);background:#7c3aed12}.links a.on{color:#fff;background:var(--acc)}
+.btn{display:inline-block;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;padding:12px 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 10px 26px #2c213512}
+.btn.solid{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0}
+.hero{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:130px 22px 44px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--acc2);font-weight:700;margin-bottom:12px}
+h1{font-size:clamp(38px,7vw,64px);line-height:1.05;font-weight:800;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--dim);font-size:17px;max-width:620px;margin:16px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{font-size:11px;letter-spacing:1px;color:var(--acc);border:1px solid #7c3aed40;background:#7c3aed0d;padding:6px 12px;border-radius:99px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:52px 22px;scroll-margin-top:74px}
+.head{margin-bottom:22px}.head .eyebrow{margin-bottom:6px}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:22px;transition:.22s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 16px 36px #2c213512}
+.card h3{font-size:18px;margin-bottom:8px;color:var(--acc)}.card p{color:var(--dim);font-size:14px}.card b{color:var(--ink)}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:24px;text-align:center}
+.stroop-word{font-size:clamp(40px,10vw,74px);font-weight:900;letter-spacing:2px;margin:12px 0 18px;min-height:1.2em}
+.stroop-opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.stroop-opts button{font:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 20px;transition:.15s}
+.stroop-opts button:hover{transform:translateY(-2px);border-color:var(--acc)}
+.stroop-info{font-family:var(--mono);font-size:13px;color:var(--dim);margin-top:14px}
+.mount{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:22px;min-height:120px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 22px;text-align:center;color:var(--dim);font-size:13px}
+footer a{color:var(--acc);text-decoration:none;margin:0 6px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:700px){.links a:not(.keep){display:none}.hero{padding-top:112px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><a class="logo" href="#gora">psyche<b>.</b></a><div class="links"><a href="#teoria">Theory</a><a href="#praktyka">Test Stroopa</a><a href="#quiz">Quiz</a><a href="#fiszki" class="keep">Flashcards</a></div></nav>
+<header class="hero" id="gora">
+  <div class="eyebrow">PRZEDMIOT 06 · UMYŚŁ I ZACHOWANIE</div>
+  <h1>Jak działa<br><em>Twój umysł</em></h1>
+  <p class="lead">Pamięć, uwaga, emocje i skróty myślowe, które codziennie podejmują decyzje za Ciebie. Zacznij od testu, który pokazuje konflikt w Twojej głowie.</p>
+  <div class="chips"><span class="chip">PAMIĘĆ</span><span class="chip">UWAGA</span><span class="chip">EMOCJE</span><span class="chip">BŁĘDY POZNAWCZE</span></div>
+  <div class="row"><a class="btn solid" href="#praktyka">Uruchom test Stroopa</a><a class="btn" href="#quiz">Take the quiz</a></div>
+</header>
+<main>
+<section id="teoria">
+  <div class="head rv"><div class="eyebrow">CZTERY OBSZARY</div><h2>Podstawowe mechanizmy</h2></div>
+  <div class="grid">
+    <div class="card rv"><h3>Pamięć</h3><p>Pamięć robocza utrzymuje kilka elementów naraz; <b>hipokamp</b> pomaga przenosić informacje do pamięci długotrwałej. Powtórki rozłożone w czasie działają lepiej niż zakuwanie.</p></div>
+    <div class="card rv"><h3>Uwaga</h3><p>Jest wąskim gardłem: <b>uwaga selektywna</b> wybiera jeden kanał, a podzielność spada przy zadaniach wymagających kontroli.</p></div>
+    <div class="card rv"><h3>Emocje</h3><p>Emocja to reakcja ciała, ocena sytuacji i impuls działania. <b>Nazwanie emocji</b> obniża jej intensywność.</p></div>
+    <div class="card rv"><h3>Błędy poznawcze</h3><p>Mózg używa skrótów. <b>Efekt potwierdzenia</b> każe szukać dowodów na własną rację, <b>kotwiczenie</b> — trzymać się pierwszej liczby.</p></div>
+  </div>
+</section>
+<section id="praktyka">
+  <div class="head rv"><div class="eyebrow">EKSPERYMENT NA SOBIE</div><h2>Test Stroopa — 10 prób</h2></div>
+  <div class="panel rv">
+    <p style="color:var(--dim);font-size:14px">Wskaż <b>kolor czcionki</b>, a nie znaczenie słowa. Klawisze 1–4 też działają.</p>
+    <div class="stroop-word" id="sw">—</div>
+    <div class="stroop-opts" id="so"></div>
+    <div class="stroop-info" id="si">Kliknij „Start", aby rozpocząć pomiar.</div>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn solid" id="sstart">▶ Start testu</button></div>
+  </div>
+</section>
+<section id="quiz">
+  <div class="head rv"><div class="eyebrow">TEST YOURSELF</div><h2>Quiz z psychologii</h2></div>
+  <div class="mount rv" id="quizBox">Enable JavaScript to run the quiz.</div>
+</section>
+<section id="fiszki">
+  <div class="head rv"><div class="eyebrow">REVIEW</div><h2>Flashcards: błędy poznawcze</h2></div>
+  <div class="mount rv" id="fcBox">Enable JavaScript to run the flashcards.</div>
+</section>
+</main>
+<footer>Materiał edukacyjny, nie diagnoza · <a href="edu-filozofia.html">Filozofia</a><a href="edu-medycyna.html">Medycyna</a><a href="edu-sport.html">Sport</a></footer>
+<script src="scripts/quiz-engine.js"></script>
+<script src="scripts/flashcards.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const COLORS=[['CZERWONY','#e11d48'],['NIEBIESKI','#2563eb'],['ZIELONY','#16a34a'],['ŻÓŁTY','#ca8a04']];
+let trial=0,times=[],t0=0,running=false,ink=0;
+$('#so').innerHTML=COLORS.map((c,i)=>'<button data-i="'+i+'">'+(i+1)+' · '+c[0]+'</button>').join('');
+function next(){if(trial>=10){finish();return}
+ const word=Math.floor(Math.random()*4);ink=Math.floor(Math.random()*4);
+ $('#sw').textContent=COLORS[word][0];$('#sw').style.color=COLORS[ink][1];
+ $('#si').textContent='Próba '+(trial+1)+'/10 · wskaż kolor czcionki';t0=performance.now()}
+function pick(i){if(!running)return;const ok=i===ink;times.push(performance.now()-t0);if(!ok)errors++;trial++;next()}
+let errors=0;
+function finish(){running=false;const avg=Math.round(times.reduce((a,b)=>a+b,0)/times.length);
+ $('#sw').textContent='✓';$('#sw').style.color='var(--acc)';
+ $('#si').textContent='Średni czas: '+avg+' ms · błędy: '+errors+'/10. Konflikst znaczenia z kolorem spowalnia odpowiedź — to efekt Stroopa.'}
+$('#sstart').onclick=()=>{trial=0;times=[];errors=0;running=true;next()};
+$('#so').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+addEventListener('keydown',e=>{if(/input|select|textarea/i.test(e.target.tagName))return;const n=parseInt(e.key,10);if(running&&n>=1&&n<=4){e.preventDefault();pick(n-1)}});
+window.QuizEngine&&QuizEngine.create({mount:'#quizBox',storeKey:'edu.psy.quiz',time:25,questions:[
+{q:'Efekt Stroopa polega na:',a:['zapamiętywaniu kolorów','konflikcie znaczenia słowa z kolorem czcionki','szybszym czytaniu','lepszej pamięci wzrokowej'],c:1,why:'Automatyczne czytanie koliduje z nazywaniem koloru, co wydłuża czas reakcji.'},
+{q:'Klasyczne warunkowanie opisał:',a:['Pawłow','Freud','Piaget','Asch'],c:0,why:'Iwan Pawłow — dzwonek połączony z pokarmem wywołuje ślinienie.'},
+{q:'Która struktura jest kluczowa dla tworzenia nowych wspomnień?',a:['móżdżek','hipokamp','rdzeń przedłużony','ciało modzelowate'],c:1,why:'Hipokamp uczestniczy w konsolidacji pamięci deklaratywnej.'},
+{q:'Dysonans poznawczy to:',a:['zgodność przekonań','napięcie przy sprzecznych przekonaniach lub zachowaniu','utrata pamięci','rodzaj uwagi'],c:1,why:'Theory Leona Festingera: napięcie motywuje do zmiany przekonań lub uzasadnienia.'},
+{q:'Eksperymenty Ascha dotyczyły:',a:['pamięci','konformizmu','snu','emocji'],c:1,why:'Badania nad uleganiem zdaniu większości mimo oczywistego błędu.'},
+{q:'Powtórki rozłożone w czasie:',a:['są mniej skuteczne niż zakuwanie','zwiększają trwałość pamięci','działają tylko u dzieci','skracają sen'],c:1,why:'Efekt odstępu — krzywa zapominania Ebbinghausa wypłaszcza się przy rozłożonych powtórkach.'}]});
+window.Flashcards&&Flashcards.create({mount:'#fcBox',storeKey:'edu.psy.fc',cards:[
+{f:'Efekt potwierdzenia',b:'Szukanie i wyżej ocenianie informacji zgodnych z własnym przekonaniem.',tag:'POZNAWCZE'},
+{f:'Kotwiczenie',b:'Nadmierna zależność oceny od pierwszej podanej liczby lub informacji.',tag:'POZNAWCZE'},
+{f:'Efekt aureoli',b:'Jedna pozytywna cecha przenosi się na ocenę całej osoby.',tag:'SPOŁECZNE'},
+{f:'Fundamentalny błąd atrybucji',b:'Wyjaśnianie cudzego zachowania charakterem, a własnego — sytuacją.',tag:'SPOŁECZNE'},
+{f:'Heurystyka dostępności',b:'Ocena prawdopodobieństwa na podstawie tego, co łatwo przypomnieć.',tag:'POZNAWCZE'},
+{f:'Efekt utopionych kosztów',b:'Kontynuowanie działania tylko dlatego, że już wiele w nie włożono.',tag:'DECYZJE'},
+{f:'Efekt ramy',b:'Inna decyzja przy identycznej treści opisanej jako zysk lub strata.',tag:'DECYZJE'},
+{f:'Efekt Dunninga-Krugera',b:'Osoby o niskich kompetencjach przeszacowują swoje umiejętności.',tag:'SAMOOCENA'}]});
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>20),{passive:true});
+if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const ls=[...document.querySelectorAll('.links a')];const so=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)ls.forEach(a=>a.classList.toggle('on',a.hash==='#'+x.target.id))}),{rootMargin:'-45% 0px -50%'});document.querySelectorAll('section[id]').forEach(s=>so.observe(s));}
+else document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KRZYŻÓWKA.MINI · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#ffc23316,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(760px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.main{display:flex;gap:16px;flex-wrap:wrap}
+.gridWrap{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:14px;flex-shrink:0}
+.grid{display:grid;gap:4px}
+.cell{width:42px;height:42px;position:relative;border:1px solid var(--line);border-radius:6px;background:#0a1122;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;text-transform:uppercase;cursor:pointer;transition:.1s}
+.cell.block{background:#04070d;border-color:transparent;cursor:default}
+.cell.sel{border-color:var(--cyan);box-shadow:0 0 12px #33d6ff55}
+.cell.hl{background:#12203c}
+.cell.ok{background:#1c4a17;border-color:var(--green);color:var(--green)}
+.cell.bad{background:#3a0f22;border-color:var(--pink);color:var(--pink)}
+.cell .num{position:absolute;top:2px;left:4px;font-size:9px;color:var(--dim);font-weight:400}
+.clues{flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px}
+.clueBox{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px}
+.clueBox h3{font-size:12px;color:var(--amber);letter-spacing:2px;margin-bottom:8px}
+.clueBox li{list-style:none;font-size:12px;color:var(--dim);padding:4px 6px;border-radius:6px;cursor:pointer;line-height:1.5}
+.clueBox li:hover{color:var(--ink);background:#16233f}
+.clueBox li.done{color:var(--green);text-decoration:line-through}
+.clueBox li.active{color:var(--cyan);background:#12203c}
+.msg{text-align:center;font-size:13px;min-height:22px;color:var(--amber)}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e4;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:340px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(max-width:560px){.cell{width:34px;height:34px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>KRZYŻÓWKA.MINI</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">LITERY</span><span class="v cy" id="fill">0/40</span></div>
+<div class="stat"><span class="k">POINTS</span><span class="v" id="score">000000</span></div>
+<div class="stat"><span class="k">BŁĘDY</span><span class="v pk" id="errors">0</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+</div>
+<div class="main">
+<div class="gridWrap"><div class="grid" id="grid"></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="checkBtn">✓ SPRAWDŹ</button><button class="btn pink" id="revealBtn">💡 ODKRYJ LITERĘ</button></div>
+<div class="msg" id="msg" style="margin-top:10px"></div></div>
+<div class="clues">
+<div class="clueBox"><h3>LEVELO</h3><ul id="across"></ul></div>
+<div class="clueBox"><h3>PIONOWO</h3><ul id="down"></ul></div>
+</div></div>
+<div id="readyOv" class="overlay"><h2>KRZYŻÓWKA</h2><p>Klasyczna mini krzyżówka 8×6. Wpisuj litery klikając pola lub pisząc na klawiaturze. Hasła to proste polskie słowa. Sprawdź się i zgarnij punkty.</p><button id="startBtn" class="btn primary">▶ ZACZNIJ</button><p class="hint">STRZAŁKI PORUSZAJĄ · SPACJA ZMIENIA KIERUNEK · LITERY WPISUJĄ SIĘ SAME</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">GRATULACJE!</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),key:()=>note(620,760,.04,'triangle',.08),good:()=>note(660,990,.09,'square',.13),bad:()=>note(220,110,.18,'sawtooth',.14),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)}};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const W=8,H=6;
+const WORDS=[
+{w:'REKIN',r:0,c:0,d:0,cl:'Drapieżna ryba morska'},
+{w:'KOT',r:0,c:2,d:1,cl:'Mruczący domowy pupil'},
+{w:'OKO',r:1,c:2,d:0,cl:'Narząd wzroku'},
+{w:'NOS',r:0,c:4,d:1,cl:'Część twarzy nad ustami'},
+{w:'SER',r:2,c:4,d:0,cl:'Produkt z mleka, np. gouda'},
+{w:'KOC',r:1,c:3,d:1,cl:'Ciepły pled na kolana'},
+{w:'CLO',r:3,c:3,d:0,cl:'Opłata za import towarów'},
+{w:'OSA',r:3,c:5,d:1,cl:'Żądlący owad w pasy'},
+{w:'LAS',r:3,c:4,d:1,cl:'Pełno w nim drzew'},
+{w:'AKT',r:5,c:5,d:0,cl:'Część dramatu'}];
+let best=+store.get('kuba.cross.best','0')||0;
+let grid,sol,numbers,sel={r:0,c:2},dir=0,state='ready',score=0,errors=0,letters=0;
+function build(){grid=Array.from({length:H},()=>Array(W).fill(null));sol=Array.from({length:H},()=>Array(W).fill(null));
+ WORDS.forEach(w=>{for(let i=0;i<w.w.length;i++){const r=w.r+(w.d?i:0),c=w.c+(w.d?0:i);sol[r][c]=w.w[i];grid[r][c]=''}});
+ numbers={};let n=1;const starts=WORDS.slice().sort((a,b)=>a.r-b.r||a.c-b.c);
+ starts.forEach(w=>{const key=w.r+','+w.c;if(!numbers[key])numbers[key]=n++;w.num=numbers[key]})}
+function sync(){$('fill').textContent=letters+'/'+(WORDS.reduce((s,w)=>s+w.w.length,0));$('score').textContent=fmt(score);$('errors').textContent=errors;$('best').textContent=fmt(Math.max(best,score))}
+function render(){$('grid').style.gridTemplateColumns='repeat('+W+',1fr)';const g=$('grid');g.innerHTML='';
+ for(let r=0;r<H;r++)for(let c=0;c<W;c++){const d=document.createElement('div');
+  if(grid[r][c]===null)d.className='cell block';
+  else{d.className='cell';d.textContent=grid[r][c];const nm=numbers[r+','+c];if(nm){const s=document.createElement('span');s.className='num';s.textContent=nm;d.appendChild(s)}
+   if(sel.r===r&&sel.c===c)d.classList.add('sel');
+   else if(inWord(r,c))d.classList.add('hl');
+   d.onclick=()=>{if(sel.r===r&&sel.c===c)dir^=1;sel={r,c};const w=wordAt(r,c);if(w)dir=w.d;render()}}
+  g.appendChild(d)}
+ paintClues();sync()}
+function wordAt(r,c){return WORDS.find(w=>{for(let i=0;i<w.w.length;i++){const wr=w.r+(w.d?i:0),wc=w.c+(w.d?0:i);if(wr===r&&wc===c)return true}return false})}
+function inWord(r,c){const w=wordAt(sel.r,sel.c);if(!w)return false;for(let i=0;i<w.w.length;i++){const wr=w.r+(w.d?i:0),wc=w.c+(w.d?0:i);if(wr===r&&wc===c)return true}return false}
+function paintClues(){$('across').innerHTML='';$('down').innerHTML='';
+ WORDS.forEach(w=>{const li=document.createElement('li');li.textContent=w.num+'. '+w.cl;
+  let done=true;for(let i=0;i<w.w.length;i++){const r=w.r+(w.d?i:0),c=w.c+(w.d?0:i);if(grid[r][c]!==sol[r][c])done=false}
+  if(done)li.classList.add('done');if(wordAt(sel.r,sel.c)===w)li.classList.add('active');
+  li.onclick=()=>{sel={r:w.r,c:w.c};dir=w.d;render()};
+  (w.d?$('down'):$('across')).appendChild(li)})}
+function type(ch){if(state!=='play')return;const w=wordAt(sel.r,sel.c);if(!w)return;sfx.key();
+ grid[sel.r][sel.c]=ch;letters=countLetters();
+ let nr=sel.r+(dir?1:0),nc=sel.c+(dir?0:1);
+ if(sol[nr]!==undefined&&sol[nr][nc]!==null&&sol[nr][nc]!==undefined){sel={r:nr,c:nc}}render()}
+function countLetters(){let n=0;for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(grid[r][c]!=='')n++;return n}
+function check(){if(state!=='play')return;let ok=true,filled=0;
+ for(let r=0;r<H;r++)for(let c=0;c<W;c++){const cell=$('grid').children[r*W+c];if(sol[r][c]===null)continue;
+  if(grid[r][c]===sol[r][c]){cell.classList.add('ok');filled++}else if(grid[r][c]!==''){cell.classList.add('bad');ok=false}else ok=false}
+ if(ok){const pts=500-errors*20;score=Math.max(100,pts);if(score>best){best=score;store.set('kuba.cross.best',String(best))}
+  sfx.win();state='over';setTimeout(()=>{$('overTitle').textContent='ROZWIĄZANO!';$('overTitle').classList.remove('dead');
+   $('finalLine').innerHTML='HASŁA UŁOŻONE, BŁĘDY: '+errors+'<br>POINTS <b style="color:var(--green)">'+fmt(score)+'</b><br>BEST '+fmt(best);show(overOv)},600)}
+ else{errors++;sfx.bad();msg('COŚ JESZCZE NIE GRA…','#ff2e7e');setTimeout(render,400)}sync()}
+function reveal(){if(state!=='play')return;for(let r=0;r<H;r++)for(let c=0;c<W;c++){if(sol[r][c]!==null&&grid[r][c]!==sol[r][c]){grid[r][c]=sol[r][c];errors++;score=Math.max(0,score-10);letters=countLetters();render();msg('ODKRYTO LITERĘ (−10 PKT)','#ffc233');return}}msg('WSZYSTKO WYPEŁNIONE','#8dff3a')}
+function msg(t,c){const m=$('msg');m.textContent=t;m.style.color=c||'var(--amber)'}
+function start(){build();sel={r:0,c:2};dir=1;state='play';score=0;errors=0;letters=0;hide(readyOv);hide(overOv);msg('POWODZENIA!');render()}
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key;
+ if(k.startsWith('Arrow')){e.preventDefault();const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];
+  let r=sel.r,c=sel.c;do{r+=d[0];c+=d[1]}while(r>=0&&r<H&&c>=0&&c<W&&sol[r][c]===null);if(r>=0&&r<H&&c>=0&&c<W){sel={r,c};render()}}
+ else if(k===' '){e.preventDefault();dir^=1;render()}
+ else if(k==='Backspace'){e.preventDefault();grid[sel.r][sel.c]='';letters=countLetters();render()}
+ else if(k==='Enter'){e.preventDefault();check()}
+ else if(k.length===1&&/[a-ząćęłńóśźż]/i.test(k)){e.preventDefault();type(k.toUpperCase())}});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+$('checkBtn').onclick=check;$('revealBtn').onclick=reveal;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+build();render();state='ready';sync();$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>

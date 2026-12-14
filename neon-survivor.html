@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>NEON SURVIVOR · rejonowy_otoczak</title>
+<style>body{margin:0;background:#050510;color:#fff;font-family:system-ui;overflow:hidden}canvas{display:block;margin:auto;background:#0a0a1f;touch-action:none}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,5,16,.85);text-align:center}
+h1{color:#0ff;text-shadow:0 0 20px #0ff;font-size:44px;margin:8px}button{background:#ff2e7e;color:#fff;border:0;padding:14px 34px;font-size:20px;border-radius:12px;cursor:pointer;margin:6px}
+.up{display:block;width:280px;background:#141432;border:1px solid #0ff}.up:hover{background:#1e1e4a}
+#hud{position:fixed;top:8px;left:0;right:0;text-align:center;font-weight:700;text-shadow:0 0 8px #000;pointer-events:none}</style></head>
+<body><div id="hud"></div><canvas id="c" width="720" height="720"></canvas>
+<div id="ui"><h1>NEON SURVIVOR</h1><p>Move with WASD / arrows / touch. Your gun fires on its own.<br>Collect gems, level up, survive the waves.</p><button id="start">▶ PLAY</button></div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d'),hud=document.getElementById('hud'),ui=document.getElementById('ui');
+let W=720,H=720;function rs(){const s=Math.min(innerWidth,innerHeight);cv.style.width=cv.style.height=s+'px'}addEventListener('resize',rs);rs();
+let P,E,B,G,parts,keys={},t0,last,playing=false,paused=false,spawnT;
+const ups=[['Damage +25%',()=>P.dmg*=1.25],['Fire rate +20%',()=>P.rate*=1.2],['Speed +15%',()=>P.spd*=1.15],['Magnet +60%',()=>P.mag*=1.6],['+1 projectile',()=>P.multi++],['Max HP +25 & heal',()=>{P.maxhp+=25;P.hp=Math.min(P.maxhp,P.hp+25)}]];
+function reset(){P={x:360,y:360,r:14,hp:100,maxhp:100,spd:230,dmg:12,rate:2.2,multi:1,mag:70,lvl:1,xp:0,need:5,kills:0,fire:0};E=[];B=[];G=[];parts=[];t0=performance.now();last=t0;spawnT=0}
+function start(){reset();playing=true;paused=false;ui.style.display='none';requestAnimationFrame(loop)}
+document.getElementById('start').onclick=start;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.toLowerCase()==='p'&&playing)paused=!paused});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+let joy=null;cv.addEventListener('touchstart',e=>{joy=e.touches[0]},{passive:true});
+cv.addEventListener('touchmove',e=>{joy=e.touches[0]},{passive:true});cv.addEventListener('touchend',()=>joy=null);
+function spawn(){const a=Math.random()*6.283,d=520,sec=(performance.now()-t0)/1000;
+ E.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:13+Math.random()*10,hp:18+sec*1.4,spd:55+Math.random()*45+sec*.25,dmg:8,col:['#ff2e7e','#f0f','#ff8800','#0f8'][Math.random()*4|0]})}
+function levelup(){paused=true;const c=[...ups].sort(()=>Math.random()-.5).slice(0,3);
+ ui.innerHTML='<h1>LEVEL '+P.lvl+'</h1>'+c.map((u,i)=>`<button class="up" data-i="${i}">${u[0]}</button>`).join('');ui.style.display='flex';
+ ui.querySelectorAll('.up').forEach((b,i)=>b.onclick=()=>{c[i][1]();ui.style.display='none';paused=false;last=performance.now()})}
+function over(){playing=false;const sec=((performance.now()-t0)/1000)|0,best=+localStorage.getItem('neon.best')||0;
+ if(sec>best)localStorage.setItem('neon.best',sec);
+ ui.innerHTML=`<h1>GAME OVER</h1><p>Survived ${sec}s · Level ${P.lvl} · Kills ${P.kills}<br>Best: ${Math.max(best,sec)}s</p><button onclick="start()">↻ PLAY AGAIN</button>`;ui.style.display='flex'}
+function loop(now){if(!playing)return;requestAnimationFrame(loop);if(paused)return;
+ let dt=Math.min(.033,(now-last)/1000);last=now;const sec=(now-t0)/1000;
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+ if(joy){const r=cv.getBoundingClientRect(),jx=(joy.clientX-r.left)/r.width*720-P.x,jy=(joy.clientY-r.top)/r.height*720-P.y,l=Math.hypot(jx,jy);if(l>20){dx=jx/l;dy=jy/l}}
+ const l=Math.hypot(dx,dy)||1;P.x=Math.max(P.r,Math.min(W-P.r,P.x+dx/l*P.spd*dt));P.y=Math.max(P.r,Math.min(H-P.r,P.y+dy/l*P.spd*dt));
+ spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.25,1.1-sec*.012)}
+ P.fire-=dt;const near=E.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];
+ if(P.fire<=0&&near){P.fire=1/P.rate;const base=Math.atan2(near.y-P.y,near.x-P.x);
+  for(let i=0;i<P.multi;i++){const a=base+(i-(P.multi-1)/2)*.14;B.push({x:P.x,y:P.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520,r:4})}}
+ B=B.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<0||b.y<0||b.x>W||b.y>H)return false;
+  for(const e of E)if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+b.r){e.hp-=P.dmg;return false}return true});
+ E=E.filter(e=>{const a=Math.atan2(P.y-e.y,P.x-e.x);e.x+=Math.cos(a)*e.spd*dt;e.y+=Math.sin(a)*e.spd*dt;
+  if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+P.r){P.hp-=e.dmg*dt*3;if(P.hp<=0)over()}
+  if(e.hp<=0){P.kills++;G.push({x:e.x,y:e.y});for(let i=0;i<10;i++)parts.push({x:e.x,y:e.y,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,life:.4,col:e.col});return false}return true});
+ G=G.filter(g=>{const d=Math.hypot(g.x-P.x,g.y-P.y);if(d<P.mag){g.x+=(P.x-g.x)*dt*8;g.y+=(P.y-g.y)*dt*8}
+  if(d<24){P.xp++;if(P.xp>=P.need){P.xp=0;P.lvl++;P.need=Math.round(P.need*1.5);levelup()}return false}return true});
+ parts=parts.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;return(p.life-=dt)>0});
+ x.fillStyle='#0a0a1f';x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(0,255,255,.08)';for(let i=0;i<=W;i+=60){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+ for(const g of G){x.fillStyle='#0ff';x.beginPath();x.arc(g.x,g.y,5,0,7);x.fill()}
+ for(const e of E){x.fillStyle=e.col;x.shadowColor=e.col;x.shadowBlur=14;x.beginPath();x.arc(e.x,e.y,e.r,0,7);x.fill()}
+ x.shadowBlur=18;x.shadowColor='#0ff';x.fillStyle='#fff';x.beginPath();x.arc(P.x,P.y,P.r,0,7);x.fill();x.shadowBlur=0;
+ x.fillStyle='#ffe600';for(const b of B){x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill()}
+ for(const p of parts){x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)}
+ hud.textContent=`HP ${Math.max(0,Math.ceil(P.hp))}/${P.maxhp} · LVL ${P.lvl} · XP ${P.xp}/${P.need} · KILLS ${P.kills} · ${sec|0}s`;
+}
+</script></body></html>

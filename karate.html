@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KARATE.CHOP · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#14335f55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#ffc23318,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.wrap{width:min(460px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:8px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#070d19}
+.overlay{position:absolute;inset:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13d9;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--amber);text-shadow:0 0 20px #ffc23388}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:330px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>KARATE.CHOP</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">BOARD</span><span class="v cy" id="board">0/10</span></div>
+<div class="stat"><span class="k">LAST</span><span class="v cy" id="last">—</span></div>
+<div class="stat"><span class="k">SCORE</span><span class="v" id="score">000000</span></div>
+<div class="stat"><span class="k">COMBO</span><span class="v pk" id="combo">×1</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">000000</span></div>
+</div>
+<section class="stage"><canvas id="game" width="420" height="500"></canvas>
+<div id="readyOv" class="overlay"><h2>KARATE.CHOP</h2><p>Ten boards, one hand. Wait for the plank to flash GREEN, then chop as fast as you can. Striking early is a false start and costs points. Reaction speed is everything.</p><button id="startBtn" class="btn primary">▶ BOW IN</button><p class="hint">SPACE / ENTER / TAP WHEN THE BOARD GOES GREEN · R RESTART · M MUTE</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">DOJO COMPLETE</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ CHOP AGAIN</button></div>
+</section>
+<p class="hint">UNDER 250 MS = PERFECT 300 · UNDER 400 = GREAT 200 · UNDER 600 = OK 100</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,n|0)).padStart(6,'0'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol,delay){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),wait:()=>note(300,340,.06,'sine',.07),go:()=>note(880,1200,.08,'square',.13),crack:()=>{note(500,120,.12,'sawtooth',.2);note(260,60,.18,'square',.12,.04)},perfect:()=>{note(784,1046,.09,'triangle',.15);note(1046,1568,.16,'triangle',.13,.09)},false:()=>note(200,80,.35,'sawtooth',.16),done:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)}};
+function paintMute(){$('muteBtn').textContent=muted?'🔇':'🔊'}
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');paintMute();if(!muted)sfx.click()};
+const W=420,H=500,cvs=$('game'),ctx=cvs.getContext('2d');
+function fit(){const d=Math.min(2,devicePixelRatio||1);cvs.width=W*d;cvs.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+let best=+store.get('kuba.karate.best','0')||0;
+let state='ready',phase='idle',score=0,board=0,combo=1,goAt=0,waitUntil=0,lastMs=null,fb='',fbC='#8dff3a',crack=0,parts=[],shake=0,last=0,gen=0,overTimer=null;
+function sync(){$('board').textContent=Math.min(board,10)+'/10';$('last').textContent=lastMs!=null?lastMs+' ms':'—';$('score').textContent=fmt(score);$('combo').textContent='×'+combo;$('best').textContent=fmt(Math.max(best,score))}
+function reset(){gen++;clearTimeout(overTimer);score=0;board=0;combo=1;lastMs=null;fb='';crack=0;parts=[];shake=0;phase='idle';sync()}
+function start(){reset();state='play';hide(readyOv);hide(overOv);sfx.click();scheduleWait()}
+function scheduleWait(){phase='wait';fb='READY…';fbC='#ffc233';waitUntil=performance.now()+800+Math.random()*1500;sfx.wait()}
+function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*4;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:1,col:c})}if(parts.length>220)parts.splice(0,parts.length-220)}
+function chop(){if(state!=='play')return;
+ if(phase==='wait'){phase='penalty';combo=1;score=Math.max(0,score-50);fb='FALSE START −50';fbC='#ff2e7e';sfx.false();shake=8;sync();
+  const g=gen;setTimeout(()=>{if(g===gen&&state==='play')scheduleWait()},800);return}
+ if(phase!=='go')return;
+ const ms=Math.round(performance.now()-goAt);lastMs=ms;phase='crack';crack=1;
+ let pts,txt,col;
+ if(ms<250){pts=300;txt='PERFECT!';col='#8dff3a';combo=Math.min(8,combo+1);sfx.perfect()}
+ else if(ms<400){pts=200;txt='GREAT!';col='#ffc233';combo=Math.min(8,combo+1);sfx.crack()}
+ else if(ms<600){pts=100;txt='OK';col='#33d6ff';combo=1;sfx.crack()}
+ else{pts=50;txt='SLOW…';col='#ff7a3a';combo=1;sfx.crack()}
+ const total=pts*combo;score+=total;board++;fb=txt+' '+ms+' ms · +'+total;fbC=col;
+ burst(W/2,300,pts>=200?'#ffc233':'#c98a4b',26);shake=pts>=300?9:6;sync();
+ const g=gen;setTimeout(()=>{if(g!==gen||state!=='play')return;if(board>=10){finish();return}scheduleWait()},850)}
+function finish(){state='over';sfx.done();const pb=best;if(score>best){best=score;store.set('kuba.karate.best',String(best))}
+ const avg=fmt(score);$('overTitle').textContent=score>=4000?'BLACK BELT!':score>=2500?'DOJO COMPLETE':'SESSION DONE';
+ $('overTitle').classList.toggle('dead',score<2500);
+ $('finalLine').innerHTML='10 BOARDS BROKEN<br>SCORE <b style="color:var(--green)">'+avg+'</b>'+(score>pb&&score>0?' · <b style="color:var(--amber)">NEW BEST!</b>':'')+'<br>BEST '+fmt(best);
+ sync();const g=gen;overTimer=setTimeout(()=>{if(g===gen&&state==='over')show(overOv)},700)}
+function step(dt){if(phase==='wait'&&performance.now()>=waitUntil){phase='go';goAt=performance.now();fb='CHOP!';fbC='#8dff3a';sfx.go()}
+ if(crack>0)crack=Math.max(0,crack-dt/500)}
+function draw(t){ctx.save();ctx.clearRect(0,0,W,H);
+ if(shake>.3){shake*=.85;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#160f0a');g.addColorStop(1,'#070d19');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+ ctx.fillStyle='rgba(234,246,255,.15)';for(let i=0;i<26;i++)ctx.fillRect((i*131)%W,(i*97)%200,1.5,1.5);
+ ctx.strokeStyle='#ff2e7e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(40,420);ctx.lineTo(380,420);ctx.stroke();
+ const go=phase==='go',wait=phase==='wait',broken=phase==='crack';
+ ctx.save();ctx.translate(W/2,300);
+ if(!broken){ctx.rotate(Math.sin(t/600)*.02);
+  const plank=go?'#8dff3a':wait?'#8a6a44':'#c98a4b';
+  ctx.fillStyle=plank;ctx.shadowColor=go?'#8dff3a':'#c98a4b';ctx.shadowBlur=go?26:10;
+  ctx.fillRect(-120,-16,240,32);ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;for(let x=-100;x<=100;x+=40){ctx.beginPath();ctx.moveTo(x,-16);ctx.lineTo(x+14,16);ctx.stroke()}
+  if(go){ctx.fillStyle='#04140a';ctx.font='bold 18px monospace';ctx.textAlign='center';ctx.fillText('NOW!',0,7);ctx.textAlign='left'}}
+ else{const off=(1-crack)*60;ctx.fillStyle='#c98a4b';ctx.save();ctx.translate(-off,off*.4);ctx.rotate(-.3*(1-crack));ctx.fillRect(-120,-16,116,32);ctx.restore();
+  ctx.save();ctx.translate(off,-off*.2);ctx.rotate(.3*(1-crack));ctx.fillRect(4,-16,116,32);ctx.restore()}
+ ctx.restore();
+ ctx.fillStyle='#eaf6ff';ctx.beginPath();ctx.moveTo(W/2,120);ctx.lineTo(W/2-40,210);ctx.lineTo(W/2+40,210);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#070d19';ctx.beginPath();ctx.arc(W/2,160,10,0,6.283);ctx.fill();
+ ctx.strokeStyle='#eaf6ff';ctx.lineWidth=6;ctx.lineCap='round';const hy=broken?286:210+Math.sin(t/200)*4;
+ ctx.beginPath();ctx.moveTo(W/2+30,205);ctx.lineTo(W/2+8,hy);ctx.stroke();ctx.lineCap='butt';
+ ctx.fillStyle='#eaf6ff';ctx.beginPath();ctx.arc(W/2+8,hy,9,0,6.283);ctx.fill();
+ if(fb){ctx.font='bold 24px monospace';ctx.textAlign='center';ctx.fillStyle=fbC;ctx.shadowColor=fbC;ctx.shadowBlur=16;ctx.fillText(fb,W/2,400);ctx.shadowBlur=0;ctx.textAlign='left'}
+ parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.02;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.fillRect(p.x-2,p.y-2,5,5)}ctx.globalAlpha=1;
+ ctx.strokeStyle=state==='over'?'#ff2e7e':'rgba(255,194,51,.35)';ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);ctx.restore()}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(50,t-(last||t));last=t;if(state==='play')step(dt);draw(t)}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k===' '||k==='enter'||k==='j'){e.preventDefault();if(e.repeat)return;state==='play'?chop():start()}
+ else if(k==='r')start();else if(k==='m')$('muteBtn').click()});
+cvs.addEventListener('pointerdown',e=>{e.preventDefault();state==='play'?chop():start()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+reset();paintMute();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

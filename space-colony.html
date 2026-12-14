@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COLONY.MARS · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#2a114055,transparent 60%),radial-gradient(700px 500px at -10% 110%,#ff7a3a18,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px #33d6ff44}
+.btn:disabled{opacity:.4;cursor:default}
+.wrap{width:min(520px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:16px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.res{display:flex;gap:8px;flex-wrap:wrap}
+.res .stat{font-size:12px}
+.shop{display:flex;gap:8px;flex-wrap:wrap}
+.shop .btn{flex:1;min-width:110px;font-size:11px;text-align:left;line-height:1.5}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:#070d19;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.slot{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:#0a1122;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.14s;font-size:26px;position:relative}
+.slot:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.slot.has{background:linear-gradient(160deg,#101a30,#0a1122);border-color:#2c4470}
+.slot .sub{position:absolute;bottom:3px;font-size:9px;color:var(--dim)}
+.msg{text-align:center;font-size:12px;min-height:20px;color:var(--amber);margin-top:10px}
+.pop{position:absolute;z-index:6;font-weight:800;font-size:14px;text-shadow:0 0 10px currentColor;animation:rise .7s forwards;pointer-events:none}
+@keyframes rise{to{transform:translateY(-30px);opacity:0}}
+.overlay{position:absolute;inset:8px;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e4;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--cyan);text-shadow:0 0 20px #33d6ff88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:330px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>COLONY.MARS</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">KREDYTY</span><span class="v best" id="cr">0</span></div>
+<div class="stat"><span class="k">TLEN O₂</span><span class="v cy" id="o2">0</span></div>
+<div class="stat"><span class="k">ENERGIA</span><span class="v cy" id="pw">0</span></div>
+<div class="stat"><span class="k">KOLONIŚCI</span><span class="v" id="col">0</span></div>
+<div class="stat"><span class="k">TIME</span><span class="v cy" id="time">180</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">0</span></div>
+</div>
+<div class="shop" id="shop"></div>
+<section class="stage" id="stage">
+<div class="grid" id="grid"></div>
+<div class="msg" id="msg"></div>
+<div id="readyOv" class="overlay"><h2>COLONY.MARS</h2><p>Przetrwaj 180 soli na Marsie. Buduj panele (energia), ogrody (tlen), habitaty (koloniści) i kopalnie (kredyty). Koloniści zużywają tlen — jeśli spadnie do zera, kolonia ginie. Zgromadź 4000 kredytów!</p><button id="startBtn" class="btn primary">▶ LĄDUJ</button><p class="hint">1-4 WYBIERA MODUŁ · KLIK NA SLOT BUDUJE · BILANS ENERGII I TLENU JEST KLUCZOWY</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">KOLONIA PRZETRWALA</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ NOWA KOLONIA</button></div>
+</section>
+<p class="hint">MINE WYMAGA 2 ENERGII · OGRÓD WYMAGA 1 ENERGII · HABITAT DODAJE KOLONISTĘ CO 5s</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>String(Math.max(0,Math.floor(n))).padStart(6,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv'),stage=$('stage');
+let muted=store.get('kuba.muted','0')==='1',actx=null,tick=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),build:()=>{note(380,560,.08,'triangle',.12);note(560,760,.1,'triangle',.1,.07)},alarm:()=>note(220,180,.2,'sawtooth',.14),win:()=>{note(523,523,.1,'triangle',.15);note(659,659,.1,'triangle',.15,.1);note(784,784,.1,'triangle',.15,.2);note(1046,1046,.3,'triangle',.16,.3)},lose:()=>note(260,40,.8,'sawtooth',.2)};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const M=[{n:'PANEL',e:'⚡',cost:25,d:'energia +2'},{n:'OGRÓD',e:'🌿',cost:40,d:'tlen +1.5, −1⚡'},{n:'HABITAT',e:'🏠',cost:70,d:'+kolonista/5s'},{n:'KOPALNIA',e:'⛏',cost:90,d:'+3 kr/s, −2⚡'}];
+const GOAL=4000,TIME=180;
+let best=+store.get('kuba.colony.best','0')||0;
+let state='ready',cr,o2,pw,colonists,slots,owned,sel,timeLeft,growT,dead;
+function cost(i){return Math.floor(M[i].cost*Math.pow(1.3,owned[i]))}
+function counts(){const c=[0,0,0,0];slots.forEach(s=>{if(s!==null)c[s]++});return c}
+function bal(){const c=counts();const pwr=c[0]*2-c[1]*1-c[3]*2;const oxy=c[1]*1.5-colonists*.3;return{pwr,oxy}}
+function buildShop(){$('shop').innerHTML='';M.forEach((m,i)=>{const d=document.createElement('button');d.className='btn';d.id='m'+i;
+ d.onclick=()=>{sel=i;paintShop();sfx.click()};$('shop').appendChild(d)});paintShop()}
+function paintShop(){M.forEach((m,i)=>{const d=$('m'+i);d.classList.toggle('on',sel===i);d.disabled=state==='play'&&cr<cost(i);
+ d.innerHTML='<span style="font-size:15px">'+m.e+'</span> '+(i+1)+'. '+m.n+'<br><span style="color:var(--amber)">'+cost(i)+'</span> · '+m.d})}
+function buildGrid(){const g=$('grid');g.innerHTML='';for(let i=0;i<12;i++){const d=document.createElement('div');d.className='slot';d.dataset.i=i;d.onclick=()=>tap(i);g.appendChild(d)}}
+function tap(i){if(state!=='play')return;if(slots[i]!==null)return;const c=cost(sel);
+ if(cr<c){msg('ZA MAŁO KREDYTÓW','#ff2e7e');sfx.click();return}
+ cr-=c;owned[sel]++;slots[i]=sel;sfx.build();pop(i,'-'+c,'var(--pink)');render()}
+function pop(i,txt,col){const el=$('grid').children[i],r=el.getBoundingClientRect(),s=stage.getBoundingClientRect(),p=document.createElement('span');
+ p.className='pop';p.textContent=txt;p.style.color=col;p.style.left=(r.left-s.left+r.width/2-16)+'px';p.style.top=(r.top-s.top)+'px';stage.appendChild(p);setTimeout(()=>p.remove(),700)}
+function msg(t,c){const m=$('msg');m.textContent=t;m.style.color=c||'var(--amber)'}
+function render(){const g=$('grid').children,b=bal();
+ for(let i=0;i<12;i++){const s=slots[i],d=g[i];
+  if(s===null){d.className='slot';d.innerHTML='';continue}
+  d.className='slot has';d.innerHTML=M[s].e+'<span class="sub">'+M[s].n+'</span>'}
+ $('cr').textContent=Math.floor(cr);$('o2').textContent=Math.floor(o2)+(b.oxy<0?' ▼':'');$('o2').style.color=b.oxy<0?'var(--pink)':'var(--cyan)';
+ $('pw').textContent=Math.floor(pw)+(b.pwr<0?' ▼':'');$('pw').style.color=b.pwr<0?'var(--pink)':'var(--cyan)';
+ $('col').textContent=colonists;$('time').textContent=Math.ceil(timeLeft);$('best').textContent=Math.max(best,Math.floor(cr));paintShop()}
+function step(){const b=bal(),c=counts();
+ pw=Math.min(99,Math.max(0,pw+b.pwr/10));o2=Math.min(99,Math.max(0,o2+b.oxy/10));
+ const minesOk=pw>=c[3]*2/10;cr+=minesOk?c[3]*3/10:0;
+ if(o2<=0){colonists-=.05;if(colonists<=0){colonists=0;dead=true;sfx.alarm()}}
+ else{growT+=.1;if(growT>=5){growT=0;if(c[2]>0&&o2>10){colonists+=c[2];sfx.click()}}}
+ render()}
+function end(winF,cause){state='over';clearInterval(tick);winF?sfx.win():sfx.lose();
+ const sc=Math.floor(cr+colonists*50);if(sc>best){best=sc;store.set('kuba.colony.best',String(best))}
+ $('overTitle').textContent=winF?'KOLONIA PRZETRWALA':(dead?'KOLONIA UTRACONA':'KONIEC SOLI');$('overTitle').classList.toggle('dead',!winF);
+ $('finalLine').innerHTML=(cause?cause+'<br>':'')+'KREDYTY <b style="color:var(--green)">'+fmt(cr)+'</b> / CEL '+GOAL+' · KOLONIŚCI '+Math.floor(colonists)+'<br>SCORE <b style="color:var(--amber)">'+fmt(sc)+'</b> · BEST '+fmt(best);render();setTimeout(()=>show(overOv),400)}
+function start(){cr=120;o2=60;pw=10;colonists=2;slots=Array(12).fill(null);owned=[0,0,0,0];sel=0;timeLeft=TIME;growT=0;dead=false;state='play';
+ hide(readyOv);hide(overOv);msg('BUDUJ BILANS ENERGII I TLENU!');buildShop();render();
+ clearInterval(tick);tick=setInterval(()=>{if(state!=='play')return;step();timeLeft-=.1;
+  if(dead)end(false,'TLEN SPADŁ DO ZERA…');
+  else if(cr>=GOAL)end(true);
+  else if(timeLeft<=0){timeLeft=0;end(cr>=GOAL)}},100)}
+buildGrid();buildShop();cr=120;o2=60;pw=10;colonists=2;slots=Array(12).fill(null);owned=[0,0,0,0];timeLeft=TIME;render();
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key;if(k>='1'&&k<='4'){sel=+k-1;paintShop();sfx.click()}else if(k.toLowerCase()==='r')start()});
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>

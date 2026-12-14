@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POKER.JACKS · rejonowy_otoczak</title>
+<style>
+:root{--bg:#060a13;--panel:#0c1322;--line:#22345a;--green:#8dff3a;--teal:#19e6c8;--pink:#ff2e7e;--amber:#ffc233;--cyan:#33d6ff;--ink:#eaf6ff;--dim:#8fa3c4;--mono:ui-monospace,'Cascadia Code',Menlo,Consolas,monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(800px 500px at 85% -10%,#0e3a2a55,transparent 60%),radial-gradient(700px 500px at -10% 110%,#ff2e7e14,transparent 60%),var(--bg);color:var(--ink);font-family:var(--mono);display:flex;flex-direction:column;align-items:center;user-select:none}
+body::after{content:"";position:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000026 3px 4px)}
+.top{position:sticky;top:0;z-index:40;width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#060a13e6;border-bottom:1px solid var(--line)}
+.brand{color:var(--green);text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px}
+.title{font-size:13px;letter-spacing:3px;color:var(--dim);margin-right:auto}.title b{color:var(--ink)}
+.cursor{color:var(--green);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:var(--mono);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;font-size:12px;transition:.15s}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:linear-gradient(135deg,var(--green),var(--teal));color:#04140a;border:0;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.wrap{width:min(540px,100%);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 10px;min-width:56px}
+.k{display:block;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.v{font-size:17px;font-weight:700;color:var(--green)}.v.best{color:var(--amber)}.v.cy{color:var(--cyan)}.v.pk{color:var(--pink)}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;background:radial-gradient(120% 100% at 50% 0%,#0e2a1a,#070d19);padding:18px}
+.cards{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+.cw{display:flex;flex-direction:column;align-items:center;gap:6px}
+.card{width:64px;height:92px;border-radius:8px;background:linear-gradient(145deg,#fffdf6,#e8e0d0);color:#111;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-weight:800;box-shadow:0 6px 16px #0008;cursor:pointer;transition:.15s;animation:deal .3s}
+@keyframes deal{from{transform:translateY(-14px) scale(.85);opacity:0}}
+.card.red{color:#c0392b}
+.card.back{background:repeating-linear-gradient(45deg,#12305f 0 8px,#0d2247 8px 16px);color:transparent;cursor:default}
+.card.hold{border:3px solid var(--amber);box-shadow:0 0 18px #ffc23366;transform:translateY(-6px)}
+.card .rk{font-size:18px;line-height:1}.card .st{font-size:22px;text-align:center}.card .rk2{font-size:18px;transform:rotate(180deg);line-height:1}
+.holdLbl{font-size:9px;letter-spacing:2px;color:var(--amber);min-height:12px}
+.pay{display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-size:10px;color:var(--dim);border-top:1px dashed var(--line);padding-top:12px;margin-top:6px}
+.pay b{color:var(--amber);text-align:right}
+.pay .win{color:var(--green)}
+.msg{text-align:center;font-size:14px;min-height:24px;color:var(--amber);margin:8px 0;letter-spacing:1px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1;min-width:120px;padding:13px 8px}
+.overlay{position:absolute;inset:8px;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060a13e4;backdrop-filter:blur(3px);border-radius:8px;text-align:center;padding:18px}
+.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(20px,5.5vw,30px);letter-spacing:4px;color:var(--green);text-shadow:0 0 20px #8dff3a88}
+.overlay h2.dead{color:var(--pink)}
+.overlay p{color:var(--dim);font-size:12px;line-height:1.7;max-width:340px}
+.hint{font-size:10px;color:#5f7396;text-align:center;letter-spacing:1px;margin-top:10px}
+footer{padding:10px;color:#5f7396;font-size:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">◀ REJONOWY_OTOCZAK</a><span class="title"><b>POKER.JACKS</b><span class="cursor">▮</span></span><button id="muteBtn" class="btn">🔊</button><button id="restartBtn" class="btn">↻</button></header>
+<main class="wrap">
+<div class="hud">
+<div class="stat"><span class="k">KREDYTY</span><span class="v best" id="cr">100</span></div>
+<div class="stat"><span class="k">ZAKŁAD</span><span class="v cy">5</span></div>
+<div class="stat"><span class="k">ROZDAŃ</span><span class="v cy" id="hands">0</span></div>
+<div class="stat"><span class="k">CEL</span><span class="v cy">500</span></div>
+<div class="stat"><span class="k">BEST</span><span class="v best" id="best">0</span></div>
+</div>
+<section class="stage">
+<div class="msg" id="msg">POSTAW I ROZDAJ</div>
+<div class="cards" id="cards"></div>
+<div class="acts"><button class="btn primary" id="dealBtn">🂠 ROZDAJ (SPACE)</button><button class="btn" id="drawBtn" disabled>🔄 WYMIEŃ (SPACE)</button></div>
+<div class="pay" id="pay"></div>
+<div id="readyOv" class="overlay"><h2>POKER.JACKS</h2><p>Video poker Jacks or Better. Otrzymujesz 5 kart, zatrzymujesz wybrane (klik / klawisze 1-5), reszta się wymienia. Pary od waletów w górę płacą. Stawka: 5 kredytów, start: 100, cel: 500.</p><button id="startBtn" class="btn primary">▶ USIĄDŹ DO MASZYNY</button><p class="hint">1-5 PRZYTRZYMUJE KARTY · SPACE ROZDAJE/WYMIENIA · MIESZANIE UCZCIWE</p></div>
+<div id="overOv" class="overlay hidden"><h2 id="overTitle">GAME OVER</h2><p id="finalLine"></p><button id="againBtn" class="btn primary">↻ PLAY AGAIN</button></div>
+</section>
+<p class="hint">SEKWENCJE LICZĄ SIĘ W OBIE STRONY · AS BYWA NISKI (A-2-3-4-5)</p>
+</main>
+<footer>© 2026 REJONOWY_OTOCZAK · <a href="index.html" style="color:var(--dim)">HOME</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const show=e=>e.classList.remove('hidden'),hide=e=>e.classList.add('hidden');
+const readyOv=$('readyOv'),overOv=$('overOv');
+let muted=store.get('kuba.muted','0')==='1',actx=null;
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function note(f0,f1,dur,type,vol){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);g.gain.setValueAtTime(vol||.15,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={click:()=>note(900,700,.05,'square',.1),deal:()=>note(500,700,.05,'triangle',.1),hold:()=>note(700,900,.05,'square',.1),win:m=>{note(660,880,.1,'square',.13);note(880,1180,.12,'square',.11,.09);if(m>=9)note(1180,1560,.2,'square',.11,.18)},lose:()=>note(220,110,.25,'sawtooth',.13),big:()=>{note(523,784,.1,'triangle',.15);note(784,1046,.12,'triangle',.15,.1);note(1046,1568,.25,'triangle',.14,.2)}};
+$('muteBtn').onclick=()=>{muted=!muted;store.set('kuba.muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+const SU=['♠','♥','♦','♣'],RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const PAYTABLE=[['RYAL FLUSH',250],['STRAIGHT FLUSH',50],['CZWÓRKA',25],['FULL',9],['KOLOR',6],['SEKWENS',4],['TRÓJKA',3],['DWIE PARY',2],['WALETY+',1]];
+const BET=5,GOAL=500;
+let best=+store.get('kuba.poker.best','0')||0;
+let state='ready',deck,hand,held,phase='bet',cr=100,hands=0,lastWin=null;
+function newDeck(){deck=[];for(const s of SU)for(let r=0;r<13;r++)deck.push({r,s});
+ for(let i=deck.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[deck[i],deck[j]]=[deck[j],deck[i]]}}
+function evaluate(h){const rs=h.map(c=>c.r+1).sort((a,b)=>a-b),ss=h.map(c=>c.s);
+ const flush=ss.every(s=>s===ss[0]);
+ const cnt={};rs.forEach(r=>cnt[r]=(cnt[r]||0)+1);const counts=Object.values(cnt).sort((a,b)=>b-a);
+ let straight=false,high=rs[4];
+ if(new Set(rs).size===5){if(rs[4]-rs[0]===4)straight=true;else if(rs.join(',')==='1,2,3,4,14'){straight=true;high=5}}
+ const royal=flush&&straight&&high===14;
+ if(royal)return['RYAL FLUSH',250];
+ if(flush&&straight)return['STRAIGHT FLUSH',50];
+ if(counts[0]===4)return['CZWÓRKA',25];
+ if(counts[0]===3&&counts[1]===2)return['FULL',9];
+ if(flush)return['KOLOR',6];
+ if(straight)return['SEKWENS',4];
+ if(counts[0]===3)return['TRÓJKA',3];
+ if(counts[0]===2&&counts[1]===2)return['DWIE PARY',2];
+ if(counts[0]===2){for(const r in cnt)if(cnt[r]===2&&(r==11||r==12||r==13||r==14))return['WALETY+',1]}
+ return null}
+function cardEl(c,i){const w=document.createElement('div');w.className='cw';
+ const d=document.createElement('div');d.className='card'+(c.s==='♥'||c.s==='♦'?' red':'')+(held&&held[i]?' hold':'');
+ d.innerHTML='<div class="rk">'+RK[c.r]+c.s+'</div><div class="st">'+c.s+'</div><div class="rk2">'+RK[c.r]+c.s+'</div>';
+ d.onclick=()=>toggleHold(i);
+ const l=document.createElement('div');l.className='holdLbl';l.textContent=held&&held[i]?'TRZYMAJ':'';
+ w.appendChild(d);w.appendChild(l);return w}
+function toggleHold(i){if(state!=='play'||phase!=='draw')return;held[i]=!held[i];sfx.hold();render()}
+function render(){$('cards').innerHTML='';
+ if(phase==='bet'){for(let i=0;i<5;i++){const w=document.createElement('div');w.className='cw';
+  const d=document.createElement('div');d.className='card back';d.innerHTML='<div class="rk">?</div><div class="st">🂠</div><div class="rk2">?</div>';
+  w.appendChild(d);const l=document.createElement('div');l.className='holdLbl';w.appendChild(l);$('cards').appendChild(w)}}
+ else hand.forEach((c,i)=>$('cards').appendChild(cardEl(c,i)));
+ $('cr').textContent=cr;$('hands').textContent=hands;$('best').textContent=Math.max(best,cr);
+ $('dealBtn').disabled=phase!=='bet';$('drawBtn').disabled=phase!=='draw';
+ const p=$('pay');p.innerHTML='';PAYTABLE.forEach(([n,m])=>{const win=lastWin&&lastWin[0]===n;
+  p.innerHTML+='<span'+(win?' class="win"':'')+'>'+n+'</span><b'+(win?' style="color:var(--green)"':'')+'>'+m*5+'</b>'})}
+function msg(t,c){$('msg').textContent=t;$('msg').style.color=c||'var(--amber)'}
+function deal(){if(state!=='play'||phase!=='bet')return;if(cr<BET){msg('BRAK KREDYTÓW','#ff2e7e');return}
+ cr-=BET;hands++;if(deck.length<10)newDeck();hand=[deck.pop(),deck.pop(),deck.pop(),deck.pop(),deck.pop()];
+ held=[false,false,false,false,false];phase='draw';lastWin=null;sfx.deal();msg('PRZYTRZYMAJ KARTY, POTEM WYMIEŃ');render()}
+function draw(){if(state!=='play'||phase!=='draw')return;
+ hand.forEach((c,i)=>{if(!held[i])hand[i]=deck.pop()});sfx.deal();
+ const res=evaluate(hand);phase='bet';
+ if(res){const pay=res[1]*BET;cr+=pay;lastWin=res;res[1]>=50?sfx.big():sfx.win(res[1]);msg(res[0]+'! WYPŁATA '+pay,'#8dff3a')}
+ else{lastWin=null;sfx.lose();msg('NIC — SPRÓBUJ PLAY AGAIN','#ff2e7e')}
+ render();
+ if(cr>=GOAL)end(true);else if(cr<BET)end(false)}
+function end(winF){state='over';if(cr>best){best=cr;store.set('kuba.poker.best',String(cr))}
+ $('overTitle').textContent=winF?'JACKPOT SESJI!':'MASZYNA WYGRAŁA';$('overTitle').classList.toggle('dead',!winF);
+ $('finalLine').innerHTML=(winF?'OSIĄGNIĘTO '+GOAL+' KREDYTÓW! ':'KREDYTY SIĘ SKOŃCZYŁY… ')+'<br>ROZDAŃ: '+hands+'<br>KREDYTY <b style="color:var(--amber)">'+cr+'</b> · BEST '+best;
+ render();setTimeout(()=>show(overOv),700)}
+function start(){cr=100;hands=0;phase='bet';lastWin=null;state='play';newDeck();hide(readyOv);hide(overOv);msg('POSTAW I ROZDAJ');render()}
+addEventListener('keydown',e=>{if(state==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();start();return}
+ if(state!=='play')return;const k=e.key;
+ if(k===' '){e.preventDefault();phase==='bet'?deal():draw()}
+ else if(k>='1'&&k<='5'&&phase==='draw'){toggleHold(+k-1)}
+ else if(k.toLowerCase()==='r')start()});
+$('dealBtn').onclick=deal;$('drawBtn').onclick=draw;
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+readyOv.addEventListener('click',e=>{if(e.target.id!=='startBtn')start()});
+newDeck();phase='bet';render();state='ready';$('muteBtn').textContent=muted?'🔇':'🔊';
+</script>
+</body>
+</html>
